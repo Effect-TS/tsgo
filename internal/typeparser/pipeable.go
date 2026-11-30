@@ -1,6 +1,7 @@
 package typeparser
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
@@ -21,6 +22,44 @@ func (tp *TypeParser) IsPipeableType(t *checker.Type) bool {
 		}
 		signatures := c.GetSignaturesOfType(pipeType, checker.SignatureKindCall)
 		return len(signatures) > 0
+	})
+}
+
+type pipeAcceptsFunctionsKey struct {
+	t     *checker.Type
+	count int
+}
+
+// PipeAcceptsFunctions returns true if the type's "pipe" property has a call
+// signature that accepts count arguments, each typed as a function, so
+// value.pipe(f1, ..., fn) type checks for some count steps. A type parameter
+// is read through its constraint. Node's Readable, whose pipe takes a
+// destination stream, is a callable "pipe" that does not qualify.
+func (tp *TypeParser) PipeAcceptsFunctions(t *checker.Type, count int) bool {
+	if tp == nil || tp.checker == nil || t == nil {
+		return false
+	}
+	c := tp.checker
+	return Cached(&tp.links.PipeAcceptsFunctions, pipeAcceptsFunctionsKey{t: t, count: count}, func() bool {
+		pipeType := tp.GetTypeOfPropertyByName(t, "pipe")
+		if pipeType == nil {
+			return false
+		}
+		return slices.ContainsFunc(c.GetSignaturesOfType(pipeType, checker.SignatureKindCall), func(signature *checker.Signature) bool {
+			if !signature.HasRestParameter() && len(signature.Parameters()) < count {
+				return false
+			}
+			for i := range count {
+				parameterType := c.GetTypeAtPosition(signature, i)
+				if parameterType != nil && parameterType.Flags()&checker.TypeFlagsInstantiable != 0 {
+					parameterType = c.GetBaseConstraintOfType(parameterType)
+				}
+				if parameterType == nil || len(c.GetSignaturesOfType(parameterType, checker.SignatureKindCall)) == 0 {
+					return false
+				}
+			}
+			return true
+		})
 	})
 }
 

@@ -13,7 +13,7 @@
 // @filename: missedPipeableOpportunity_objectPipe.ts
 // @effect-diagnostics missedPipeableOpportunity:warning
 interface HasPipe {
-  pipe(): unknown
+  pipe(...fns: Array<(a: any) => any>): unknown
 }
 
 declare global {
