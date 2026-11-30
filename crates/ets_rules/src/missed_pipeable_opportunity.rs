@@ -66,7 +66,7 @@ pub struct MissedPipeableOpportunityMatch {
     pub subject_text: String,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity b27f9d89ae841ca1
+// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity c1ccb31456631de6
 // AnalyzeMissedPipeableOpportunity finds all nested call chains that can be converted to .pipe() style.
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
@@ -94,7 +94,7 @@ pub fn analyze_missed_pipeable_opportunity(
         for first_pipeable_index in 0..=reported_count {
             let run = runs[first_pipeable_index as usize];
             if run.call_count < min_arg_count
-                || !is_pipeable_at_index(tp, flow, first_pipeable_index)
+                || !is_pipeable_at_index(tp, flow, first_pipeable_index, run.length)
             {
                 continue;
             }
@@ -159,10 +159,16 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:132 isPipeableAtIndex 933d04bdf025ee66
-// isPipeableAtIndex checks if the type at a given index in a flow is pipeable.
+// go: internal/rules/missed_pipeable_opportunity.go:133 isPipeableAtIndex bed50644c37c8725
+// isPipeableAtIndex checks if the type at a given index in a flow has a pipe
+// that accepts stepCount functions.
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
-pub(crate) fn is_pipeable_at_index(tp: &mut TypeParser<'_>, flow: &PipingFlow, index: i64) -> bool {
+pub(crate) fn is_pipeable_at_index(
+    tp: &mut TypeParser<'_>,
+    flow: &PipingFlow,
+    index: i64,
+    step_count: i64,
+) -> bool {
     if index == 0 {
         if tp.literal_cannot_be_pipeable(flow.subject().node()) {
             return false;
@@ -170,17 +176,17 @@ pub(crate) fn is_pipeable_at_index(tp: &mut TypeParser<'_>, flow: &PipingFlow, i
         let Some(subject_type) = flow.subject().out_type(tp) else {
             return false;
         };
-        return tp.is_pipeable_type(subject_type);
+        return tp.pipe_accepts_functions(subject_type, step_count);
     }
 
     let t = flow.transformations().at(index - 1);
     let Some(out_type) = t.out_type(tp) else {
         return false;
     };
-    tp.is_pipeable_type(out_type)
+    tp.pipe_accepts_functions(out_type, step_count)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:156 transformationNarrowsInput 7263e0ae069e5685
+// go: internal/rules/missed_pipeable_opportunity.go:157 transformationNarrowsInput 7263e0ae069e5685
 // transformationNarrowsInput reports whether the step at index is a call to
 // a type predicate or assertion function on a narrowable reference, as in
 // `assert(Result.isFailure(result))`. TypeScript narrows only on that direct
@@ -211,7 +217,7 @@ pub(crate) fn transformation_narrows_input(
     tp.checker().get_type_predicate_of_signature_exported(signature).is_some()
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:173 isNarrowableReference 411bb879a6ac5f3a
+// go: internal/rules/missed_pipeable_opportunity.go:174 isNarrowableReference 411bb879a6ac5f3a
 // isNarrowableReference mirrors the binder's isNarrowableReference: the
 // expressions that control flow analysis can narrow.
 pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
@@ -237,7 +243,7 @@ pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:196 reportableTransformationCount 9db8b89b91246414
+// go: internal/rules/missed_pipeable_opportunity.go:197 reportableTransformationCount 9db8b89b91246414
 // reportableTransformationCount returns how many leading transformations of
 // the flow may be reported, and the expression they produce. Flows whose
 // output is callable are not reported; when that output comes after a
@@ -275,7 +281,7 @@ pub(crate) fn reportable_transformation_count(
     (0, None)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:220 trimmedNodeText fbfa3a4a1c8bc526
+// go: internal/rules/missed_pipeable_opportunity.go:221 trimmedNodeText fbfa3a4a1c8bc526
 // trimmedNodeText extracts the source text of a node, trimmed of leading trivia.
 pub(crate) fn trimmed_node_text(sf: Option<P<SourceFile>>, node: Option<P<Node>>) -> String {
     let (Some(node), Some(sf)) = (node, sf) else {
