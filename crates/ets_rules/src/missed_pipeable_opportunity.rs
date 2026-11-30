@@ -7,7 +7,7 @@ use ets_shim::ast::{Diagnostic, Kind, Node, SourceFile};
 use ets_shim::checker::SignatureKind;
 use ets_shim::core::TextRange;
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::{PipingFlow, TransformationKind, TypeParser};
+use ets_typeparser::{PipingFlow, PipingFlowTransformation, TransformationKind, TypeParser};
 
 use crate::*;
 
@@ -66,7 +66,7 @@ pub struct MissedPipeableOpportunityMatch {
     pub subject_text: String,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity 54d00b225d248b1f
+// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity 37acda55595bc3d5
 // AnalyzeMissedPipeableOpportunity finds all nested call chains that can be converted to .pipe() style.
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
@@ -132,7 +132,8 @@ pub(crate) struct SafelyPipeableRun {
     pub(crate) call_count: i64,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns b3cfca200a4bd664
+// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 058f44fd7aa23de3
+// Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub(crate) fn safely_pipeable_runs(
     tp: &mut TypeParser<'_>,
     flow: &PipingFlow,
@@ -144,6 +145,7 @@ pub(crate) fn safely_pipeable_runs(
         let t = flow.transformations().at(i);
         if t.kind() == TransformationKind::CallWithOptionals
             || !tp.is_safely_pipeable_callee(t.callee())
+            || is_overloaded_point_free_call(tp, t)
         {
             i -= 1;
             continue;
@@ -159,7 +161,29 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:133 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
+// go: internal/rules/missed_pipeable_opportunity.go:136 isOverloadedPointFreeCall 04ec0b52a0fcb131
+// isOverloadedPointFreeCall reports whether t is a call with no arguments of
+// its own to a callee with several call signatures, as in `jsonOf(schema)`.
+// The direct call picks the overload that fits its argument, but the pipe form
+// passes the callee as a value and TypeScript infers from its last overload,
+// so `schema.pipe(jsonOf)` may fail to type-check or widen the result. A
+// curried call such as `Effect.map(f)(self)` has already chosen its overload.
+//
+// Rust: Go's checker argument is the parser's checker (`tp.checker()`).
+pub(crate) fn is_overloaded_point_free_call(
+    tp: &mut TypeParser<'_>,
+    t: &PipingFlowTransformation,
+) -> bool {
+    if t.kind() != TransformationKind::Call || t.args().len() != 0 {
+        return false;
+    }
+    let Some(callee_type) = tp.get_type_at_location(t.callee()) else {
+        return false;
+    };
+    tp.checker().get_signatures_of_type(callee_type, SignatureKind::Call).len() > 1
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:147 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
 // pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
 // pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
@@ -186,7 +210,7 @@ pub(crate) fn pipe_accepts_steps_at_index(
     tp.pipe_accepts_functions(out_type, step_count)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:157 transformationNarrowsInput 7263e0ae069e5685
+// go: internal/rules/missed_pipeable_opportunity.go:171 transformationNarrowsInput 7263e0ae069e5685
 // transformationNarrowsInput reports whether the step at index is a call to
 // a type predicate or assertion function on a narrowable reference, as in
 // `assert(Result.isFailure(result))`. TypeScript narrows only on that direct
@@ -217,7 +241,7 @@ pub(crate) fn transformation_narrows_input(
     tp.checker().get_type_predicate_of_signature_exported(signature).is_some()
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:174 isNarrowableReference 411bb879a6ac5f3a
+// go: internal/rules/missed_pipeable_opportunity.go:188 isNarrowableReference 411bb879a6ac5f3a
 // isNarrowableReference mirrors the binder's isNarrowableReference: the
 // expressions that control flow analysis can narrow.
 pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
@@ -243,7 +267,7 @@ pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:197 reportableTransformationCount 9db8b89b91246414
+// go: internal/rules/missed_pipeable_opportunity.go:211 reportableTransformationCount 9db8b89b91246414
 // reportableTransformationCount returns how many leading transformations of
 // the flow may be reported, and the expression they produce. Flows whose
 // output is callable are not reported; when that output comes after a
@@ -281,7 +305,7 @@ pub(crate) fn reportable_transformation_count(
     (0, None)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:221 trimmedNodeText fbfa3a4a1c8bc526
+// go: internal/rules/missed_pipeable_opportunity.go:235 trimmedNodeText fbfa3a4a1c8bc526
 // trimmedNodeText extracts the source text of a node, trimmed of leading trivia.
 pub(crate) fn trimmed_node_text(sf: Option<P<SourceFile>>, node: Option<P<Node>>) -> String {
     let (Some(node), Some(sf)) = (node, sf) else {
