@@ -274,13 +274,14 @@ diff --git a/crates/tsrs_checker/src/mapper.rs b/crates/tsrs_checker/src/mapper.
 index 499e398..8e026bf 100644
 --- a/crates/tsrs_checker/src/mapper.rs
 +++ b/crates/tsrs_checker/src/mapper.rs
-@@ -292,7 +292,7 @@ impl TypeMapper {
+@@ -292,8 +292,8 @@ impl TypeMapper {
          self.second.set(self.second.get() | ESCAPED);
      }
  
 -    pub(crate) fn map(&self, c: &mut Checker, t: P<Type>) -> P<Type> {
 +    pub fn map(&self, c: &mut Checker, t: P<Type>) -> P<Type> {
-         match self.data() {
+         let mut ordered = false;
+         match self.data_with_array_order(&mut ordered) {
              TypeMapperData::Simple { source, target } => {
                  if t == source {
 @@ -469,7 +469,7 @@ impl MapperCell {
