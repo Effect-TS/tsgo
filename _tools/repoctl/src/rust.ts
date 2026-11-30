@@ -65,8 +65,29 @@ export const cargoLockPathVersions = (cargoLock: string, include: (name: string)
       : [[name, version] as const]
   }))
 
+// Cargo.lock with each path package block (no `source`) whose name passes `include` replaced by the block of the same
+// name in `committed` (its version and dependencies), when `committed` has one.
+export const restoreCargoLockPathBlocks = (
+  cargoLock: string,
+  committed: string,
+  include: (name: string) => boolean
+) => {
+  const blockName = (block: string) => /^name = "([^"]+)"$/m.exec(block)?.[1]
+  const committedBlocks = new Map(committed.split("\n[[package]]\n").slice(1).flatMap((block) => {
+    const name = blockName(block)
+    return name === undefined || /^source = /m.test(block) || !include(name) ? [] : [[name, block.trimEnd()] as const]
+  }))
+  return cargoLock.split("\n[[package]]\n").map((block, index) => {
+    const name = index === 0 ? undefined : blockName(block)
+    const replacement = name === undefined || /^source = /m.test(block) ? undefined : committedBlocks.get(name)
+    return replacement === undefined ? block : replacement + block.slice(block.trimEnd().length)
+  }).join("\n[[package]]\n")
+}
+
 // Cargo.lock records the version of every tsrs crate (path dependencies into tsrs/crates), which differs between the
-// recorded tsrs releases (0.25.0, 7.1.0-beta.tsrs2, ...). The tsrs setup brings them to the checked-out tsrs, so that
+// recorded tsrs releases (0.25.0, 7.1.0-beta.tsrs2, ...), and their dependencies, which differ too (tsrs_execute
+// depends on rustix since 7.1.0-beta.tsrs6). The tsrs setup brings the versions to the checked-out tsrs, then lets
+// cargo re-resolve the workspace members (`cargo update --workspace` updates no registry package), so that
 // `cargo --locked` accepts the lock with any recorded tsrs; for the tsrs the Rust port follows this is the committed
 // lock (commit no other).
 export const syncTsrsCargoLock = Effect.fnUntraced(function*(repositoryRoot: string) {
@@ -88,10 +109,14 @@ export const syncTsrsCargoLock = Effect.fnUntraced(function*(repositoryRoot: str
     yield* Console.log("Updated the tsrs crate versions in Cargo.lock to the tsrs checkout")
     yield* fs.writeFileString(lockPath, synced)
   }
+  // Without a Rust toolchain (a Go-only job) the lock keeps the edges of the committed tsrs; the cargo steps report it.
+  yield* runCommand("cargo", repositoryRoot, ["update", "--workspace", "--quiet"]).pipe(
+    Effect.catch((error) => Console.warn(`Could not re-resolve the workspace in Cargo.lock: ${error.message}`))
+  )
 })
 
-// The setups without tsrs put the committed tsrs crate versions back (HEAD's Cargo.lock), which a tsrs setup of
-// another recorded tsrs changed; other changes to Cargo.lock stay.
+// The setups without tsrs put the committed tsrs crate entries back (HEAD's Cargo.lock: versions and dependencies),
+// which a tsrs setup of another recorded tsrs changed; other changes to Cargo.lock stay.
 export const restoreTsrsCargoLock = Effect.fnUntraced(function*(repositoryRoot: string) {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
@@ -102,9 +127,9 @@ export const restoreTsrsCargoLock = Effect.fnUntraced(function*(repositoryRoot: 
   )
   if (committed === undefined) return
   const lock = yield* fs.readFileString(lockPath)
-  const restored = syncCargoLockVersions(lock, cargoLockPathVersions(committed, (name) => name.startsWith("tsrs")))
+  const restored = restoreCargoLockPathBlocks(lock, committed, (name) => name.startsWith("tsrs"))
   if (restored !== lock) {
-    yield* Console.log("Restored the committed tsrs crate versions in Cargo.lock")
+    yield* Console.log("Restored the committed tsrs crate entries in Cargo.lock")
     yield* fs.writeFileString(lockPath, restored)
   }
 })

@@ -13,6 +13,7 @@ import {
   runRustChecks,
   runRustLint,
   runRustTests,
+  restoreCargoLockPathBlocks,
   syncCargoLockVersions,
   tsrsCheckedOut
 } from "../src/rust.ts"
@@ -106,4 +107,36 @@ test("reads the versions of the tsrs path packages of a Cargo.lock", () => {
   const other = syncCargoLockVersions(lock, new Map([["tsrs_ast", "7.1.0-beta.tsrs2"]]))
   assert.notEqual(other, lock)
   assert.equal(syncCargoLockVersions(other, cargoLockPathVersions(lock, (name) => name.startsWith("tsrs"))), lock)
+})
+
+test("restores the committed tsrs path package entries of a Cargo.lock, dependencies included", () => {
+  const committed = [
+    "version = 4",
+    "",
+    "[[package]]",
+    "name = \"tsrs_execute\"",
+    "version = \"7.1.0-beta.tsrs6\"",
+    "dependencies = [",
+    " \"libc\",",
+    " \"rustix\",",
+    "]",
+    "",
+    "[[package]]",
+    "name = \"rustix\"",
+    "version = \"1.1.5\"",
+    "source = \"registry+https://github.com/rust-lang/crates.io-index\"",
+    "",
+    "[[package]]",
+    "name = \"ets_shim\"",
+    "version = \"0.0.0\"",
+    ""
+  ].join("\n")
+  // A tsrs setup of an older release: other version, no rustix edge, and an unrelated local change to ets_shim.
+  const other = committed
+    .replace("version = \"7.1.0-beta.tsrs6\"", "version = \"7.1.0-beta.tsrs4\"")
+    .replace(" \"rustix\",\n", "")
+    .replace("name = \"ets_shim\"\nversion = \"0.0.0\"", "name = \"ets_shim\"\nversion = \"0.0.1\"")
+  const restored = restoreCargoLockPathBlocks(other, committed, (name) => name.startsWith("tsrs"))
+  assert.equal(restored, committed.replace("name = \"ets_shim\"\nversion = \"0.0.0\"", "name = \"ets_shim\"\nversion = \"0.0.1\""))
+  assert.equal(restoreCargoLockPathBlocks(committed, committed, (name) => name.startsWith("tsrs")), committed)
 })
