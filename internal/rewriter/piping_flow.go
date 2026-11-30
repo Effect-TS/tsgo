@@ -629,6 +629,133 @@ func (t *Tracker) CollapsePipingFlowTransformations(sourceFile *ast.SourceFile, 
 	return true
 }
 
+// PipePipingFlowTransformations replaces target, the expression that
+// evaluates the flow's subject and its first count steps, with the input of
+// step start piped through the steps start to end-1, as in
+// input.pipe(f, g(a)), and applied to the steps end to count-1 as calls.
+// Comments in target stay with the subject, callee or argument they are
+// written in or before; a comment elsewhere in a step trails that step's
+// operator. It edits nothing and returns false when step start has no input
+// node.
+func (t *Tracker) PipePipingFlowTransformations(sourceFile *ast.SourceFile, target *ast.Node, flow *typeparser.PipingFlow, start, end, count int) bool {
+	if t == nil || sourceFile == nil || target == nil || flow == nil || start < 0 || end < start || count < end || count > flow.Transformations().Len() {
+		return false
+	}
+	input := flow.TransformationInputNode(start)
+	if input == nil {
+		return false
+	}
+	// Each kept source node is cloned on its own, so the clone of every
+	// comment owner is known.
+	clones := make(map[*ast.Node]*ast.Node)
+	var kept []*ast.Node
+	clone := func(node *ast.Node) *ast.Node {
+		cloned := t.DeepCloneNode(node)
+		kept = append(kept, node)
+		pairPipingFlowClones(node, cloned, func(original, clone *ast.Node) {
+			if original.Pos() >= 0 {
+				clones[original] = clone
+			}
+		})
+		return cloned
+	}
+	cloneArgs := func(step typeparser.PipingFlowTransformation) []*ast.Node {
+		args := make([]*ast.Node, 0, step.Args().Len())
+		for _, a := range step.Args().All() {
+			args = append(args, clone(a))
+		}
+		return args
+	}
+	// The source node of each step, and the operator built for it.
+	var stepNodes, operators []*ast.Node
+
+	subject := clone(input)
+	pipeArgs := make([]*ast.Node, 0, end-start)
+	for i := start; i < end; i++ {
+		step := flow.Transformations().At(i)
+		arg := clone(step.Callee())
+		if step.Args().Len() > 0 {
+			arg = t.NewCallExpression(arg, nil, nil, t.NewNodeList(cloneArgs(step)), ast.NodeFlagsNone)
+		}
+		stepNodes = append(stepNodes, pipingFlowTransformationNode(step))
+		operators = append(operators, arg)
+		pipeArgs = append(pipeArgs, arg)
+	}
+	pipeAccess := t.NewPropertyAccessExpression(subject, nil, t.NewIdentifier("pipe"), ast.NodeFlagsNone)
+	result := t.NewCallExpression(pipeAccess, nil, nil, t.NewNodeList(pipeArgs), ast.NodeFlagsNone)
+	for i := end; i < count; i++ {
+		step := flow.Transformations().At(i)
+		if step.Kind() == typeparser.TransformationKindEffectFn || step.Kind() == typeparser.TransformationKindEffectFnUntraced {
+			continue
+		}
+		callee := clone(step.Callee())
+		switch {
+		case step.Kind() == typeparser.TransformationKindCall:
+			result = t.NewCallExpression(callee, nil, nil, t.NewNodeList([]*ast.Node{result}), ast.NodeFlagsNone)
+		case step.Kind() == typeparser.TransformationKindCallWithOptionals:
+			result = t.NewCallExpression(callee, nil, nil, t.NewNodeList(append([]*ast.Node{result}, cloneArgs(step)...)), ast.NodeFlagsNone)
+		case step.Args().Len() > 0:
+			// Curried form: callee(args...)(result)
+			curried := t.NewCallExpression(callee, nil, nil, t.NewNodeList(cloneArgs(step)), ast.NodeFlagsNone)
+			result = t.NewCallExpression(curried, nil, nil, t.NewNodeList([]*ast.Node{result}), ast.NodeFlagsNone)
+		default:
+			result = t.NewCallExpression(callee, nil, nil, t.NewNodeList([]*ast.Node{result}), ast.NodeFlagsNone)
+		}
+		stepNodes = append(stepNodes, pipingFlowTransformationNode(step))
+		operators = append(operators, result)
+	}
+
+	t.retainPipedFlowComments(sourceFile, target, result, clones, kept, stepNodes, operators, len(pipeArgs))
+	ast.SetParentInChildren(result)
+	t.ReplaceNode(sourceFile, target, result, nil)
+	return true
+}
+
+// retainPipedFlowComments re-attaches the comments of target to result, built
+// by PipePipingFlowTransformations from the kept nodes, whose clones are in
+// clones, and from the steps, whose source nodes are stepNodes and whose
+// built operators are operators, the first piped of them piped.
+func (t *Tracker) retainPipedFlowComments(sourceFile *ast.SourceFile, target, result *ast.Node, clones map[*ast.Node]*ast.Node, kept, stepNodes, operators []*ast.Node, piped int) {
+	comments := sourceComments(sourceFile, scanner.GetTokenPosOfNode(target, sourceFile, false), target.End())
+	text := sourceFile.Text()
+	// innermost returns the index of the shortest of nodes whose range, from
+	// its position to end(node), contains comment, or -1.
+	innermost := func(comment ast.CommentRange, nodes []*ast.Node, end func(*ast.Node) int) int {
+		found := -1
+		for i, node := range nodes {
+			if node != nil && node.Pos() >= 0 && comment.Pos() >= node.Pos() && comment.End() <= end(node) &&
+				(found < 0 || node.End()-node.Pos() < nodes[found].End()-nodes[found].Pos()) {
+				found = i
+			}
+		}
+		return found
+	}
+	for _, comment := range comments {
+		// A comment within a kept node keeps its place there; one in a kept
+		// node's leading trivia leads its clone.
+		if owner := pipingFlowCommentOwner(sourceFile, comment, clones); owner != nil {
+			t.placePipingFlowComment(sourceFile, comment, owner, result, clones)
+			continue
+		}
+		if i := innermost(comment, kept, (*ast.Node).End); i >= 0 {
+			t.addPipingFlowComment(text, clones[kept[i]], comment, true)
+			continue
+		}
+		// What is left of a step is its punctuation, so the comment follows
+		// the step's operator: it leads the next piped operator, which keeps a
+		// line comment off the comma, or else trails the operator itself.
+		if i := innermost(comment, stepNodes, func(node *ast.Node) int { return scanner.SkipTrivia(text, node.End()) }); i >= 0 {
+			if i+1 < piped {
+				t.addPipingFlowComment(text, operators[i+1], comment, true)
+			} else {
+				t.addPipingFlowComment(text, operators[i], comment, false)
+			}
+			continue
+		}
+		t.addPipingFlowComment(text, result, comment, true)
+	}
+}
+
 // retainPipingFlowComments re-attaches source comments to the synthesized
 // clone of a collapsed flow. Comments inside the removed steps move to the
 // replacement; every other comment stays with the innermost kept node that
@@ -639,34 +766,18 @@ func (t *Tracker) retainPipingFlowComments(sourceFile *ast.SourceFile, target, v
 	if len(comments) == 0 {
 		return
 	}
-	children := func(node *ast.Node) []*ast.Node {
-		var nodes []*ast.Node
-		node.ForEachChild(func(child *ast.Node) bool {
-			nodes = append(nodes, child)
-			return false
-		})
-		return nodes
-	}
 	// Nodes built for the replacement have no source position; updated and
 	// untouched nodes keep theirs, so they own the comments within their range.
 	clones := make(map[*ast.Node]*ast.Node)
 	replacedClone := result
-	var pair func(original, clone *ast.Node)
-	pair = func(original, clone *ast.Node) {
+	pairPipingFlowClones(visited, result, func(original, clone *ast.Node) {
 		if original == replaced {
 			replacedClone = clone
 		}
 		if original.Pos() >= 0 {
 			clones[original] = clone
 		}
-		originals, cloned := children(original), children(clone)
-		if len(originals) == len(cloned) {
-			for i := range originals {
-				pair(originals[i], cloned[i])
-			}
-		}
-	}
-	pair(visited, result)
+	})
 	text := sourceFile.Text()
 	// The kept subject keeps its leading trivia, and a removed step takes its
 	// text plus the trivia up to the next token.
@@ -678,56 +789,92 @@ func (t *Tracker) retainPipingFlowComments(sourceFile *ast.SourceFile, target, v
 			return node != nil && node.Pos() >= 0 && comment.Pos() >= node.Pos() && comment.End() <= scanner.SkipTrivia(text, node.End())
 		})
 	}
-	// A kept node owns the text from its first token on. Its leading trivia
-	// belongs before it in its parent: a comment there must not end up between
-	// the node's first token and the rest, as in "return // comment\n value".
-	inside := func(comment ast.CommentRange, node *ast.Node) bool {
-		return node.Pos() >= 0 && comment.Pos() >= scanner.GetTokenPosOfNode(node, sourceFile, false) && comment.End() <= node.End()
-	}
 	for _, comment := range comments {
 		if !inKept(comment) && inRemoved(comment) {
 			t.addPipingFlowComment(text, replacedClone, comment, true)
 			continue
 		}
-		var owner *ast.Node
-		for original := range clones {
-			if inside(comment, original) && (owner == nil || original.End()-original.Pos() < owner.End()-owner.Pos()) {
-				owner = original
-			}
-		}
+		owner := pipingFlowCommentOwner(sourceFile, comment, clones)
 		if owner == nil {
 			owner = visited
 		}
-		// Attach to the nearest kept child so the comment keeps its place; an
-		// owner without kept children around the comment takes it itself.
-		var before, after *ast.Node
-		for _, child := range children(owner) {
-			if clones[child] == nil {
-				continue
-			}
-			if child.End() <= comment.Pos() {
-				before = child
-			} else if after == nil && scanner.GetTokenPosOfNode(child, sourceFile, false) >= comment.End() {
-				after = child
-			}
+		t.placePipingFlowComment(sourceFile, comment, owner, result, clones)
+	}
+}
+
+// pairPipingFlowClones calls visit with each node of original and the node at
+// the same place in clone, a deep clone of it.
+func pairPipingFlowClones(original, clone *ast.Node, visit func(original, clone *ast.Node)) {
+	visit(original, clone)
+	originals, cloned := pipingFlowChildren(original), pipingFlowChildren(clone)
+	if len(originals) == len(cloned) {
+		for i := range originals {
+			pairPipingFlowClones(originals[i], cloned[i], visit)
 		}
-		switch {
-		case after != nil:
-			t.addPipingFlowComment(text, clones[after], comment, true)
-		case before != nil:
-			t.addPipingFlowComment(text, clones[before], comment, false)
-		case clones[owner] == nil:
-			t.addPipingFlowComment(text, result, comment, true)
-		case clones[owner].Kind == ast.KindBlock:
-			// Function bodies skip the comments of their block node, so keep
-			// the comment inside the braces on a placeholder statement.
-			block := clones[owner].AsBlock()
-			placeholder := t.NodeFactory.NewNotEmittedStatement()
-			t.addPipingFlowComment(text, placeholder, comment, true)
-			block.Statements = t.NewNodeList(append(slices.Clone(block.Statements.Nodes), placeholder))
-		default:
-			t.addPipingFlowComment(text, clones[owner], comment, true)
+	}
+}
+
+func pipingFlowChildren(node *ast.Node) []*ast.Node {
+	var nodes []*ast.Node
+	node.ForEachChild(func(child *ast.Node) bool {
+		nodes = append(nodes, child)
+		return false
+	})
+	return nodes
+}
+
+// pipingFlowCommentOwner returns the innermost kept source node, a key of
+// clones, that contains comment, or nil. A kept node owns the text from its
+// first token on. Its leading trivia belongs before it in its parent: a
+// comment there must not end up between the node's first token and the rest,
+// as in "return // comment\n value".
+func pipingFlowCommentOwner(sourceFile *ast.SourceFile, comment ast.CommentRange, clones map[*ast.Node]*ast.Node) *ast.Node {
+	var owner *ast.Node
+	for original := range clones {
+		if pipingFlowCommentInside(sourceFile, comment, original) && (owner == nil || original.End()-original.Pos() < owner.End()-owner.Pos()) {
+			owner = original
 		}
+	}
+	return owner
+}
+
+func pipingFlowCommentInside(sourceFile *ast.SourceFile, comment ast.CommentRange, node *ast.Node) bool {
+	return node.Pos() >= 0 && comment.Pos() >= scanner.GetTokenPosOfNode(node, sourceFile, false) && comment.End() <= node.End()
+}
+
+// placePipingFlowComment attaches comment, owned by owner, to the clone of the
+// nearest kept child of owner so the comment keeps its place; an owner without
+// kept children around the comment takes it itself, and an owner that is not
+// kept leaves it to result.
+func (t *Tracker) placePipingFlowComment(sourceFile *ast.SourceFile, comment ast.CommentRange, owner, result *ast.Node, clones map[*ast.Node]*ast.Node) {
+	text := sourceFile.Text()
+	var before, after *ast.Node
+	for _, child := range pipingFlowChildren(owner) {
+		if clones[child] == nil {
+			continue
+		}
+		if child.End() <= comment.Pos() {
+			before = child
+		} else if after == nil && scanner.GetTokenPosOfNode(child, sourceFile, false) >= comment.End() {
+			after = child
+		}
+	}
+	switch {
+	case after != nil:
+		t.addPipingFlowComment(text, clones[after], comment, true)
+	case before != nil:
+		t.addPipingFlowComment(text, clones[before], comment, false)
+	case clones[owner] == nil:
+		t.addPipingFlowComment(text, result, comment, true)
+	case clones[owner].Kind == ast.KindBlock:
+		// Function bodies skip the comments of their block node, so keep
+		// the comment inside the braces on a placeholder statement.
+		block := clones[owner].AsBlock()
+		placeholder := t.NodeFactory.NewNotEmittedStatement()
+		t.addPipingFlowComment(text, placeholder, comment, true)
+		block.Statements = t.NewNodeList(append(slices.Clone(block.Statements.Nodes), placeholder))
+	default:
+		t.addPipingFlowComment(text, clones[owner], comment, true)
 	}
 }
 

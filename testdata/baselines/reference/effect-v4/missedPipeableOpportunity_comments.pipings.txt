@@ -1,0 +1,145 @@
+==== /.src/missedPipeableOpportunity_comments.ts (8 flows) ====
+
+=== Piping Flow ===
+Location: 4:15 - 4:30
+Node: Option.some(1)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 5:45 - 5:73
+Node: Effect.map(e, (n) => n * 2)
+Node Kind: KindCallExpression
+
+Subject: e
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Effect.map
+      args: [(n) => n * 2]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 6:64 - 6:92
+Node: Effect.map(e, (m) => m * n)
+Node Kind: KindCallExpression
+
+Subject: e
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Effect.map
+      args: [(m) => m * n]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 9:27 - 12:2
+Node: identity(\n  // Keep this reason with the inner call.\n  identity(source)\n)
+Node Kind: KindCallExpression
+
+Subject: source
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+  [1] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 15:28 - 17:2
+Node: identity(\n  identity(source) // trailing reason\n)
+Node Kind: KindCallExpression
+
+Subject: source
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+  [1] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 20:22 - 20:87
+Node: identity(/* inner */ identity(/* subject */ source))
+Node Kind: KindCallExpression
+
+Subject: source
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+  [1] kind: call
+      callee: identity
+      args: (constant)
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 23:27 - 30:2
+Node: double(\n  multiplyBy(/* factor */ 3)(\n    Effect.map((n: number) => {\n      // keep inside the callback\n      return n + 1\n    })(Effect.succeed(1))\n  )\n)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (4):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+  [1] kind: call
+      callee: Effect.map
+      args: [(n: number) => {\n      // keep inside the callback\n      return n + 1\n    }]
+      outType: Effect<number, never, never>
+  [2] kind: call
+      callee: multiplyBy(/* factor */ 3)
+      args: (constant)
+      outType: Effect<number, never, never>
+  [3] kind: call
+      callee: double
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 33:27 - 33:99
+Node: double(double(Effect.succeed(1) /* after subject */) /* after inner */)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (3):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+  [1] kind: call
+      callee: double
+      args: (constant)
+      outType: Effect<number, never, never>
+  [2] kind: call
+      callee: double
+      args: (constant)
+      outType: Effect<number, never, never>

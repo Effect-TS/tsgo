@@ -889,7 +889,256 @@ impl Tracker {
         true
     }
 
-    // go: internal/rewriter/piping_flow.go:637 Tracker.retainPipingFlowComments ca8d43868655dbeb
+    // go: internal/rewriter/piping_flow.go:640 Tracker.PipePipingFlowTransformations ceb9f8b60974e739
+    // PipePipingFlowTransformations replaces target, the expression that
+    // evaluates the flow's subject and its first count steps, with the input of
+    // step start piped through the steps start to end-1, as in
+    // input.pipe(f, g(a)), and applied to the steps end to count-1 as calls.
+    // Comments in target stay with the subject, callee or argument they are
+    // written in or before; a comment elsewhere in a step trails that step's
+    // operator. It edits nothing and returns false when step start has no input
+    // node.
+    //
+    // Rust: Go's nil receiver check has no counterpart (`&mut self`). `clones` keeps its keys in pairing order in
+    // `order` for the owner search, as in `retain_piping_flow_comments`.
+    pub fn pipe_piping_flow_transformations(
+        &mut self,
+        source_file: Option<P<SourceFile>>,
+        target: Option<P<Node>>,
+        flow: Option<&PipingFlow>,
+        start: i64,
+        end: i64,
+        count: i64,
+    ) -> bool {
+        let (Some(source_file), Some(target), Some(flow)) = (source_file, target, flow) else {
+            return false;
+        };
+        if start < 0 || end < start || count < end || count > flow.transformations().len() {
+            return false;
+        }
+        let Some(input) = PipingFlow::transformation_input_node(Some(flow), start) else {
+            return false;
+        };
+        let f = self.tracker.node_factory.clone();
+        // Each kept source node is cloned on its own, so the clone of every
+        // comment owner is known.
+        let mut clones: FxHashMap<P<Node>, P<Node>> = FxHashMap::default();
+        let mut order: Vec<P<Node>> = Vec::new();
+        let mut kept: Vec<P<Node>> = Vec::new();
+        let mut clone = |node: P<Node>| -> P<Node> {
+            let cloned = f.deep_clone_node(Some(node)).unwrap();
+            kept.push(node);
+            pair_piping_flow_clones(node, cloned, &mut |original, clone| {
+                if original.pos().source_offset().is_some() {
+                    clones.insert(original, clone);
+                    order.push(original);
+                }
+            });
+            cloned
+        };
+        // Rust: Go's `cloneArgs` closure would borrow `clone` while it is borrowed mutably, so it is a local
+        // function taking `clone`.
+        fn clone_args(
+            step: &PipingFlowTransformation,
+            clone: &mut impl FnMut(P<Node>) -> P<Node>,
+        ) -> Vec<P<Node>> {
+            let mut args = Vec::with_capacity(step.args().len() as usize);
+            for (_, &a) in step.args().all() {
+                args.push(clone(a));
+            }
+            args
+        }
+        // The source node of each step, and the operator built for it.
+        let mut step_nodes: Vec<Option<P<Node>>> = Vec::new();
+        let mut operators: Vec<P<Node>> = Vec::new();
+
+        let subject = clone(input);
+        let mut pipe_args = Vec::with_capacity((end - start) as usize);
+        for i in start..end {
+            let step = flow.transformations().at(i);
+            let mut arg = clone(step.callee());
+            if step.args().len() > 0 {
+                let args = clone_args(step, &mut clone);
+                arg =
+                    f.new_call_expression(arg, None, None, f.new_node_list(args), NodeFlags::None);
+            }
+            step_nodes.push(piping_flow_transformation_node(step));
+            operators.push(arg);
+            pipe_args.push(arg);
+        }
+        let piped = pipe_args.len();
+        let pipe_access = f.new_property_access_expression(
+            subject,
+            None,
+            f.new_identifier("pipe"),
+            NodeFlags::None,
+        );
+        let mut result = f.new_call_expression(
+            pipe_access,
+            None,
+            None,
+            f.new_node_list(pipe_args),
+            NodeFlags::None,
+        );
+        for i in end..count {
+            let step = flow.transformations().at(i);
+            if step.kind() == TransformationKind::EffectFn
+                || step.kind() == TransformationKind::EffectFnUntraced
+            {
+                continue;
+            }
+            let callee = clone(step.callee());
+            if step.kind() == TransformationKind::Call {
+                result = f.new_call_expression(
+                    callee,
+                    None,
+                    None,
+                    f.new_node_list(vec![result]),
+                    NodeFlags::None,
+                );
+            } else if step.kind() == TransformationKind::CallWithOptionals {
+                let mut args = vec![result];
+                args.extend(clone_args(step, &mut clone));
+                result = f.new_call_expression(
+                    callee,
+                    None,
+                    None,
+                    f.new_node_list(args),
+                    NodeFlags::None,
+                );
+            } else if step.args().len() > 0 {
+                // Curried form: callee(args...)(result)
+                let args = clone_args(step, &mut clone);
+                let curried = f.new_call_expression(
+                    callee,
+                    None,
+                    None,
+                    f.new_node_list(args),
+                    NodeFlags::None,
+                );
+                result = f.new_call_expression(
+                    curried,
+                    None,
+                    None,
+                    f.new_node_list(vec![result]),
+                    NodeFlags::None,
+                );
+            } else {
+                result = f.new_call_expression(
+                    callee,
+                    None,
+                    None,
+                    f.new_node_list(vec![result]),
+                    NodeFlags::None,
+                );
+            }
+            step_nodes.push(piping_flow_transformation_node(step));
+            operators.push(result);
+        }
+
+        let result = self.retain_piped_flow_comments(
+            source_file,
+            target,
+            result,
+            &clones,
+            &order,
+            &kept,
+            &step_nodes,
+            &operators,
+            piped,
+        );
+        ast::set_parent_in_children(result);
+        self.replace_node(source_file, Some(target), Some(result), None);
+        true
+    }
+
+    // go: internal/rewriter/piping_flow.go:718 Tracker.retainPipedFlowComments bfa2624b9f55f197
+    // retainPipedFlowComments re-attaches the comments of target to result, built
+    // by PipePipingFlowTransformations from the kept nodes, whose clones are in
+    // clones, and from the steps, whose source nodes are stepNodes and whose
+    // built operators are operators, the first piped of them piped.
+    //
+    // Rust: `order` lists the keys of `clones` in pairing order, and the function returns `result`, rebuilt when
+    // a comment went into a block (see `retain_piping_flow_comments`).
+    #[expect(clippy::too_many_arguments, reason = "mirrors Go's signature")]
+    pub(crate) fn retain_piped_flow_comments(
+        &self,
+        source_file: P<SourceFile>,
+        target: P<Node>,
+        result: P<Node>,
+        clones: &FxHashMap<P<Node>, P<Node>>,
+        order: &[P<Node>],
+        kept: &[P<Node>],
+        step_nodes: &[Option<P<Node>>],
+        operators: &[P<Node>],
+        piped: usize,
+    ) -> P<Node> {
+        let comments = source_comments(
+            source_file,
+            scanner::get_token_pos_of_node(target, source_file, false),
+            target.end().expect_source(PARSED_NODE),
+        );
+        let text = source_file.text();
+        let end = |node: P<Node>| node.end().expect_source(PARSED_NODE);
+        // innermost returns the index of the shortest of nodes whose range, from
+        // its position to end(node), contains comment, or -1.
+        //
+        // Rust: `None` stands for -1.
+        let innermost = |comment: &CommentRange,
+                         nodes: &mut dyn Iterator<Item = Option<P<Node>>>,
+                         node_end: &dyn Fn(P<Node>) -> u32|
+         -> Option<usize> {
+            let mut found: Option<(usize, u32)> = None;
+            for (i, node) in nodes.enumerate() {
+                let Some(node) = node else { continue };
+                let Some(pos) = node.pos().source_offset() else { continue };
+                if comment.pos() >= pos
+                    && comment.end() <= node_end(node)
+                    && found.is_none_or(|(_, size)| end(node) - pos < size)
+                {
+                    found = Some((i, end(node) - pos));
+                }
+            }
+            found.map(|(i, _)| i)
+        };
+        let mut blocks: FxHashMap<P<Node>, Vec<P<Node>>> = FxHashMap::default();
+        for comment in &comments {
+            // A comment within a kept node keeps its place there; one in a kept
+            // node's leading trivia leads its clone.
+            if let Some(owner) = piping_flow_comment_owner(source_file, comment, order) {
+                self.place_piping_flow_comment(
+                    source_file,
+                    comment,
+                    owner,
+                    result,
+                    clones,
+                    &mut blocks,
+                );
+                continue;
+            }
+            if let Some(i) = innermost(comment, &mut kept.iter().map(|&node| Some(node)), &end) {
+                self.add_piping_flow_comment(text, clones[&kept[i]], comment, true);
+                continue;
+            }
+            // What is left of a step is its punctuation, so the comment follows
+            // the step's operator: it leads the next piped operator, which keeps a
+            // line comment off the comma, or else trails the operator itself.
+            if let Some(i) = innermost(comment, &mut step_nodes.iter().copied(), &|node| {
+                scanner::skip_trivia(text, end(node))
+            }) {
+                if i + 1 < piped {
+                    self.add_piping_flow_comment(text, operators[i + 1], comment, true);
+                } else {
+                    self.add_piping_flow_comment(text, operators[i], comment, false);
+                }
+                continue;
+            }
+            self.add_piping_flow_comment(text, result, comment, true);
+        }
+        self.add_block_placeholders(result, blocks)
+    }
+
+    // go: internal/rewriter/piping_flow.go:764 Tracker.retainPipingFlowComments d2af828e0fc62995
     // retainPipingFlowComments re-attaches source comments to the synthesized
     // clone of a collapsed flow. Comments inside the removed steps move to the
     // replacement; every other comment stays with the innermost kept node that
@@ -897,10 +1146,9 @@ impl Tracker {
     // replacement leaves untouched.
     //
     // Rust: tsrs's `Block` statements cannot be reassigned, so the placeholders Go appends to a block clone are
-    // collected and the clone is rebuilt with them after every comment is attached (`update_block` copies the
-    // clone's emit node, and so its comments, to the rebuilt node); the function returns the possibly rebuilt
-    // `result`. Go picks the owner by ranging over a map, so between kept nodes of the same extent (a statement
-    // and its expression) the choice follows the map order; the Rust takes the innermost one.
+    // collected and the clone is rebuilt with them after every comment is attached (`add_block_placeholders`);
+    // the function returns the possibly rebuilt `result`. `order` keeps the keys of `clones` in pairing
+    // (pre-order) order for the owner search (see `piping_flow_comment_owner`).
     #[expect(clippy::too_many_arguments, reason = "mirrors Go's signature")]
     pub(crate) fn retain_piping_flow_comments(
         &self,
@@ -920,44 +1168,20 @@ impl Tracker {
         if comments.is_empty() {
             return result;
         }
-        fn children(node: P<Node>) -> Vec<P<Node>> {
-            let mut nodes = Vec::new();
-            node.for_each_child(&mut |child| {
-                nodes.push(child);
-                false
-            });
-            nodes
-        }
         // Nodes built for the replacement have no source position; updated and
         // untouched nodes keep theirs, so they own the comments within their range.
-        //
-        // Rust: `order` keeps the keys of `clones` in pairing (pre-order) order for the owner search.
         let mut clones: FxHashMap<P<Node>, P<Node>> = FxHashMap::default();
         let mut order: Vec<P<Node>> = Vec::new();
         let mut replaced_clone = result;
-        fn pair(
-            original: P<Node>,
-            clone: P<Node>,
-            replaced: Option<P<Node>>,
-            replaced_clone: &mut P<Node>,
-            clones: &mut FxHashMap<P<Node>, P<Node>>,
-            order: &mut Vec<P<Node>>,
-        ) {
+        pair_piping_flow_clones(visited, result, &mut |original, clone| {
             if Some(original) == replaced {
-                *replaced_clone = clone;
+                replaced_clone = clone;
             }
             if original.pos().source_offset().is_some() {
                 clones.insert(original, clone);
                 order.push(original);
             }
-            let (originals, cloned) = (children(original), children(clone));
-            if originals.len() == cloned.len() {
-                for (&original, &clone) in originals.iter().zip(&cloned) {
-                    pair(original, clone, replaced, replaced_clone, clones, order);
-                }
-            }
-        }
-        pair(visited, result, replaced, &mut replaced_clone, &mut clones, &mut order);
+        });
         let text = source_file.text();
         let pos = |node: P<Node>| node.pos().source_offset();
         let end = |node: P<Node>| node.end().expect_source(PARSED_NODE);
@@ -977,65 +1201,84 @@ impl Tracker {
                 })
             })
         };
-        // A kept node owns the text from its first token on. Its leading trivia
-        // belongs before it in its parent: a comment there must not end up between
-        // the node's first token and the rest, as in "return // comment\n value".
-        let inside = |comment: &CommentRange, node: P<Node>| {
-            pos(node).is_some()
-                && comment.pos() >= scanner::get_token_pos_of_node(node, source_file, false)
-                && comment.end() <= end(node)
-        };
-        let size = |node: P<Node>| end(node) - pos(node).unwrap();
-        // Rust: the placeholders appended to each block clone, applied after the loop (see above).
         let mut blocks: FxHashMap<P<Node>, Vec<P<Node>>> = FxHashMap::default();
         for comment in &comments {
             if !in_kept(comment) && in_removed(comment) {
                 self.add_piping_flow_comment(text, replaced_clone, comment, true);
                 continue;
             }
-            let mut owner: Option<P<Node>> = None;
-            for &original in &order {
-                if inside(comment, original)
-                    && owner.is_none_or(|owner| size(original) <= size(owner))
-                {
-                    owner = Some(original);
-                }
+            let owner = piping_flow_comment_owner(source_file, comment, &order).unwrap_or(visited);
+            self.place_piping_flow_comment(
+                source_file,
+                comment,
+                owner,
+                result,
+                &clones,
+                &mut blocks,
+            );
+        }
+        self.add_block_placeholders(result, blocks)
+    }
+
+    // go: internal/rewriter/piping_flow.go:849 Tracker.placePipingFlowComment c985809dfcef1a00
+    // placePipingFlowComment attaches comment, owned by owner, to the clone of the
+    // nearest kept child of owner so the comment keeps its place; an owner without
+    // kept children around the comment takes it itself, and an owner that is not
+    // kept leaves it to result.
+    //
+    // Rust: a placeholder for a block clone goes into `blocks`, for `add_block_placeholders`.
+    pub(crate) fn place_piping_flow_comment(
+        &self,
+        source_file: P<SourceFile>,
+        comment: &CommentRange,
+        owner: P<Node>,
+        result: P<Node>,
+        clones: &FxHashMap<P<Node>, P<Node>>,
+        blocks: &mut FxHashMap<P<Node>, Vec<P<Node>>>,
+    ) {
+        let text = source_file.text();
+        let end = |node: P<Node>| node.end().expect_source(PARSED_NODE);
+        let mut before: Option<P<Node>> = None;
+        let mut after: Option<P<Node>> = None;
+        for child in piping_flow_children(owner) {
+            if !clones.contains_key(&child) {
+                continue;
             }
-            let owner = owner.unwrap_or(visited);
-            // Attach to the nearest kept child so the comment keeps its place; an
-            // owner without kept children around the comment takes it itself.
-            let mut before: Option<P<Node>> = None;
-            let mut after: Option<P<Node>> = None;
-            for child in children(owner) {
-                if !clones.contains_key(&child) {
-                    continue;
-                }
-                if end(child) <= comment.pos() {
-                    before = Some(child);
-                } else if after.is_none()
-                    && scanner::get_token_pos_of_node(child, source_file, false) >= comment.end()
-                {
-                    after = Some(child);
-                }
-            }
-            if let Some(after) = after {
-                self.add_piping_flow_comment(text, clones[&after], comment, true);
-            } else if let Some(before) = before {
-                self.add_piping_flow_comment(text, clones[&before], comment, false);
-            } else if let Some(&owner_clone) = clones.get(&owner) {
-                if owner_clone.kind() == Kind::Block {
-                    // Function bodies skip the comments of their block node, so keep
-                    // the comment inside the braces on a placeholder statement.
-                    let placeholder = self.tracker.node_factory.new_not_emitted_statement();
-                    self.add_piping_flow_comment(text, placeholder, comment, true);
-                    blocks.entry(owner_clone).or_default().push(placeholder);
-                } else {
-                    self.add_piping_flow_comment(text, owner_clone, comment, true);
-                }
-            } else {
-                self.add_piping_flow_comment(text, result, comment, true);
+            if end(child) <= comment.pos() {
+                before = Some(child);
+            } else if after.is_none()
+                && scanner::get_token_pos_of_node(child, source_file, false) >= comment.end()
+            {
+                after = Some(child);
             }
         }
+        if let Some(after) = after {
+            self.add_piping_flow_comment(text, clones[&after], comment, true);
+        } else if let Some(before) = before {
+            self.add_piping_flow_comment(text, clones[&before], comment, false);
+        } else if let Some(&owner_clone) = clones.get(&owner) {
+            if owner_clone.kind() == Kind::Block {
+                // Function bodies skip the comments of their block node, so keep
+                // the comment inside the braces on a placeholder statement.
+                let placeholder = self.tracker.node_factory.new_not_emitted_statement();
+                self.add_piping_flow_comment(text, placeholder, comment, true);
+                blocks.entry(owner_clone).or_default().push(placeholder);
+            } else {
+                self.add_piping_flow_comment(text, owner_clone, comment, true);
+            }
+        } else {
+            self.add_piping_flow_comment(text, result, comment, true);
+        }
+    }
+
+    /// Rust-only: rebuilds each block clone in `result` with the placeholder statements
+    /// `place_piping_flow_comment` collected for it (Go appends them to the block directly);
+    /// `update_block` copies the clone's emit node, and so its comments, to the rebuilt node.
+    pub(crate) fn add_block_placeholders(
+        &self,
+        result: P<Node>,
+        blocks: FxHashMap<P<Node>, Vec<P<Node>>>,
+    ) -> P<Node> {
         if blocks.is_empty() {
             return result;
         }
@@ -1060,7 +1303,7 @@ impl Tracker {
         visitor.visit_node(Some(result)).unwrap()
     }
 
-    // go: internal/rewriter/piping_flow.go:760 Tracker.addPipingFlowComment ae97aebb26b284aa
+    // go: internal/rewriter/piping_flow.go:907 Tracker.addPipingFlowComment ae97aebb26b284aa
     pub(crate) fn add_piping_flow_comment(
         &self,
         text: &str,
@@ -1093,7 +1336,73 @@ impl Tracker {
     }
 }
 
-// go: internal/rewriter/piping_flow.go:737 sourceComments 0d63739be11bd7e6
+// go: internal/rewriter/piping_flow.go:807 pairPipingFlowClones 435279f145d89f9c
+// pairPipingFlowClones calls visit with each node of original and the node at
+// the same place in clone, a deep clone of it.
+pub(crate) fn pair_piping_flow_clones(
+    original: P<Node>,
+    clone: P<Node>,
+    visit: &mut dyn FnMut(P<Node>, P<Node>),
+) {
+    visit(original, clone);
+    let (originals, cloned) = (piping_flow_children(original), piping_flow_children(clone));
+    if originals.len() == cloned.len() {
+        for (&original, &clone) in originals.iter().zip(&cloned) {
+            pair_piping_flow_clones(original, clone, visit);
+        }
+    }
+}
+
+// go: internal/rewriter/piping_flow.go:817 pipingFlowChildren 24e461bb65e12dd0
+pub(crate) fn piping_flow_children(node: P<Node>) -> Vec<P<Node>> {
+    let mut nodes = Vec::new();
+    node.for_each_child(&mut |child| {
+        nodes.push(child);
+        false
+    });
+    nodes
+}
+
+// go: internal/rewriter/piping_flow.go:831 pipingFlowCommentOwner b5bde8abbcf1573f
+// pipingFlowCommentOwner returns the innermost kept source node, a key of
+// clones, that contains comment, or nil. A kept node owns the text from its
+// first token on. Its leading trivia belongs before it in its parent: a
+// comment there must not end up between the node's first token and the rest,
+// as in "return // comment\n value".
+//
+// Rust: takes the keys of `clones` in pairing (pre-order) order. Go ranges over the map, so between kept nodes
+// of the same extent (a statement and its expression) the choice follows the map order; the Rust takes the
+// innermost one.
+pub(crate) fn piping_flow_comment_owner(
+    source_file: P<SourceFile>,
+    comment: &CommentRange,
+    order: &[P<Node>],
+) -> Option<P<Node>> {
+    let size =
+        |node: P<Node>| node.end().expect_source(PARSED_NODE) - node.pos().source_offset().unwrap();
+    let mut owner: Option<P<Node>> = None;
+    for &original in order {
+        if piping_flow_comment_inside(source_file, comment, original)
+            && owner.is_none_or(|owner| size(original) <= size(owner))
+        {
+            owner = Some(original);
+        }
+    }
+    owner
+}
+
+// go: internal/rewriter/piping_flow.go:841 pipingFlowCommentInside 264a8fc0174f42ce
+pub(crate) fn piping_flow_comment_inside(
+    source_file: P<SourceFile>,
+    comment: &CommentRange,
+    node: P<Node>,
+) -> bool {
+    node.pos().source_offset().is_some()
+        && comment.pos() >= scanner::get_token_pos_of_node(node, source_file, false)
+        && comment.end() <= node.end().expect_source(PARSED_NODE)
+}
+
+// go: internal/rewriter/piping_flow.go:884 sourceComments 0d63739be11bd7e6
 // sourceComments lists the comments between start and end in source order.
 // Tokens are skipped by their parsed extent, so comment-like text inside
 // literals, templates and regular expressions is not reported.
@@ -1135,7 +1444,7 @@ pub(crate) fn source_comments(
     comments
 }
 
-// go: internal/rewriter/piping_flow.go:775 isPipingFlowArgument e95d8061c1653ef2
+// go: internal/rewriter/piping_flow.go:922 isPipingFlowArgument e95d8061c1653ef2
 pub(crate) fn is_piping_flow_argument(kind: TransformationKind) -> bool {
     matches!(
         kind,
@@ -1146,7 +1455,7 @@ pub(crate) fn is_piping_flow_argument(kind: TransformationKind) -> bool {
     )
 }
 
-// go: internal/rewriter/piping_flow.go:783 nodeWithin baedec3b3d887301
+// go: internal/rewriter/piping_flow.go:930 nodeWithin baedec3b3d887301
 pub(crate) fn node_within(node: Option<P<Node>>, ancestor: P<Node>) -> bool {
     let mut node = node;
     while let Some(n) = node {
