@@ -49,6 +49,7 @@ type EffectLinks struct {
 	EffectSchemaTypes      core.LinkStore[*checker.Type, *SchemaTypes]
 	ScopeType              core.LinkStore[*checker.Type, *checker.Type]
 	IsPipeableType         core.LinkStore[*checker.Type, bool]
+	PipeAcceptsFunctions   core.LinkStore[pipeAcceptsFunctionsKey, bool]
 	GlobalInterfaceHasPipe core.LinkStore[string, bool]
 	PromiseType            core.LinkStore[*checker.Type, *checker.Type]
 	IsGlobalErrorType      core.LinkStore[*checker.Type, bool]

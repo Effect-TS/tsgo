@@ -1,0 +1,113 @@
+==== /.src/missedPipeableOpportunity_incompatiblePipe.ts (6 flows) ====
+
+=== Piping Flow ===
+Location: 16:28 - 16:60
+Node: Option.some(identity(readable))
+Node Kind: KindCallExpression
+
+Subject: readable
+Subject Type: ReadableLike
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: ReadableLike
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<ReadableLike>
+
+=== Piping Flow ===
+Location: 24:26 - 24:56
+Node: Option.some(identity(noArgs))
+Node Kind: KindCallExpression
+
+Subject: noArgs
+Subject Type: NoArgsPipe
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: NoArgsPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<NoArgsPipe>
+
+=== Piping Flow ===
+Location: 32:30 - 32:64
+Node: Option.some(identity(singleStep))
+Node Kind: KindCallExpression
+
+Subject: singleStep
+Subject Type: SingleStepPipe
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: SingleStepPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<SingleStepPipe>
+
+=== Piping Flow ===
+Location: 40:29 - 40:62
+Node: Option.some(identity(functions))
+Node Kind: KindCallExpression
+
+Subject: functions
+Subject Type: FunctionsPipe
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: FunctionsPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<FunctionsPipe>
+
+=== Piping Flow ===
+Location: 48:31 - 48:66
+Node: Option.some(identity(constrained))
+Node Kind: KindCallExpression
+
+Subject: constrained
+Subject Type: ConstrainedPipe
+
+Transformations (2):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: ConstrainedPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<ConstrainedPipe>
+
+=== Piping Flow ===
+Location: 61:34 - 61:78
+Node: holder.wrap(Option.some(identity(twoStep)))
+Node Kind: KindCallExpression
+
+Subject: twoStep
+Subject Type: TwoStepPipe
+
+Transformations (3):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: TwoStepPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<TwoStepPipe>
+  [2] kind: call
+      callee: holder.wrap
+      args: (constant)
+      outType: string

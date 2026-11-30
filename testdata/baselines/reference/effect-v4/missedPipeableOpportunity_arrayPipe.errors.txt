@@ -20,7 +20,7 @@ Effect version: unknown
 ==== /.src/missedPipeableOpportunity_arrayPipe.ts (1 errors) ====
     // @effect-diagnostics missedPipeableOpportunity:warning
     interface HasPipe {
-      pipe(): unknown
+      pipe(...fns: Array<(a: any) => any>): unknown
     }
     
     declare global {
