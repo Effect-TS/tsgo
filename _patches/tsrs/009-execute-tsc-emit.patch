@@ -132,7 +132,7 @@ index 38e964c6..000f0c57 100644
 +    let _restore = Restore(ets_etscore::enter_command_line_mode());
 +
      if let Some(first) = command_line_args.first() {
-         match first.to_lowercase().as_str() {
+         match tsrs_core::stringutil::go_strings_to_lower(first).as_str() {
              "-b" | "--b" | "-build" | "--build" => {
 diff --git a/crates/tsrs_execute/src/tsc/emit.rs b/crates/tsrs_execute/src/tsc/emit.rs
 index e03af54d..5d8343b2 100644
