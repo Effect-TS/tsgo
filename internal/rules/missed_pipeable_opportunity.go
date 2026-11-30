@@ -76,7 +76,7 @@ func AnalyzeMissedPipeableOpportunity(tp *typeparser.TypeParser, c *checker.Chec
 			continue
 		}
 
-		runs := safelyPipeableRuns(tp, flow)
+		runs := safelyPipeableRuns(tp, c, flow)
 		for firstPipeableIndex := 0; firstPipeableIndex <= reportedCount; firstPipeableIndex++ {
 			run := runs[firstPipeableIndex]
 			if run.callCount < minArgCount || !pipeAcceptsStepsAtIndex(tp, flow, firstPipeableIndex, run.length) {
@@ -111,12 +111,12 @@ type safelyPipeableRun struct {
 	callCount int
 }
 
-func safelyPipeableRuns(tp *typeparser.TypeParser, flow *typeparser.PipingFlow) []safelyPipeableRun {
+func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typeparser.PipingFlow) []safelyPipeableRun {
 	transformationCount := flow.Transformations().Len()
 	runs := make([]safelyPipeableRun, transformationCount+1)
 	for i := transformationCount - 1; i >= 0; i-- {
 		t := flow.Transformations().At(i)
-		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) {
+		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) || isOverloadedPointFreeCall(tp, c, t) {
 			continue
 		}
 		runs[i] = safelyPipeableRun{length: runs[i+1].length + 1, callCount: runs[i+1].callCount}
@@ -125,6 +125,20 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, flow *typeparser.PipingFlow) 
 		}
 	}
 	return runs
+}
+
+// isOverloadedPointFreeCall reports whether t is a call with no arguments of
+// its own to a callee with several call signatures, as in `jsonOf(schema)`.
+// The direct call picks the overload that fits its argument, but the pipe form
+// passes the callee as a value and TypeScript infers from its last overload,
+// so `schema.pipe(jsonOf)` may fail to type-check or widen the result. A
+// curried call such as `Effect.map(f)(self)` has already chosen its overload.
+func isOverloadedPointFreeCall(tp *typeparser.TypeParser, c *checker.Checker, t typeparser.PipingFlowTransformation) bool {
+	if t.Kind() != typeparser.TransformationKindCall || t.Args().Len() != 0 {
+		return false
+	}
+	calleeType := tp.GetTypeAtLocation(t.Callee())
+	return calleeType != nil && len(c.GetSignaturesOfType(calleeType, checker.SignatureKindCall)) > 1
 }
 
 // pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
