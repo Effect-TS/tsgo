@@ -41,9 +41,9 @@ func runTogglePipeStyle(ctx *refactor.Context) []ls.CodeAction {
 		switch pipeCall.Kind() {
 		case typeparser.TransformationKindPipe:
 			// pipe(subject, f1, f2) -> subject.pipe(f1, f2)
-			// Check that the subject's type is pipeable
+			// Check that the subject's pipe accepts the args as functions
 			subjectType := ctx.TypeParser.GetTypeAtLocation(pipeCall.Subject())
-			if !ctx.TypeParser.IsPipeableType(subjectType) {
+			if !ctx.TypeParser.PipeAcceptsFunctions(subjectType, pipeCall.Args().Len()) {
 				continue
 			}
 
