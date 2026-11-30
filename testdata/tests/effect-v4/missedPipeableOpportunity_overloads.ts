@@ -12,7 +12,7 @@
 
 // @filename: missedPipeableOpportunity_overloads.ts
 // @effect-diagnostics missedPipeableOpportunity:warning
-import { Effect, Graph, Schema, identity } from "effect"
+import { Effect, Schema, identity } from "effect"
 
 declare const schema: Schema.Schema<number>
 declare function withTitle<A>(schema: Schema.Schema<A>): Schema.Schema<A>
@@ -26,12 +26,19 @@ export const direct = jsonOf(withTitle(schema))
 // should not trigger: the pipe form would widen to Schema<unknown>
 export const widened = jsonOfLast(withTitle(schema))
 
-declare const graph: Graph.Graph<string, never, "directed">
-// should not trigger: `Graph.topo` is a dual, so it has two call signatures
-export const walker: Graph.NodeWalker<string> = Graph.topo(identity(graph))
+interface Walker<A> {
+  readonly next: () => A
+}
+// a dual shaped like `Graph.topo`, whose options are optional
+declare const walk: {
+  (options?: { readonly reverse: boolean }): <A>(schema: Schema.Schema<A>) => Walker<A>
+  <A>(schema: Schema.Schema<A>, options?: { readonly reverse: boolean }): Walker<A>
+}
+// should not trigger: the pipe form would infer `Walker<unknown>`
+export const walker: Walker<number> = walk(identity(schema))
 
 // should trigger on the run before the overloaded call
 export const before = jsonOf(withTitle(withTitle(schema)))
 
-// should trigger: a curried call has already chosen its overload
+// should trigger: curried calls have arguments of their own, so the pipe takes the function they return
 export const curried = Effect.as(2)(Effect.map((n: number) => n + 1)(Effect.succeed(1)))

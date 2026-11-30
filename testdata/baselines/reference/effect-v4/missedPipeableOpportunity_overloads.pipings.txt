@@ -37,25 +37,25 @@ Transformations (2):
       outType: Schema<number>
 
 === Piping Flow ===
-Location: 18:48 - 18:76
-Node: Graph.topo(identity(graph))
+Location: 25:38 - 25:61
+Node: walk(identity(schema))
 Node Kind: KindCallExpression
 
-Subject: graph
-Subject Type: Graph<string, never, "directed">
+Subject: schema
+Subject Type: Schema<number>
 
 Transformations (2):
   [0] kind: call
       callee: identity
       args: (constant)
-      outType: Graph<string, never, "directed">
+      outType: Schema<number>
   [1] kind: call
-      callee: Graph.topo
+      callee: walk
       args: (constant)
-      outType: NodeWalker<string>
+      outType: Walker<number>
 
 === Piping Flow ===
-Location: 21:22 - 21:59
+Location: 28:22 - 28:59
 Node: jsonOf(withTitle(withTitle(schema)))
 Node Kind: KindCallExpression
 
@@ -77,7 +77,7 @@ Transformations (3):
       outType: Schema<number>
 
 === Piping Flow ===
-Location: 24:23 - 24:89
+Location: 31:23 - 31:89
 Node: Effect.as(2)(Effect.map((n: number) => n + 1)(Effect.succeed(1)))
 Node Kind: KindCallExpression
 

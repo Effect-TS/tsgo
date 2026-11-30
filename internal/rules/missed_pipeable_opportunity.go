@@ -131,8 +131,9 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 // its own to a callee with several call signatures, as in `jsonOf(schema)`.
 // The direct call picks the overload that fits its argument, but the pipe form
 // passes the callee as a value and TypeScript infers from its last overload,
-// so `schema.pipe(jsonOf)` may fail to type-check or widen the result. A
-// curried call such as `Effect.map(f)(self)` has already chosen its overload.
+// so `schema.pipe(jsonOf)` may fail to type-check or widen the result. A call
+// with arguments of its own, such as `Effect.map(f)(self)`, is not checked:
+// the pipe takes the function that call returns.
 func isOverloadedPointFreeCall(tp *typeparser.TypeParser, c *checker.Checker, t typeparser.PipingFlowTransformation) bool {
 	if t.Kind() != typeparser.TransformationKindCall || t.Args().Len() != 0 {
 		return false

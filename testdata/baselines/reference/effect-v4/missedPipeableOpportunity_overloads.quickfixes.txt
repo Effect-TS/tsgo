@@ -1,58 +1,28 @@
 === Quick Fix Inventory ===
 
-[D1] (16:28-16:33) TS377136: `effect/Graph#Graph` is an unstable API. Breaking changes may happen between versions. effect(unstableApiUsage)
-  Fix 0: "Disable unstableApiUsage for this line"
-  Fix 1: "Disable unstableApiUsage for entire file"
-
-[D2] (18:28-18:38) TS377136: `effect/Graph#NodeWalker` is an unstable API. Breaking changes may happen between versions. effect(unstableApiUsage)
-  Fix 0: "Disable unstableApiUsage for this line"
-  Fix 1: "Disable unstableApiUsage for entire file"
-
-[D3] (18:55-18:59) TS377136: `effect/Graph#topo` is an unstable API. Breaking changes may happen between versions. effect(unstableApiUsage)
-  Fix 0: "Disable unstableApiUsage for this line"
-  Fix 1: "Disable unstableApiUsage for entire file"
-
-[D4] (21:23-21:59) TS377050: This nested call structure has a pipeable form. `schema.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+[D1] (28:23-28:59) TS377050: This nested call structure has a pipeable form. `schema.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
   Fix 0: "Disable missedPipeableOpportunity for this line"
   Fix 1: "Disable missedPipeableOpportunity for entire file"
   Fix 2: "Convert to pipe style"
 
-[D5] (24:24-24:89) TS377050: This nested call structure has a pipeable form. `Effect.succeed(1).pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+[D2] (31:24-31:89) TS377050: This nested call structure has a pipeable form. `Effect.succeed(1).pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
   Fix 0: "Disable missedPipeableOpportunity for this line"
   Fix 1: "Disable missedPipeableOpportunity for entire file"
   Fix 2: "Convert to pipe style"
 
 === Quick Fix Application Results ===
 
-=== [D1] Fix 0: "Disable unstableApiUsage for this line" ===
+=== [D1] Fix 0: "Disable missedPipeableOpportunity for this line" ===
 skipped by default
 
-=== [D1] Fix 1: "Disable unstableApiUsage for entire file" ===
+=== [D1] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
 skipped by default
 
-=== [D2] Fix 0: "Disable unstableApiUsage for this line" ===
-skipped by default
-
-=== [D2] Fix 1: "Disable unstableApiUsage for entire file" ===
-skipped by default
-
-=== [D3] Fix 0: "Disable unstableApiUsage for this line" ===
-skipped by default
-
-=== [D3] Fix 1: "Disable unstableApiUsage for entire file" ===
-skipped by default
-
-=== [D4] Fix 0: "Disable missedPipeableOpportunity for this line" ===
-skipped by default
-
-=== [D4] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
-skipped by default
-
-=== [D4] Fix 2: "Convert to pipe style" ===
+=== [D1] Fix 2: "Convert to pipe style" ===
 
 --- file:///.src/missedPipeableOpportunity_overloads.ts ---
 // @effect-diagnostics missedPipeableOpportunity:warning
-import { Effect, Graph, Schema, identity } from "effect"
+import { Effect, Schema, identity } from "effect"
 
 declare const schema: Schema.Schema<number>
 declare function withTitle<A>(schema: Schema.Schema<A>): Schema.Schema<A>
@@ -66,28 +36,35 @@ export const direct = jsonOf(withTitle(schema))
 // should not trigger: the pipe form would widen to Schema<unknown>
 export const widened = jsonOfLast(withTitle(schema))
 
-declare const graph: Graph.Graph<string, never, "directed">
-// should not trigger: `Graph.topo` is a dual, so it has two call signatures
-export const walker: Graph.NodeWalker<string> = Graph.topo(identity(graph))
+interface Walker<A> {
+  readonly next: () => A
+}
+// a dual shaped like `Graph.topo`, whose options are optional
+declare const walk: {
+  (options?: { readonly reverse: boolean }): <A>(schema: Schema.Schema<A>) => Walker<A>
+  <A>(schema: Schema.Schema<A>, options?: { readonly reverse: boolean }): Walker<A>
+}
+// should not trigger: the pipe form would infer `Walker<unknown>`
+export const walker: Walker<number> = walk(identity(schema))
 
 // should trigger on the run before the overloaded call
 export const before = jsonOf(schema.pipe(withTitle, withTitle))
 
-// should trigger: a curried call has already chosen its overload
+// should trigger: curried calls have arguments of their own, so the pipe takes the function they return
 export const curried = Effect.as(2)(Effect.map((n: number) => n + 1)(Effect.succeed(1)))
 
 
-=== [D5] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+=== [D2] Fix 0: "Disable missedPipeableOpportunity for this line" ===
 skipped by default
 
-=== [D5] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+=== [D2] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
 skipped by default
 
-=== [D5] Fix 2: "Convert to pipe style" ===
+=== [D2] Fix 2: "Convert to pipe style" ===
 
 --- file:///.src/missedPipeableOpportunity_overloads.ts ---
 // @effect-diagnostics missedPipeableOpportunity:warning
-import { Effect, Graph, Schema, identity } from "effect"
+import { Effect, Schema, identity } from "effect"
 
 declare const schema: Schema.Schema<number>
 declare function withTitle<A>(schema: Schema.Schema<A>): Schema.Schema<A>
@@ -101,13 +78,20 @@ export const direct = jsonOf(withTitle(schema))
 // should not trigger: the pipe form would widen to Schema<unknown>
 export const widened = jsonOfLast(withTitle(schema))
 
-declare const graph: Graph.Graph<string, never, "directed">
-// should not trigger: `Graph.topo` is a dual, so it has two call signatures
-export const walker: Graph.NodeWalker<string> = Graph.topo(identity(graph))
+interface Walker<A> {
+  readonly next: () => A
+}
+// a dual shaped like `Graph.topo`, whose options are optional
+declare const walk: {
+  (options?: { readonly reverse: boolean }): <A>(schema: Schema.Schema<A>) => Walker<A>
+  <A>(schema: Schema.Schema<A>, options?: { readonly reverse: boolean }): Walker<A>
+}
+// should not trigger: the pipe form would infer `Walker<unknown>`
+export const walker: Walker<number> = walk(identity(schema))
 
 // should trigger on the run before the overloaded call
 export const before = jsonOf(withTitle(withTitle(schema)))
 
-// should trigger: a curried call has already chosen its overload
+// should trigger: curried calls have arguments of their own, so the pipe takes the function they return
 export const curried = Effect.succeed(1).pipe(Effect.map((n: number) => n + 1), Effect.as(2))
 
