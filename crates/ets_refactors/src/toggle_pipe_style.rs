@@ -20,7 +20,7 @@ pub static TOGGLE_PIPE_STYLE: LazyLock<Refactor> = LazyLock::new(|| Refactor {
     run: run_toggle_pipe_style,
 });
 
-// go: internal/refactors/toggle_pipe_style.go:24 runTogglePipeStyle 38dc81eadc44bc27
+// go: internal/refactors/toggle_pipe_style.go:24 runTogglePipeStyle 5ce5912cf25eeefe
 pub(crate) fn run_toggle_pipe_style(ctx: &mut Context<'_, '_>) -> Vec<CodeAction> {
     let token = astnav::get_token_at_position(ctx.source_file, span_pos(ctx));
 
@@ -37,9 +37,9 @@ pub(crate) fn run_toggle_pipe_style(ctx: &mut Context<'_, '_>) -> Vec<CodeAction
         match pipe_call.kind() {
             TransformationKind::Pipe => {
                 // pipe(subject, f1, f2) -> subject.pipe(f1, f2)
-                // Check that the subject's type is pipeable
+                // Check that the subject's pipe accepts the args as functions
                 let subject_type = ctx.type_parser.get_type_at_location(pipe_call.subject());
-                if !ctx.type_parser.is_pipeable_type(subject_type) {
+                if !ctx.type_parser.pipe_accepts_functions(subject_type, pipe_call.args().len()) {
                     continue;
                 }
 
