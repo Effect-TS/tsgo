@@ -79,7 +79,7 @@ func AnalyzeMissedPipeableOpportunity(tp *typeparser.TypeParser, c *checker.Chec
 		runs := safelyPipeableRuns(tp, flow)
 		for firstPipeableIndex := 0; firstPipeableIndex <= reportedCount; firstPipeableIndex++ {
 			run := runs[firstPipeableIndex]
-			if run.callCount < minArgCount || !isPipeableAtIndex(tp, flow, firstPipeableIndex, run.length) {
+			if run.callCount < minArgCount || !pipeAcceptsStepsAtIndex(tp, flow, firstPipeableIndex, run.length) {
 				continue
 			}
 			if transformationNarrowsInput(c, flow, firstPipeableIndex) {
@@ -127,10 +127,10 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, flow *typeparser.PipingFlow) 
 	return runs
 }
 
-// isPipeableAtIndex checks if the type at a given index in a flow has a pipe
-// that accepts stepCount functions.
+// pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
+// pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
-func isPipeableAtIndex(tp *typeparser.TypeParser, flow *typeparser.PipingFlow, index int, stepCount int) bool {
+func pipeAcceptsStepsAtIndex(tp *typeparser.TypeParser, flow *typeparser.PipingFlow, index int, stepCount int) bool {
 	if index == 0 {
 		if tp.LiteralCannotBePipeable(flow.Subject().Node()) {
 			return false

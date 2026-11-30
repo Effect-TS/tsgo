@@ -59,3 +59,16 @@ declare const constrained: ConstrainedPipe
 
 // Should report: the parameter constraints are function types
 export const fromConstrained = Option.some(identity(constrained))
+
+declare class TwoStepPipe {
+  pipe<B, C>(f: (self: TwoStepPipe) => B, g: (b: B) => C): C
+}
+declare const twoStep: TwoStepPipe
+
+declare const holder: {
+  wrap(value: unknown): string
+}
+
+// Should report: `holder.wrap` is a method, so it stays outside the pipe and
+// this `pipe` only needs to accept the two piped steps, not all three
+export const fromTwoStepWrapped = holder.wrap(Option.some(identity(twoStep)))

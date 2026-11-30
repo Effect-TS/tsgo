@@ -1,4 +1,4 @@
-==== /.src/missedPipeableOpportunity_incompatiblePipe.ts (5 flows) ====
+==== /.src/missedPipeableOpportunity_incompatiblePipe.ts (6 flows) ====
 
 === Piping Flow ===
 Location: 16:28 - 16:60
@@ -89,3 +89,25 @@ Transformations (2):
       callee: Option.some
       args: (constant)
       outType: Option<ConstrainedPipe>
+
+=== Piping Flow ===
+Location: 61:34 - 61:78
+Node: holder.wrap(Option.some(identity(twoStep)))
+Node Kind: KindCallExpression
+
+Subject: twoStep
+Subject Type: TwoStepPipe
+
+Transformations (3):
+  [0] kind: call
+      callee: identity
+      args: (constant)
+      outType: TwoStepPipe
+  [1] kind: call
+      callee: Option.some
+      args: (constant)
+      outType: Option<TwoStepPipe>
+  [2] kind: call
+      callee: holder.wrap
+      args: (constant)
+      outType: string

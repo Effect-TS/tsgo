@@ -66,7 +66,7 @@ pub struct MissedPipeableOpportunityMatch {
     pub subject_text: String,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity c1ccb31456631de6
+// go: internal/rules/missed_pipeable_opportunity.go:63 AnalyzeMissedPipeableOpportunity 54d00b225d248b1f
 // AnalyzeMissedPipeableOpportunity finds all nested call chains that can be converted to .pipe() style.
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
@@ -94,7 +94,7 @@ pub fn analyze_missed_pipeable_opportunity(
         for first_pipeable_index in 0..=reported_count {
             let run = runs[first_pipeable_index as usize];
             if run.call_count < min_arg_count
-                || !is_pipeable_at_index(tp, flow, first_pipeable_index, run.length)
+                || !pipe_accepts_steps_at_index(tp, flow, first_pipeable_index, run.length)
             {
                 continue;
             }
@@ -159,11 +159,11 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:133 isPipeableAtIndex bed50644c37c8725
-// isPipeableAtIndex checks if the type at a given index in a flow has a pipe
-// that accepts stepCount functions.
+// go: internal/rules/missed_pipeable_opportunity.go:133 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
+// pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
+// pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
-pub(crate) fn is_pipeable_at_index(
+pub(crate) fn pipe_accepts_steps_at_index(
     tp: &mut TypeParser<'_>,
     flow: &PipingFlow,
     index: i64,

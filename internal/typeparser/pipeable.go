@@ -14,15 +14,19 @@ func (tp *TypeParser) IsPipeableType(t *checker.Type) bool {
 	if tp == nil || tp.checker == nil || t == nil {
 		return false
 	}
-	c := tp.checker
 	return Cached(&tp.links.IsPipeableType, t, func() bool {
-		pipeType := tp.GetTypeOfPropertyByName(t, "pipe")
-		if pipeType == nil {
-			return false
-		}
-		signatures := c.GetSignaturesOfType(pipeType, checker.SignatureKindCall)
-		return len(signatures) > 0
+		return len(tp.pipeCallSignatures(t)) > 0
 	})
+}
+
+// pipeCallSignatures returns the call signatures of the type's "pipe"
+// property, or nil when it has no "pipe" property.
+func (tp *TypeParser) pipeCallSignatures(t *checker.Type) []*checker.Signature {
+	pipeType := tp.GetTypeOfPropertyByName(t, "pipe")
+	if pipeType == nil {
+		return nil
+	}
+	return tp.checker.GetSignaturesOfType(pipeType, checker.SignatureKindCall)
 }
 
 type pipeAcceptsFunctionsKey struct {
@@ -31,21 +35,18 @@ type pipeAcceptsFunctionsKey struct {
 }
 
 // PipeAcceptsFunctions returns true if the type's "pipe" property has a call
-// signature that accepts count arguments, each typed as a function, so
-// value.pipe(f1, ..., fn) type checks for some count steps. A type parameter
-// is read through its constraint. Node's Readable, whose pipe takes a
-// destination stream, is a callable "pipe" that does not qualify.
+// signature that takes at least count arguments (a rest parameter takes any
+// number) and whose first count parameter types all have call signatures. A
+// type parameter is read through its constraint. Whether given functions are
+// assignable to those parameters is not checked. Node's Readable, whose pipe
+// takes a destination stream, is a callable "pipe" that does not qualify.
 func (tp *TypeParser) PipeAcceptsFunctions(t *checker.Type, count int) bool {
 	if tp == nil || tp.checker == nil || t == nil {
 		return false
 	}
 	c := tp.checker
 	return Cached(&tp.links.PipeAcceptsFunctions, pipeAcceptsFunctionsKey{t: t, count: count}, func() bool {
-		pipeType := tp.GetTypeOfPropertyByName(t, "pipe")
-		if pipeType == nil {
-			return false
-		}
-		return slices.ContainsFunc(c.GetSignaturesOfType(pipeType, checker.SignatureKindCall), func(signature *checker.Signature) bool {
+		return slices.ContainsFunc(tp.pipeCallSignatures(t), func(signature *checker.Signature) bool {
 			if !signature.HasRestParameter() && len(signature.Parameters()) < count {
 				return false
 			}

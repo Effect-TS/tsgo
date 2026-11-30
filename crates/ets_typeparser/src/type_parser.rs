@@ -85,6 +85,7 @@ pub struct EffectLinks {
     pub effect_schema_types: FxHashMap<P<Type>, Option<SchemaTypes>>,
     pub scope_type: FxHashMap<P<Type>, Option<P<Type>>>,
     pub is_pipeable_type: FxHashMap<P<Type>, bool>,
+    // Rust: `pub(crate)`, not `pub`: its key mirrors Go's unexported `pipeAcceptsFunctionsKey`, a `pub(crate)` type.
     pub(crate) pipe_accepts_functions: FxHashMap<crate::pipeable::PipeAcceptsFunctionsKey, bool>,
     pub global_interface_has_pipe: FxHashMap<String, bool>,
     pub promise_type: FxHashMap<P<Type>, Option<P<Type>>>,
