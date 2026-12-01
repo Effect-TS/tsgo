@@ -13,7 +13,8 @@ import {
   getTsrsComponent,
   readUpstream,
   resolveComponent,
-  tsrsOverrideFolderName,
+  oxlintPatchesFolder,
+  patchOverrideFolderName,
   tsrsPatchesFolder,
   tsrsRepository,
   typeScriptPatchesRoot,
@@ -247,7 +248,7 @@ export const patchSubmodules = Effect.fnUntraced(function*(repositoryRoot: strin
   const targets = [
     { name: compiler.checkoutDir, patches: path.join(repositoryRoot, compiler.patchDir) },
     { name: "tsgolint", patches: path.join(repositoryRoot, "_patches", "tsgolint") },
-    { name: "oxlint", patches: path.join(repositoryRoot, "_patches", "oxlint") },
+    { name: "oxlint", patches: path.join(repositoryRoot, oxlintPatchesFolder) },
     { name: "tsrs", patches: path.join(repositoryRoot, tsrsPatchesFolder) }
   ] as const
 
@@ -256,9 +257,13 @@ export const patchSubmodules = Effect.fnUntraced(function*(repositoryRoot: strin
     if (!(yield* fs.exists(path.join(checkout, ".git")))) {
       continue
     }
-    // A tsrs commit with an override folder (`_patches/tsrs-<gitHead>`) is patched from it instead.
-    const override = target.name === "tsrs"
-      ? path.join(repositoryRoot, typeScriptPatchesRoot, tsrsOverrideFolderName(yield* readGit(checkout, ["rev-parse", "HEAD"])))
+    // A tsrs or Oxlint commit with an override folder (`_patches/<component>-<gitHead>`) is patched from it instead.
+    const override = target.name === "tsrs" || target.name === "oxlint"
+      ? path.join(
+        repositoryRoot,
+        typeScriptPatchesRoot,
+        patchOverrideFolderName(target.name, yield* readGit(checkout, ["rev-parse", "HEAD"]))
+      )
       : undefined
     const patchesDirectory = override !== undefined && (yield* fs.exists(override)) ? override : target.patches
     if (!(yield* fs.exists(patchesDirectory))) {

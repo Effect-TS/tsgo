@@ -86,7 +86,7 @@ runs:
           ~/.cargo/git
           ~/.cargo/registry
           ${{ runner.temp }}/oxlint-target
-        key: rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-${{ hashFiles('_packages/tsgo/upstream.json', '_patches/oxlint/**') }}
+        key: rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-${{ hashFiles('_packages/tsgo/upstream.json', '_patches/oxlint*/**') }}
         restore-keys: |
           rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-
 
@@ -98,7 +98,7 @@ runs:
           ~/.cargo/git
           ~/.cargo/registry
           ${{ runner.temp }}/oxlint-target
-        key: rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-${{ hashFiles('_packages/tsgo/upstream.json', '_patches/oxlint/**') }}
+        key: rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-${{ hashFiles('_packages/tsgo/upstream.json', '_patches/oxlint*/**') }}
         restore-keys: |
           rust-build-oxlint-1.93.0-${{ runner.os }}-${{ runner.arch }}-${{ steps.upstream-component.outputs.rust-target }}-
 

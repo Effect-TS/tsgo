@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { checkEffectV3FixtureMarkers, checkOverrideFolders, checkTsrsOverrideFolders } from "../src/checks.ts"
+import { checkEffectV3FixtureMarkers, checkOverrideFolders, checkPatchOverrideFolders } from "../src/checks.ts"
 import type { Upstream } from "../src/upstream.ts"
 
 const revision = "0123456789abcdef0123456789abcdef01234567"
@@ -31,6 +31,7 @@ const withRepository = async(run: (repository: string, check: () => Promise<void
     writeFiles(repository, "_patches/typescript", ["001-a.patch", "002-b.patch", "README.md"])
     writeFiles(repository, "_patches/typescript-go", ["001-x.patch"])
     writeFiles(repository, "_patches/tsrs", ["001-t.patch"])
+    writeFiles(repository, "_patches/oxlint", ["001-o.patch", "002-p.patch"])
     writeFiles(repository, "_tools/gen_shims/providers/typescript/ast", ["integration.go"])
     writeFiles(repository, "_tools/gen_shims/providers/typescript-go/ast", ["integration.go"])
     await run(repository, check)
@@ -131,7 +132,7 @@ test("accepts tsrs override folders of recorded tsrs commits that hold every _pa
       "7.1.0-beta.tsrs2": { gitHead: revision, typescript: { version: "7.1.0", gitHead: secondRevision } }
     }
     const check = () =>
-      Effect.runPromise(checkTsrsOverrideFolders(repository, tsrs).pipe(Effect.provide(NodeServices.layer)))
+      Effect.runPromise(checkPatchOverrideFolders(repository, "tsrs", tsrs).pipe(Effect.provide(NodeServices.layer)))
     await check()
 
     const mirror = `_patches/tsrs-${revision}`
@@ -155,4 +156,29 @@ test("accepts tsrs override folders of recorded tsrs commits that hold every _pa
     // A folder naming no recorded tsrs commit (here the TypeScript one) is stale.
     writeFiles(repository, `_patches/tsrs-${secondRevision}`, ["001-t.patch"])
     await assert.rejects(check(), new RegExp(`Stale override folder _patches/tsrs-${secondRevision}: .*no tsrs component`))
+  }))
+
+test("accepts Oxlint override folders of recorded Oxlint commits that hold every _patches/oxlint patch", () =>
+  withRepository(async(repository) => {
+    const oxlint: typeof Upstream.Type.components.oxlint = { "1.96.0": { gitHead: revision } }
+    const check = () =>
+      Effect.runPromise(checkPatchOverrideFolders(repository, "oxlint", oxlint).pipe(Effect.provide(NodeServices.layer)))
+    await check()
+
+    const mirror = `_patches/oxlint-${revision}`
+    writeFiles(repository, mirror, ["001-o.patch", "002-p.patch"])
+    await check()
+    // The tsrs and TypeScript checks leave Oxlint override folders alone.
+    await Effect.runPromise(checkPatchOverrideFolders(repository, "tsrs", {}).pipe(Effect.provide(NodeServices.layer)))
+    await Effect.runPromise(checkOverrideFolders(repository, typescript).pipe(Effect.provide(NodeServices.layer)))
+
+    rmSync(join(repository, mirror, "002-p.patch"))
+    await assert.rejects(check(), /Missing from _patches\/oxlint-[0-9a-f]+: 002-p\.patch/)
+    rmSync(join(repository, mirror), { recursive: true })
+
+    writeFiles(repository, `_patches/oxlint-${secondRevision}`, ["001-o.patch", "002-p.patch"])
+    await assert.rejects(
+      check(),
+      new RegExp(`Stale override folder _patches/oxlint-${secondRevision}: .*no oxlint component`)
+    )
   }))

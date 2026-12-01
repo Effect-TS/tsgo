@@ -8,10 +8,11 @@ import { portCheck } from "./port.ts"
 import { runCommand } from "./process.ts"
 import {
   getTypeScriptSource,
-  parseTsrsOverrideFolderName,
+  parsePatchOverrideFolderName,
   parseTypeScriptOverrideFolderName,
+  type PatchOverrideComponent,
+  patchOverrideComponents,
   readUpstream,
-  tsrsPatchesFolder,
   typeScriptPatchesRoot,
   typeScriptShimProvidersRoot,
   type Upstream
@@ -19,13 +20,13 @@ import {
 
 export class StaleOverrideFolderError extends Data.TaggedError("StaleOverrideFolderError")<{
   readonly folder: string
-  readonly component?: "typescript" | "tsrs"
+  readonly component?: "typescript" | PatchOverrideComponent
 }> {
   get message(): string {
-    return this.component === "tsrs"
-      ? `Stale override folder ${this.folder}: its name targets no tsrs component of _packages/tsgo/upstream.json ` +
-        "(gitHead), so nothing uses it. Delete it, or rename it to the gitHead of the tsrs it was made for " +
-        "(see _patches/tsrs/README.md)."
+    return this.component !== undefined && this.component !== "typescript"
+      ? `Stale override folder ${this.folder}: its name targets no ${this.component} component of ` +
+        `_packages/tsgo/upstream.json (gitHead), so nothing uses it. Delete it, or rename it to the gitHead of the ` +
+        `${this.component} it was made for (see _patches/${this.component}/README.md).`
       : `Stale override folder ${this.folder}: its name targets no TypeScript component of _packages/tsgo/upstream.json ` +
         "(provider and gitHead), so nothing uses it. Delete it, or rename it to the gitHead of the TypeScript it was " +
         "made for (see _patches/typescript/README.md)."
@@ -127,12 +128,14 @@ export const checkOverrideFolders = Effect.fnUntraced(function*(
   }
 })
 
-// The `_patches/tsrs-<gitHead>` override folders (upstream.ts, tsrsPatchesFolder): each one names the gitHead of a
-// recorded tsrs component and holds every patch file of `_patches/tsrs`, rebased on that commit. It may hold more: a
-// backport `_patches/tsrs` dropped because the latest tsrs carries it stays for the older commit that lacks it.
-export const checkTsrsOverrideFolders = Effect.fnUntraced(function*(
+// The `_patches/<component>-<gitHead>` override folders of tsrs and Oxlint (upstream.ts, patchOverrideComponents):
+// each one names the gitHead of a recorded component and holds every patch file of the canonical `_patches/<component>`,
+// rebased on that commit. It may hold more: a backport the canonical folder dropped because a newer release carries it
+// stays for the older commit that lacks it.
+export const checkPatchOverrideFolders = Effect.fnUntraced(function*(
   repositoryRoot: string,
-  tsrs: typeof Upstream.Type.components.tsrs
+  component: PatchOverrideComponent,
+  components: Readonly<Record<string, { readonly gitHead: string }>> | undefined
 ) {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
@@ -140,27 +143,26 @@ export const checkTsrsOverrideFolders = Effect.fnUntraced(function*(
   if (!(yield* fs.exists(root))) {
     return
   }
+  const canonical = patchOverrideComponents[component]
   const patchNames = (directory: string) =>
     fs.readDirectory(path.join(repositoryRoot, directory)).pipe(
       Effect.map((files) => files.filter((file) => file.endsWith(".patch")).sort())
     )
-  const gitHeads = new Set(Object.values(tsrs ?? {}).map((component) => component.gitHead))
+  const gitHeads = new Set(Object.values(components ?? {}).map((entry) => entry.gitHead))
   for (const name of (yield* fs.readDirectory(root)).sort()) {
-    const gitHead = parseTsrsOverrideFolderName(name)
+    const gitHead = parsePatchOverrideFolderName(component, name)
     if (gitHead === undefined) {
       continue
     }
     const folder = `${typeScriptPatchesRoot}/${name}`
     if (!gitHeads.has(gitHead)) {
-      return yield* new StaleOverrideFolderError({ folder, component: "tsrs" })
+      return yield* new StaleOverrideFolderError({ folder, component })
     }
-    const expected = (yield* fs.exists(path.join(repositoryRoot, tsrsPatchesFolder)))
-      ? yield* patchNames(tsrsPatchesFolder)
-      : []
+    const expected = (yield* fs.exists(path.join(repositoryRoot, canonical))) ? yield* patchNames(canonical) : []
     const actual = yield* patchNames(folder)
     const missing = expected.filter((patch) => !actual.includes(patch))
     if (missing.length > 0) {
-      return yield* new PatchParityError({ canonical: tsrsPatchesFolder, mirror: folder, missing })
+      return yield* new PatchParityError({ canonical, mirror: folder, missing })
     }
   }
 })
@@ -171,7 +173,8 @@ export const runChecks = Effect.fnUntraced(function*(repositoryRoot: string) {
   yield* Console.log("Checking TypeScript override folders")
   const upstream = yield* readUpstream(repositoryRoot)
   yield* checkOverrideFolders(repositoryRoot, upstream.components.typescript)
-  yield* checkTsrsOverrideFolders(repositoryRoot, upstream.components.tsrs)
+  yield* checkPatchOverrideFolders(repositoryRoot, "tsrs", upstream.components.tsrs)
+  yield* checkPatchOverrideFolders(repositoryRoot, "oxlint", upstream.components.oxlint)
   yield* Console.log("Checking Effect v3 fixture markers")
   yield* checkEffectV3FixtureMarkers(repositoryRoot)
   yield* ensureEffectFixtures(repositoryRoot)
