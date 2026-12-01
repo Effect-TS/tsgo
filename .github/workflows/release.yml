@@ -101,7 +101,8 @@ jobs:
       run:
         shell: bash
     strategy:
-      fail-fast: true
+      # A failed build does not cancel the others, so "Re-run failed jobs" only rebuilds what failed.
+      fail-fast: false
       max-parallel: 5
       matrix: ${{ fromJSON(needs.release-matrix.outputs.matrix) }}
     steps:
