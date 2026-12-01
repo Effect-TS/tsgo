@@ -378,10 +378,24 @@ export const tsrsRepository = "https://github.com/oxc-project/tsrs.git"
 // naming no recorded tsrs commit.
 export const tsrsPatchesFolder = `${typeScriptPatchesRoot}/tsrs`
 
-export const tsrsOverrideFolderName = (gitHead: string) => `tsrs-${gitHead}`
+// The Oxlint patches follow the same convention: `_patches/oxlint/` targets the Oxlint releases they apply to, and a
+// recorded Oxlint release whose sources they do not fit gets a `_patches/oxlint-<gitHead>/` folder, applied instead.
+export const oxlintPatchesFolder = `${typeScriptPatchesRoot}/oxlint`
 
-// The commit a tsrs override folder name targets, or undefined when the name is not one.
-export const parseTsrsOverrideFolderName = (name: string) => /^tsrs-([0-9a-f]{40})$/.exec(name)?.[1]
+// The upstream components whose patches can be overridden per commit, with their canonical patch folder.
+export const patchOverrideComponents = {
+  tsrs: tsrsPatchesFolder,
+  oxlint: oxlintPatchesFolder
+} as const
+
+export type PatchOverrideComponent = keyof typeof patchOverrideComponents
+
+export const patchOverrideFolderName = (component: PatchOverrideComponent, gitHead: string) =>
+  `${component}-${gitHead}`
+
+// The commit an override folder name of `component` targets, or undefined when the name is not one.
+export const parsePatchOverrideFolderName = (component: PatchOverrideComponent, name: string) =>
+  new RegExp(`^${component}-([0-9a-f]{40})$`).exec(name)?.[1]
 
 // The tsrs release checked out at `tsrs/` next to the TypeScript compiler, or undefined when the manifest has none.
 export const getTsrsComponent = (upstream: typeof Upstream.Type, requestedVersion?: string) => {
