@@ -1,5 +1,13 @@
 # @effect/tsgo
 
+## 0.74.3
+
+### Patch Changes
+
+- 3d50f37: Fix the Oxlint 1.96.0 build: Oxlint 1.96.0 removed `TsGoLintState::new`, so `_patches/oxlint/002-effect-tsgolint-path.patch` no longer applied. The 1.96.0 commit now gets its own `_patches/oxlint-<gitHead>/` folder (the same patches rebased on it), applied instead of `_patches/oxlint/`, as `_patches/tsrs-<gitHead>/` already works for tsrs. `repoctl check` enforces that such a folder mirrors every `_patches/oxlint/` file and names a recorded Oxlint commit.
+- da144c1: Release CI: a failed platform build no longer cancels the other builds of the release matrix (`fail-fast: false`). Most recent release failures were runner flakes on a single job (macOS runners not acquired, DNS failures while cloning or uploading, a slow darwin-x64 tsrs build hitting its 2h timeout), and fail-fast threw away hours of finished work on the other platforms. Now the rest of the matrix completes, so "Re-run failed jobs" only rebuilds what actually failed.
+- 08e36c3: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.1.0-dev.20261201.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/a2287367ffd18bd8931e94d4d2be06414da73cc8) commit `a2287367ffd18bd8931e94d4d2be06414da73cc8`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.0.2). Refresh the Oxlint configuration schema from the selected package.
+
 ## 0.74.2
 
 ### Patch Changes
