@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, it, suite, test } from "@effect/vitest"
+import { afterAll, afterEach, aroundAll, aroundEach, beforeAll, beforeEach, describe, it, suite, test } from "@effect/vitest"
 import { Effect } from "effect"
 import { it as importedIt } from "vitest"
 import * as Vitest from "vitest"
@@ -47,3 +47,13 @@ it("void", () => undefined)
 describe("suite omitted", () => Effect.void)
 suite("suite alias omitted", () => Effect.void)
 it.describe("attached suite omitted", () => Effect.void)
+Vitest.aroundEach(() => Effect.void)
+Vitest.aroundAll(() => Effect.void)
+aroundEach(async (runTest) => {
+  await runTest()
+  return Effect.void
+})
+aroundAll(async (runSuite) => {
+  await runSuite()
+  return Effect.void
+})

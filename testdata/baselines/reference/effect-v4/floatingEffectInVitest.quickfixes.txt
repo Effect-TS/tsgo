@@ -104,6 +104,22 @@
     Type '() => Effect<void, never, never>' has no properties in common with type 'SuiteOptions'.
   (no quick fixes)
 
+[D27] (50:25-50:36) TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+  Fix 0: "Disable floatingEffectInVitest for this line"
+  Fix 1: "Disable floatingEffectInVitest for entire file"
+
+[D28] (51:24-51:35) TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+  Fix 0: "Disable floatingEffectInVitest for this line"
+  Fix 1: "Disable floatingEffectInVitest for entire file"
+
+[D29] (52:12-52:32) TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+  Fix 0: "Disable floatingEffectInVitest for this line"
+  Fix 1: "Disable floatingEffectInVitest for entire file"
+
+[D30] (56:11-56:32) TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+  Fix 0: "Disable floatingEffectInVitest for this line"
+  Fix 1: "Disable floatingEffectInVitest for entire file"
+
 === Quick Fix Application Results ===
 
 === [D1] Fix 0: "Disable floatingEffectInVitest for this line" ===
@@ -224,4 +240,28 @@ skipped by default
 skipped by default
 
 === [D23] Fix 1: "Disable floatingEffectInVitest for entire file" ===
+skipped by default
+
+=== [D27] Fix 0: "Disable floatingEffectInVitest for this line" ===
+skipped by default
+
+=== [D27] Fix 1: "Disable floatingEffectInVitest for entire file" ===
+skipped by default
+
+=== [D28] Fix 0: "Disable floatingEffectInVitest for this line" ===
+skipped by default
+
+=== [D28] Fix 1: "Disable floatingEffectInVitest for entire file" ===
+skipped by default
+
+=== [D29] Fix 0: "Disable floatingEffectInVitest for this line" ===
+skipped by default
+
+=== [D29] Fix 1: "Disable floatingEffectInVitest for entire file" ===
+skipped by default
+
+=== [D30] Fix 0: "Disable floatingEffectInVitest for this line" ===
+skipped by default
+
+=== [D30] Fix 1: "Disable floatingEffectInVitest for entire file" ===
 skipped by default

@@ -39,6 +39,8 @@ var vitestTestModifiers = map[string]struct{}{
 var vitestHookNames = map[string]struct{}{
 	"afterAll":   {},
 	"afterEach":  {},
+	"aroundAll":  {},
+	"aroundEach": {},
 	"beforeAll":  {},
 	"beforeEach": {},
 }
