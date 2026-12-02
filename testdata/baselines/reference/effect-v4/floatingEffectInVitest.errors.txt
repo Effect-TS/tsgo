@@ -27,10 +27,14 @@ Effect version: 4.1.2
 /.src/floatingEffectInVitest.ts(47,27): error TS2769: No overload matches this call.
 /.src/floatingEffectInVitest.ts(48,30): error TS2769: No overload matches this call.
 /.src/floatingEffectInVitest.ts(49,39): error TS2769: No overload matches this call.
+/.src/floatingEffectInVitest.ts(50,25): error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+/.src/floatingEffectInVitest.ts(51,24): error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+/.src/floatingEffectInVitest.ts(52,12): error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+/.src/floatingEffectInVitest.ts(56,11): error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
 
 
-==== /.src/floatingEffectInVitest.ts (26 errors) ====
-    import { afterAll, afterEach, beforeAll, beforeEach, describe, it, suite, test } from "@effect/vitest"
+==== /.src/floatingEffectInVitest.ts (30 errors) ====
+    import { afterAll, afterEach, aroundAll, aroundEach, beforeAll, beforeEach, describe, it, suite, test } from "@effect/vitest"
     import { Effect } from "effect"
     import { it as importedIt } from "vitest"
     import * as Vitest from "vitest"
@@ -137,4 +141,22 @@ Effect version: 4.1.2
                                           ~~~~~~~~~~~~~~~~~
 !!! error TS2769: No overload matches this call.
 !!! related TS2771 /node_modules/vitest/dist/chunks/config.d.CU_b-wJj.d.ts(3130,2): The last overload is declared here.
+    Vitest.aroundEach(() => Effect.void)
+                            ~~~~~~~~~~~
+!!! error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+    Vitest.aroundAll(() => Effect.void)
+                           ~~~~~~~~~~~
+!!! error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+    aroundEach(async (runTest) => {
+               ~~~~~~~~~~~~~~~~~~~~
+!!! error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+      await runTest()
+      return Effect.void
+    })
+    aroundAll(async (runSuite) => {
+              ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS377105: This Vitest callback returns an Effect that Vitest does not run. Use an Effect-aware test API or run the Effect with Effect.runPromise. effect(floatingEffectInVitest)
+      await runSuite()
+      return Effect.void
+    })
     

@@ -1,4 +1,4 @@
-==== /.src/floatingEffectInVitest.ts (13 flows) ====
+==== /.src/floatingEffectInVitest.ts (17 flows) ====
 
 === Piping Flow ===
 Location: 12:35 - 13:16
@@ -181,3 +181,59 @@ Transformations (1):
       callee: Promise.resolve
       args: (constant)
       outType: Promise<number>
+
+=== Piping Flow ===
+Location: 49:57 - 50:37
+Node: Vitest.aroundEach(() => Effect.void)
+Node Kind: KindCallExpression
+
+Subject: () => Effect.void
+Subject Type: () => Effect<void, never, never>
+
+Transformations (1):
+  [0] kind: call
+      callee: Vitest.aroundEach
+      args: (constant)
+      outType: void
+
+=== Piping Flow ===
+Location: 50:37 - 51:36
+Node: Vitest.aroundAll(() => Effect.void)
+Node Kind: KindCallExpression
+
+Subject: () => Effect.void
+Subject Type: () => Effect<void, never, never>
+
+Transformations (1):
+  [0] kind: call
+      callee: Vitest.aroundAll
+      args: (constant)
+      outType: void
+
+=== Piping Flow ===
+Location: 51:36 - 55:3
+Node: aroundEach(async (runTest) => {\n  await runTest()\n  return Effect.void\n})
+Node Kind: KindCallExpression
+
+Subject: async (runTest) => {\n  await runTest()\n  return Effect.void\n}
+Subject Type: (runTest: () => Promise<void>) => Promise<Effect<void, never, never>>
+
+Transformations (1):
+  [0] kind: call
+      callee: aroundEach
+      args: (constant)
+      outType: void
+
+=== Piping Flow ===
+Location: 55:3 - 59:3
+Node: aroundAll(async (runSuite) => {\n  await runSuite()\n  return Effect.void\n})
+Node Kind: KindCallExpression
+
+Subject: async (runSuite) => {\n  await runSuite()\n  return Effect.void\n}
+Subject Type: (runSuite: () => Promise<void>) => Promise<Effect<void, never, never>>
+
+Transformations (1):
+  [0] kind: call
+      callee: aroundAll
+      args: (constant)
+      outType: void
