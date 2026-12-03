@@ -362,7 +362,7 @@ pub(crate) fn api_stability_test_signatures(
     signatures
 }
 
-// go test: internal/typeparser/api_stability_test.go:273 TestApiStabilitySignatureSurfaceRetainsSubstitution ab7a1be642390022
+// go test: internal/typeparser/api_stability_test.go:273 TestApiStabilitySignatureSurfaceRetainsSubstitution 560b89dae55cb7a2
 #[test]
 fn test_api_stability_signature_surface_retains_substitution() {
     run(|t| {
@@ -390,12 +390,13 @@ fn test_api_stability_signature_surface_retains_substitution() {
         if !session.analysis.session_signatures.get(&key).is_some_and(|surface| surface.complete) {
             t.fatal("completed signature surface should be memoized in the session");
         }
-        let work = session.analysis.work;
         let repeat = session.used_by_signature(&mut tp, instantiated);
         if !contains_dependency(&repeat, "E") {
             t.fatal(format!("repeated session query lost E, got {}", names(&repeat)));
         }
-        if session.analysis.work != work {
+        // Each query starts with its own budget (beginQuery), so a memoized
+        // repeat consumes none of it.
+        if session.analysis.work != 0 {
             t.fatal("repeated session query recomputed the memoized signature surface");
         }
 
@@ -410,7 +411,7 @@ fn test_api_stability_signature_surface_retains_substitution() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:316 TestApiStabilityComputedIncludesDeclaredMemberStability 9b67130bc4422959
+// go test: internal/typeparser/api_stability_test.go:317 TestApiStabilityComputedIncludesDeclaredMemberStability 9b67130bc4422959
 #[test]
 fn test_api_stability_computed_includes_declared_member_stability() {
     run(|t| {
@@ -465,7 +466,7 @@ fn test_api_stability_computed_includes_declared_member_stability() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:357 TestApiStabilityReplacedDefaultStaysClean b64bd67afc390667
+// go test: internal/typeparser/api_stability_test.go:358 TestApiStabilityReplacedDefaultStaysClean b64bd67afc390667
 #[test]
 fn test_api_stability_replaced_default_stays_clean() {
     run(|t| {
@@ -488,7 +489,7 @@ fn test_api_stability_replaced_default_stays_clean() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:375 TestApiStabilityCacheCyclesAndEmptyResultsAreSafe 99cb8309652861a6
+// go test: internal/typeparser/api_stability_test.go:376 TestApiStabilityCacheCyclesAndEmptyResultsAreSafe 7b11d01dca86992d
 #[test]
 fn test_api_stability_cache_cycles_and_empty_results_are_safe() {
     run(|t| {
@@ -531,11 +532,12 @@ fn test_api_stability_cache_cycles_and_empty_results_are_safe() {
         {
             t.fatal("the stored cyclic surface must keep the own tag");
         }
-        let work = session.analysis.work;
         if !contains_dependency(&session.used_by_symbol(&mut tp, node), "E") {
             t.fatal("repeated session query lost Node's E");
         }
-        if session.analysis.work != work {
+        // Each query starts with its own budget (beginQuery), so a memoized
+        // repeat consumes none of it.
+        if session.analysis.work != 0 {
             t.fatal("repeated session query recomputed the settled cyclic surface");
         }
 
@@ -553,7 +555,7 @@ fn test_api_stability_cache_cycles_and_empty_results_are_safe() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:422 TestApiStabilityColdLazyFiniteApplicationMatchesWarm 42f25a832b16af4c
+// go test: internal/typeparser/api_stability_test.go:424 TestApiStabilityColdLazyFiniteApplicationMatchesWarm 42f25a832b16af4c
 #[test]
 fn test_api_stability_cold_lazy_finite_application_matches_warm() {
     run(|t| {
@@ -600,7 +602,7 @@ fn test_api_stability_cold_lazy_finite_application_matches_warm() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:455 TestApiStabilityExplicitStableDeclaredPresence e04d48572f1c2bf0
+// go test: internal/typeparser/api_stability_test.go:457 TestApiStabilityExplicitStableDeclaredPresence e04d48572f1c2bf0
 #[test]
 fn test_api_stability_explicit_stable_declared_presence() {
     run(|t| {
@@ -671,7 +673,7 @@ fn test_api_stability_explicit_stable_declared_presence() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:510 TestApiStabilityComputedPublicMembers feba370ada52456b
+// go test: internal/typeparser/api_stability_test.go:512 TestApiStabilityComputedPublicMembers feba370ada52456b
 #[test]
 fn test_api_stability_computed_public_members() {
     run(|t| {
@@ -787,7 +789,7 @@ export declare const computedObject: {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:594 TestApiStabilityEarlyTableComputedMembersNotCachedComplete 04a7e6a0b5015fcc
+// go test: internal/typeparser/api_stability_test.go:596 TestApiStabilityEarlyTableComputedMembersNotCachedComplete 04a7e6a0b5015fcc
 #[test]
 fn test_api_stability_early_table_computed_members_not_cached_complete() {
     run(|t| {
@@ -852,7 +854,7 @@ fn test_api_stability_early_table_computed_members_not_cached_complete() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:638 TestApiStabilitySettleSkipRequiresNoAdvancement f639cfc42120b742
+// go test: internal/typeparser/api_stability_test.go:640 TestApiStabilitySettleSkipRequiresNoAdvancement f639cfc42120b742
 #[test]
 fn test_api_stability_settle_skip_requires_no_advancement() {
     run(|t| {
@@ -908,7 +910,7 @@ fn cold_root_members(t: &T, c: &mut Checker, sym: P<Symbol>) -> (P<Symbol>, Vec<
     (value, signatures)
 }
 
-// go test: internal/typeparser/api_stability_test.go:670 TestApiStabilitySettleRecollectsMaterializedMember 3b6d169f5528e4eb
+// go test: internal/typeparser/api_stability_test.go:672 TestApiStabilitySettleRecollectsMaterializedMember 3b6d169f5528e4eb
 #[test]
 fn test_api_stability_settle_recollects_materialized_member() {
     run(|t| {
@@ -987,7 +989,7 @@ fn test_api_stability_settle_recollects_materialized_member() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:738 TestApiStabilityNaturalBudgetMaterializationRetry 500741f636d399b0
+// go test: internal/typeparser/api_stability_test.go:740 TestApiStabilityNaturalBudgetMaterializationRetry 500741f636d399b0
 #[test]
 fn test_api_stability_natural_budget_materialization_retry() {
     run(|t| {
@@ -1044,7 +1046,7 @@ fn test_api_stability_natural_budget_materialization_retry() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:790 TestApiStabilityRecoveryPropagatesFindingsToEarlierResults f30ea94a3ef52d1c
+// go test: internal/typeparser/api_stability_test.go:792 TestApiStabilityRecoveryPropagatesFindingsToEarlierResults f30ea94a3ef52d1c
 #[test]
 fn test_api_stability_recovery_propagates_findings_to_earlier_results() {
     run(|t| {
@@ -1144,7 +1146,7 @@ fn test_api_stability_recovery_propagates_findings_to_earlier_results() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:865 TestApiStabilityDeclaredPersistsAndCompleteSurfacesReuse 83d3e9af02afa291
+// go test: internal/typeparser/api_stability_test.go:867 TestApiStabilityDeclaredPersistsAndCompleteSurfacesReuse 4e6c31f1506479a9
 #[test]
 fn test_api_stability_declared_persists_and_complete_surfaces_reuse() {
     run(|t| {
@@ -1174,7 +1176,6 @@ fn test_api_stability_declared_persists_and_complete_surfaces_reuse() {
             ));
         }
 
-        let work = session.analysis.work;
         let repeat = session.used_by_symbol(&mut tp, leaky);
         if repeat.incomplete || !contains_dependency(&repeat, "E") {
             t.fatal(format!(
@@ -1183,7 +1184,9 @@ fn test_api_stability_declared_persists_and_complete_surfaces_reuse() {
                 repeat.incomplete
             ));
         }
-        if session.analysis.work != work {
+        // Each query starts with its own budget (beginQuery), so a memoized
+        // repeat consumes none of it.
+        if session.analysis.work != 0 {
             t.fatal("repeated session query recomputed a completed surface");
         }
 
@@ -1256,7 +1259,7 @@ fn test_api_stability_declared_persists_and_complete_surfaces_reuse() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:935 TestApiStabilityInstantiationsDoNotContaminate 370bf817fab50e85
+// go test: internal/typeparser/api_stability_test.go:938 TestApiStabilityInstantiationsDoNotContaminate 370bf817fab50e85
 #[test]
 fn test_api_stability_instantiations_do_not_contaminate() {
     run(|t| {
@@ -1382,7 +1385,7 @@ fn test_api_stability_instantiations_do_not_contaminate() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:1010 TestApiStabilityDeclaredReadsDoNotCompute ca0b49d575f1f49a
+// go test: internal/typeparser/api_stability_test.go:1013 TestApiStabilityDeclaredReadsDoNotCompute ca0b49d575f1f49a
 #[test]
 fn test_api_stability_declared_reads_do_not_compute() {
     run(|t| {
@@ -1481,7 +1484,7 @@ fn test_api_stability_declared_reads_do_not_compute() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:1077 TestApiStabilityCachesAreCheckerLocal a98e679f072a32b1
+// go test: internal/typeparser/api_stability_test.go:1080 TestApiStabilityCachesAreCheckerLocal a98e679f072a32b1
 #[test]
 fn test_api_stability_caches_are_checker_local() {
     run(|t| {
@@ -1536,7 +1539,7 @@ fn test_api_stability_caches_are_checker_local() {
     });
 }
 
-// go test: internal/typeparser/api_stability_test.go:1077 TestApiStabilityCachesAreCheckerLocal a98e679f072a32b1
+// go test: internal/typeparser/api_stability_test.go:1080 TestApiStabilityCachesAreCheckerLocal a98e679f072a32b1
 // Rust: Go's `query` closure.
 fn query_caches_are_checker_local(t: &T, tp: &mut TypeParser<'_>, sf: P<SourceFile>) {
     t.helper();

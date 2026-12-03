@@ -548,11 +548,11 @@ impl ApiStabilityAnalysis {
         true
     }
 
-    // go: internal/typeparser/api_stability_safety.go:423 apiStabilityAnalysis.safetyBudgetExhausted 6549922679a1d479
-    // safetyBudgetExhausted reports whether this analysis has already consumed its
-    // shared guard budget. A guard request after exhaustion is refused immediately
-    // without allocating scan state; the traversal still collects represented
-    // dependencies and declaration metadata.
+    // go: internal/typeparser/api_stability_safety.go:423 apiStabilityAnalysis.safetyBudgetExhausted 5ef0468a0f49432b
+    // safetyBudgetExhausted reports whether the current root query (beginQuery)
+    // has already consumed its shared guard budget. A guard request after
+    // exhaustion is refused immediately without allocating scan state; the
+    // traversal still collects represented dependencies and declaration metadata.
     pub(crate) fn safety_budget_exhausted(&self) -> bool {
         self.safety_work > API_STABILITY_SAFETY_MAX_WORK
     }
