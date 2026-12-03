@@ -1422,3 +1422,42 @@ export declare function f(x: I["value"]): void"#,
         }
     });
 }
+
+// go test: internal/rules/api_stability_leak_regression_test.go:908 TestApiStabilityLeakNamespaceMembersHaveOwnBudget 39af2608dbcce6e5
+// A namespace re-export inspects every member of the module in one export
+// analysis. Each member gets its own work and guard budget, as it would as a
+// direct export: with one budget for all members, a late member found no
+// budget left when the earlier members' surfaces were not already in the
+// per-checker shared caches, so the finding depended on which files the
+// checker had analyzed first.
+#[test]
+fn test_api_stability_leak_namespace_members_have_own_budget() {
+    run(|t| {
+        t.parallel();
+
+        let mut members =
+            String::from("/** @stability experimental */\ninterface E { value: string }\n");
+        for member in 0..120 {
+            members.push_str(&format!("export declare const m{member:03}: {{"));
+            for property in 0..200 {
+                members.push_str(&format!(" p{property}: string;"));
+            }
+            members.push_str(" }\n");
+        }
+        members.push_str("export declare const zz: { value: E }\n");
+        let files =
+            files(&[("mod.ts", &members), ("test.ts", "export * as M from \"./mod.js\"\n")]);
+
+        for prime in [false, true] {
+            let mut compiled = compile_api_stability_files_primed(t, &files, prime);
+            let messages =
+                compiled.with_rule_ctx(|rule_ctx| run_api_stability_messages(t, rule_ctx));
+            drop(compiled);
+            if !contains_api_stability_message(t, &messages, "exposes `E`") {
+                t.error(format!(
+                    "primed={prime}: the last namespace member's leak is missing: {messages:?}"
+                ));
+            }
+        }
+    });
+}

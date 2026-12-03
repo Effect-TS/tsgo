@@ -295,11 +295,12 @@ export const f = make<E>()
 	if surface, ok := session.analysis.sessionSignatures[key]; !ok || !surface.complete {
 		t.Fatal("completed signature surface should be memoized in the session")
 	}
-	work := session.analysis.work
 	if repeat := session.UsedBySignature(instantiated); !containsDependency(repeat, "E") {
 		t.Fatalf("repeated session query lost E, got %v", apiStabilityDependencyNames(repeat))
 	}
-	if session.analysis.work != work {
+	// Each query starts with its own budget (beginQuery), so a memoized
+	// repeat consumes none of it.
+	if session.analysis.work != 0 {
 		t.Fatal("repeated session query recomputed the memoized signature surface")
 	}
 
@@ -400,11 +401,12 @@ export interface Stable { value: string }
 	if len(session.analysis.sessionSymbols[node].findings) == 0 {
 		t.Fatal("the stored cyclic surface must keep the own tag")
 	}
-	work := session.analysis.work
 	if !containsDependency(session.UsedBySymbol(node), "E") {
 		t.Fatal("repeated session query lost Node's E")
 	}
-	if session.analysis.work != work {
+	// Each query starts with its own budget (beginQuery), so a memoized
+	// repeat consumes none of it.
+	if session.analysis.work != 0 {
 		t.Fatal("repeated session query recomputed the settled cyclic surface")
 	}
 
@@ -884,12 +886,13 @@ export interface AlsoLeaky { other: E }
 		t.Fatalf("Leaky should be a complete surface exposing E, got %v (incomplete=%v)", apiStabilityDependencyNames(used), used.incomplete)
 	}
 
-	work := session.analysis.work
 	repeat := session.UsedBySymbol(leaky)
 	if repeat.incomplete || !containsDependency(repeat, "E") {
 		t.Fatalf("repeated session query lost E, got %v (incomplete=%v)", apiStabilityDependencyNames(repeat), repeat.incomplete)
 	}
-	if session.analysis.work != work {
+	// Each query starts with its own budget (beginQuery), so a memoized
+	// repeat consumes none of it.
+	if session.analysis.work != 0 {
 		t.Fatal("repeated session query recomputed a completed surface")
 	}
 

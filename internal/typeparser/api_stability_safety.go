@@ -416,10 +416,10 @@ func (a *apiStabilityAnalysis) memberTableResolutionIsSafe(t *checker.Type, subs
 	return true
 }
 
-// safetyBudgetExhausted reports whether this analysis has already consumed its
-// shared guard budget. A guard request after exhaustion is refused immediately
-// without allocating scan state; the traversal still collects represented
-// dependencies and declaration metadata.
+// safetyBudgetExhausted reports whether the current root query (beginQuery)
+// has already consumed its shared guard budget. A guard request after
+// exhaustion is refused immediately without allocating scan state; the
+// traversal still collects represented dependencies and declaration metadata.
 func (a *apiStabilityAnalysis) safetyBudgetExhausted() bool {
 	return a.safetyWork > apiStabilitySafetyMaxWork
 }

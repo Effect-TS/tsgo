@@ -711,6 +711,7 @@ func (s *ApiStabilitySession) UsedBySymbol(symbol *ast.Symbol) ApiStabilityUsed 
 	if s == nil || s.analysis == nil || symbol == nil {
 		return ApiStabilityUsed{}
 	}
+	s.analysis.beginQuery()
 	s.analysis.symbolSurface(symbol)
 	s.analysis.settle()
 	return apiStabilityUsedOfOwn(s.analysis.sessionSymbols[symbol], s.analysis.symbolOwnTag(symbol))
@@ -728,6 +729,7 @@ func (s *ApiStabilitySession) UsedByType(t *checker.Type) ApiStabilityUsed {
 	if s == nil || s.analysis == nil || t == nil {
 		return ApiStabilityUsed{}
 	}
+	s.analysis.beginQuery()
 	s.analysis.typeSurface(t, apiStabilityExpand, apiStabilitySubstitution{})
 	s.analysis.settle()
 	key := apiStabilityTypeKey{t: t, inspect: apiStabilityExpand}
@@ -743,6 +745,7 @@ func (s *ApiStabilitySession) UsedBySignature(signature *checker.Signature) ApiS
 	if s == nil || s.analysis == nil || signature == nil {
 		return ApiStabilityUsed{}
 	}
+	s.analysis.beginQuery()
 	s.analysis.signatureSurface(signature, apiStabilitySubstitution{})
 	s.analysis.settle()
 	key := apiStabilitySignatureKey{signature: signature}
@@ -1217,10 +1220,11 @@ type apiStabilityAnalysis struct {
 }
 
 const (
-	// apiStabilityMaxWork bounds one analysis. The guard exists only so a
-	// pathological represented graph cannot run away; ordinary surfaces with
-	// deeply nested explicit components stay far below it. Exhausting the bound
-	// marks the result incomplete, which keeps it out of every cache.
+	// apiStabilityMaxWork bounds one root query of an analysis (beginQuery).
+	// The guard exists only so a pathological represented graph cannot run
+	// away; ordinary surfaces with deeply nested explicit components stay far
+	// below it. Exhausting the bound marks the result incomplete, which keeps it
+	// out of every cache.
 	apiStabilityMaxWork = 100_000
 	// apiStabilityMaxSettleRounds bounds the cycle fixpoint. Each round can only
 	// add findings, so convergence is monotone; the bound is a safety net.
@@ -1287,6 +1291,18 @@ func (a *apiStabilityAnalysis) reset() {
 	a.safetyWork = 0
 	clear(a.materializationReads)
 	a.materializationEpoch = 0
+}
+
+// beginQuery gives a root query its own work and guard budgets. A session
+// answers several root queries in a row (the members of a namespace
+// re-export); with one budget for all of them, whether a later member ran out
+// would depend on how much of the earlier members' work the per-checker shared
+// caches already held, that is, on which files the checker analyzed first. The
+// session memos are kept: a complete result is reused, and an incomplete one is
+// retried with the new budget.
+func (a *apiStabilityAnalysis) beginQuery() {
+	a.work = 0
+	a.safetyWork = 0
 }
 
 func (a *apiStabilityAnalysis) consumeWork() bool {

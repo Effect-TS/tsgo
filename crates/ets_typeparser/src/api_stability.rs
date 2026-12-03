@@ -916,7 +916,7 @@ impl ApiStabilitySession {
         self.analysis.reset();
     }
 
-    // go: internal/typeparser/api_stability.go:710 ApiStabilitySession.UsedBySymbol 2a836aef9828e561
+    // go: internal/typeparser/api_stability.go:710 ApiStabilitySession.UsedBySymbol db4637604c223838
     // UsedBySymbol computes the stability the children of a symbol's public
     // surface expose inside this session and settles cycle cuts: the root symbol's
     // own declared tag is excluded from the returned dependencies and minimum. The
@@ -938,6 +938,7 @@ impl ApiStabilitySession {
         let Some(symbol) = symbol.into() else {
             return ApiStabilityUsed::default();
         };
+        self.analysis.begin_query();
         self.analysis.symbol_surface(tp, Some(symbol));
         self.analysis.settle(tp);
         let surface = self.analysis.session_symbols.get(&symbol).cloned().unwrap_or_default();
@@ -945,7 +946,7 @@ impl ApiStabilitySession {
         api_stability_used_of_own(&surface, own)
     }
 
-    // go: internal/typeparser/api_stability.go:727 ApiStabilitySession.UsedByType 8156ebca67df6db4
+    // go: internal/typeparser/api_stability.go:728 ApiStabilitySession.UsedByType 261a6baa4937e996
     // UsedByType computes the stability the children of an already represented
     // checker type expose inside this session. The type's own declared tag is
     // excluded from the returned dependencies and minimum: a type alias
@@ -962,6 +963,7 @@ impl ApiStabilitySession {
         let Some(t) = t.into() else {
             return ApiStabilityUsed::default();
         };
+        self.analysis.begin_query();
         self.analysis.type_surface(
             tp,
             Some(t),
@@ -975,7 +977,7 @@ impl ApiStabilitySession {
         api_stability_used_of_own(&surface, own)
     }
 
-    // go: internal/typeparser/api_stability.go:742 ApiStabilitySession.UsedBySignature 99823b0efd3dd3c9
+    // go: internal/typeparser/api_stability.go:744 ApiStabilitySession.UsedBySignature 23a1ec6f6a01a6d6
     // UsedBySignature computes the stability the children of an already
     // represented signature expose inside this session. The signature's own
     // declared tag is excluded from the returned dependencies and minimum; its
@@ -989,6 +991,7 @@ impl ApiStabilitySession {
         let Some(signature) = signature.into() else {
             return ApiStabilityUsed::default();
         };
+        self.analysis.begin_query();
         self.analysis.signature_surface(tp, Some(signature), &ApiStabilitySubstitution::default());
         self.analysis.settle(tp);
         let key = ApiStabilitySignatureKey { signature, carrier: None };
@@ -999,7 +1002,7 @@ impl ApiStabilitySession {
 }
 
 impl TypeParser<'_> {
-    // go: internal/typeparser/api_stability.go:786 TypeParser.ApiStabilityUsedBySymbol df5a169dad464c45
+    // go: internal/typeparser/api_stability.go:789 TypeParser.ApiStabilityUsedBySymbol df5a169dad464c45
     // ApiStabilityUsedBySymbol computes the stability the children of a symbol's
     // public surface expose in a fresh one-call session. The root symbol's own
     // declared tag is excluded; use DeclaredApiStabilityOfSymbol to read it. The
@@ -1041,7 +1044,7 @@ impl TypeParser<'_> {
         self.new_api_stability_session().used_by_symbol(self, symbol)
     }
 
-    // go: internal/typeparser/api_stability.go:797 TypeParser.ApiStabilityUsedByType 9d6f674052460867
+    // go: internal/typeparser/api_stability.go:800 TypeParser.ApiStabilityUsedByType 9d6f674052460867
     // ApiStabilityUsedByType computes the stability the children of an already
     // represented checker type expose in a fresh one-call session. The type's own
     // declared tag is excluded; use the declared accessors to read it. It switches
@@ -1056,7 +1059,7 @@ impl TypeParser<'_> {
         self.new_api_stability_session().used_by_type(self, t)
     }
 
-    // go: internal/typeparser/api_stability.go:808 TypeParser.ApiStabilityUsedBySignature d266eea7ce61f01f
+    // go: internal/typeparser/api_stability.go:811 TypeParser.ApiStabilityUsedBySignature d266eea7ce61f01f
     // ApiStabilityUsedBySignature computes the stability the children of an
     // already represented signature expose in a fresh one-call session. The
     // signature's own declared tag is excluded; use DeclaredApiStabilityOfSignature
@@ -1072,7 +1075,7 @@ impl TypeParser<'_> {
     }
 }
 
-// go: internal/typeparser/api_stability.go:821 apiStabilityOwnTag 608a8a885296ddae
+// go: internal/typeparser/api_stability.go:824 apiStabilityOwnTag 608a8a885296ddae
 // apiStabilityOwnTag identifies a root component's own declared tag inside a
 // stored surface: the root symbol or raw signature identity together with the
 // declaration that carries the root's declared stability. Stored surfaces
@@ -1090,7 +1093,7 @@ pub(crate) struct ApiStabilityOwnTag {
 }
 
 impl ApiStabilityOwnTag {
-    // go: internal/typeparser/api_stability.go:830 apiStabilityOwnTag.excludes c5b028608af1073a
+    // go: internal/typeparser/api_stability.go:833 apiStabilityOwnTag.excludes c5b028608af1073a
     // excludes reports whether one stored finding is the root's own declared tag.
     // A nil root field never matches, so a child-only conversion (a component, a
     // nil owner) excludes nothing.
@@ -1113,7 +1116,7 @@ impl ApiStabilityOwnTag {
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:843 apiStabilityAnalysis.symbolOwnTag 842d90ac3f95a132
+    // go: internal/typeparser/api_stability.go:846 apiStabilityAnalysis.symbolOwnTag 842d90ac3f95a132
     // symbolOwnTag builds the own-tag identity of a symbol root from the declared
     // accessor. The declared lookup only reads the per-checker declared caches, so
     // building the identity never computes a surface.
@@ -1134,7 +1137,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:855 apiStabilityAnalysis.typeOwnTag 9f0d47985ca2bf79
+    // go: internal/typeparser/api_stability.go:858 apiStabilityAnalysis.typeOwnTag 9f0d47985ca2bf79
     // typeOwnTag builds the own-tag identity of a represented type root. A type
     // alias application's own tag is the alias symbol's; an underlying named type
     // the alias resolves to stays an exposed child. Any other represented type's
@@ -1158,7 +1161,7 @@ impl ApiStabilityAnalysis {
         ApiStabilityOwnTag::default()
     }
 
-    // go: internal/typeparser/api_stability.go:870 apiStabilityAnalysis.signatureOwnTag d88e6b1a1b79cee1
+    // go: internal/typeparser/api_stability.go:873 apiStabilityAnalysis.signatureOwnTag d88e6b1a1b79cee1
     // signatureOwnTag builds the own-tag identity of a signature root. The raw
     // (uninstantiated) signature keeps distinct overload tags distinct.
     #[expect(clippy::unused_self, reason = "a method of Go's apiStabilityAnalysis")]
@@ -1179,7 +1182,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:883 apiStabilityUsedOf 214fcfd6a7cdd024
+// go: internal/typeparser/api_stability.go:886 apiStabilityUsedOf 214fcfd6a7cdd024
 #[cfg_attr(not(test), expect(dead_code, reason = "Go calls it from the settlement tests only"))]
 // apiStabilityUsedOf converts a stored symbol surface into the public result
 // for a symbol-rooted query, excluding the root symbol's own finding. It is the
@@ -1192,7 +1195,7 @@ pub(crate) fn api_stability_used_of(
     api_stability_used_of_own(surface, ApiStabilityOwnTag { symbol: owner, ..Default::default() })
 }
 
-// go: internal/typeparser/api_stability.go:890 apiStabilityUsedOfOwn 5a5240d3ef2971ce
+// go: internal/typeparser/api_stability.go:893 apiStabilityUsedOfOwn 5a5240d3ef2971ce
 // apiStabilityUsedOfOwn converts a stored surface into the public result,
 // skipping every finding that is the root's own declared tag. The stored
 // surface itself is never modified.
@@ -1227,7 +1230,7 @@ pub(crate) fn api_stability_used_of_own(
     used
 }
 
-// go: internal/typeparser/api_stability.go:914 sortApiStabilityDependencies 17f9be188d71e2de
+// go: internal/typeparser/api_stability.go:917 sortApiStabilityDependencies 17f9be188d71e2de
 pub(crate) fn sort_api_stability_dependencies(deps: &mut [ApiStabilityDependency]) {
     ets_go::sort::slice(deps, |left, right| {
         let left_name = api_stability_dependency_sort_name(left);
@@ -1242,7 +1245,7 @@ pub(crate) fn sort_api_stability_dependencies(deps: &mut [ApiStabilityDependency
     });
 }
 
-// go: internal/typeparser/api_stability.go:928 apiStabilityDependencySortName e00f29d44664abdf
+// go: internal/typeparser/api_stability.go:931 apiStabilityDependencySortName e00f29d44664abdf
 pub(crate) fn api_stability_dependency_sort_name(dependency: &ApiStabilityDependency) -> String {
     let name = api_stability_usable_symbol_name(dependency.symbol);
     if !name.is_empty() {
@@ -1266,7 +1269,7 @@ pub(crate) fn api_stability_dependency_sort_name(dependency: &ApiStabilityDepend
     "<anonymous>".to_string()
 }
 
-// go: internal/typeparser/api_stability.go:952 ApiStabilityDependencyName 39dcc8987234fae7
+// go: internal/typeparser/api_stability.go:955 ApiStabilityDependencyName 39dcc8987234fae7
 // ApiStabilityDependencyName returns the display name of an exposed offender
 // for diagnostics: the symbol name, the declaration's safely read name, or a
 // descriptive fallback for anonymous signatures. A computed declaration name is
@@ -1311,7 +1314,7 @@ pub fn api_stability_dependency_name(dependency: &ApiStabilityDependency) -> Str
     "<anonymous>".to_string()
 }
 
-// go: internal/typeparser/api_stability.go:991 apiStabilityUsableSymbolName 532db58e7ac6a4f5
+// go: internal/typeparser/api_stability.go:994 apiStabilityUsableSymbolName 532db58e7ac6a4f5
 // apiStabilityUsableSymbolName returns a symbol name suitable for display,
 // excluding the binder's `__computed` placeholder and the checker's `__@`
 // late-bound member spellings. A computed declaration renders its own readable
@@ -1327,7 +1330,7 @@ pub(crate) fn api_stability_usable_symbol_name(symbol: Option<P<Symbol>>) -> &'s
     name
 }
 
-// go: internal/typeparser/api_stability.go:1007 apiStabilityLateBoundSymbolDisplayName 6dc7a2440ee79a64
+// go: internal/typeparser/api_stability.go:1010 apiStabilityLateBoundSymbolDisplayName 6dc7a2440ee79a64
 // apiStabilityLateBoundSymbolDisplayName renders the bound property name of a
 // checker late-bound member (`__@name@id`) for diagnostics and sorting. The
 // checker records that name when it late-binds a computed declaration, so
@@ -1352,7 +1355,7 @@ pub(crate) fn api_stability_late_bound_symbol_display_name(symbol: Option<P<Symb
     format!("[{name}]")
 }
 
-// go: internal/typeparser/api_stability.go:1028 apiStabilityDeclarationDisplayName eaf11fe0fa3e6b6d
+// go: internal/typeparser/api_stability.go:1031 apiStabilityDeclarationDisplayName eaf11fe0fa3e6b6d
 // apiStabilityDeclarationDisplayName returns the name of a declaration for
 // sorting and display without evaluating the name. A simply named declaration
 // keeps its source spelling. A computed name is never asked for its text: a
@@ -1398,7 +1401,7 @@ pub(crate) fn api_stability_declaration_display_name(
     None
 }
 
-// go: internal/typeparser/api_stability.go:1066 apiStabilitySimpleNameText 0a5141a90a91b0d4
+// go: internal/typeparser/api_stability.go:1069 apiStabilitySimpleNameText 0a5141a90a91b0d4
 // apiStabilitySimpleNameText returns the source text of a declaration name that
 // has one without evaluation. A computed or otherwise dynamic name reports
 // false; its text is never read.
@@ -1414,7 +1417,7 @@ pub(crate) fn api_stability_simple_name_text(name: Option<P<Node>>) -> Option<&'
     }
 }
 
-// go: internal/typeparser/api_stability.go:1079 apiStabilityScopeList a907e102a20a32ee
+// go: internal/typeparser/api_stability.go:1082 apiStabilityScopeList a907e102a20a32ee
 // apiStabilityScopeList is an insertion-ordered set. Settlement iterates it
 // instead of a Go map so the visit order is the order a query reached results.
 #[derive(Clone, Debug)]
@@ -1430,7 +1433,7 @@ impl<K> Default for ApiStabilityScopeList<K> {
 }
 
 impl<K: Copy + Eq + std::hash::Hash> ApiStabilityScopeList<K> {
-    // go: internal/typeparser/api_stability.go:1084 apiStabilityScopeList.add 236476ef80903b1a
+    // go: internal/typeparser/api_stability.go:1087 apiStabilityScopeList.add 236476ef80903b1a
     pub(crate) fn add(&mut self, key: K) {
         if self.has.contains(&key) {
             return;
@@ -1439,14 +1442,14 @@ impl<K: Copy + Eq + std::hash::Hash> ApiStabilityScopeList<K> {
         self.keys.push(key);
     }
 
-    // go: internal/typeparser/api_stability.go:1095 apiStabilityScopeList.reset 931438bbf0037836
+    // go: internal/typeparser/api_stability.go:1098 apiStabilityScopeList.reset 931438bbf0037836
     pub(crate) fn reset(&mut self) {
         self.keys.clear();
         self.has.clear();
     }
 }
 
-// go: internal/typeparser/api_stability.go:1104 apiStabilitySettleScope ea4fa63fa692b611
+// go: internal/typeparser/api_stability.go:1107 apiStabilitySettleScope ea4fa63fa692b611
 // apiStabilitySettleScope holds the incomplete results the current query
 // stored or read since the last converged settle. A result the query never
 // reached cannot feed the query's root, so settlement only revisits these and
@@ -1460,7 +1463,7 @@ pub(crate) struct ApiStabilitySettleScope {
 }
 
 impl ApiStabilitySettleScope {
-    // go: internal/typeparser/api_stability.go:1111 apiStabilitySettleScope.empty f449458ffebf2808
+    // go: internal/typeparser/api_stability.go:1114 apiStabilitySettleScope.empty f449458ffebf2808
     pub(crate) fn empty(&self) -> bool {
         self.symbols.keys.is_empty()
             && self.types.keys.is_empty()
@@ -1468,7 +1471,7 @@ impl ApiStabilitySettleScope {
             && self.signatures.keys.is_empty()
     }
 
-    // go: internal/typeparser/api_stability.go:1115 apiStabilitySettleScope.reset dd753c0ebbb23a5e
+    // go: internal/typeparser/api_stability.go:1118 apiStabilitySettleScope.reset dd753c0ebbb23a5e
     pub(crate) fn reset(&mut self) {
         self.symbols.reset();
         self.types.reset();
@@ -1477,7 +1480,7 @@ impl ApiStabilitySettleScope {
     }
 }
 
-// go: internal/typeparser/api_stability.go:1134 apiStabilityAnalysis 0db70def7c87d334
+// go: internal/typeparser/api_stability.go:1137 apiStabilityAnalysis 0db70def7c87d334
 // apiStabilityAnalysis carries the cycle guards and memo for one computation.
 // Complete symbol, signature, type and component results are reused inside the
 // analysis, results contaminated by a cycle are settled with a bounded
@@ -1578,11 +1581,12 @@ pub(crate) struct ApiStabilityAnalysis {
     pub(crate) materialization_epoch: i64,
 }
 
-// go: internal/typeparser/api_stability.go:1219 apiStabilityMaxWork f71286b93aefba4e
-// apiStabilityMaxWork bounds one analysis. The guard exists only so a
-// pathological represented graph cannot run away; ordinary surfaces with
-// deeply nested explicit components stay far below it. Exhausting the bound
-// marks the result incomplete, which keeps it out of every cache.
+// go: internal/typeparser/api_stability.go:1222 apiStabilityMaxWork cc4f8d20c166d30d
+// apiStabilityMaxWork bounds one root query of an analysis (beginQuery).
+// The guard exists only so a pathological represented graph cannot run
+// away; ordinary surfaces with deeply nested explicit components stay far
+// below it. Exhausting the bound marks the result incomplete, which keeps it
+// out of every cache.
 pub(crate) const API_STABILITY_MAX_WORK: i64 = 100_000;
 // apiStabilityMaxSettleRounds bounds the cycle fixpoint. Each round can only
 // add findings, so convergence is monotone; the bound is a safety net.
@@ -1595,14 +1599,14 @@ pub(crate) const API_STABILITY_MAX_SETTLE_ROUNDS: i64 = 64;
 // with its session, so a later export or call retries it.
 pub(crate) const API_STABILITY_MAX_SETTLE_SWEEPS: i64 = 4;
 
-// go: internal/typeparser/api_stability.go:1237 newApiStabilityAnalysis c3bebb389b4795a0
+// go: internal/typeparser/api_stability.go:1241 newApiStabilityAnalysis c3bebb389b4795a0
 // Rust: Go stores the parser; the Rust analysis receives it with every call (see `ApiStabilitySession`).
 pub(crate) fn new_api_stability_analysis() -> ApiStabilityAnalysis {
     ApiStabilityAnalysis::default()
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:1260 apiStabilityAnalysis.reset 271d5fce44fd1d16
+    // go: internal/typeparser/api_stability.go:1264 apiStabilityAnalysis.reset 271d5fce44fd1d16
     // reset returns the analysis to the state newApiStabilityAnalysis produces,
     // keeping map and slice capacity. Every per-export field must be cleared here.
     pub(crate) fn reset(&mut self) {
@@ -1637,13 +1641,26 @@ impl ApiStabilityAnalysis {
         self.materialization_epoch = 0;
     }
 
-    // go: internal/typeparser/api_stability.go:1292 apiStabilityAnalysis.consumeWork 08cac84afd1e59a6
+    // go: internal/typeparser/api_stability.go:1303 apiStabilityAnalysis.beginQuery a87a2bab335c0a67
+    // beginQuery gives a root query its own work and guard budgets. A session
+    // answers several root queries in a row (the members of a namespace
+    // re-export); with one budget for all of them, whether a later member ran out
+    // would depend on how much of the earlier members' work the per-checker shared
+    // caches already held, that is, on which files the checker analyzed first. The
+    // session memos are kept: a complete result is reused, and an incomplete one is
+    // retried with the new budget.
+    pub(crate) fn begin_query(&mut self) {
+        self.work = 0;
+        self.safety_work = 0;
+    }
+
+    // go: internal/typeparser/api_stability.go:1308 apiStabilityAnalysis.consumeWork 08cac84afd1e59a6
     pub(crate) fn consume_work(&mut self) -> bool {
         self.work += 1;
         self.work <= API_STABILITY_MAX_WORK
     }
 
-    // go: internal/typeparser/api_stability.go:1329 apiStabilityAnalysis.settle eb4134475728a05c
+    // go: internal/typeparser/api_stability.go:1345 apiStabilityAnalysis.settle eb4134475728a05c
     // settle resolves cycle cuts with a bounded monotone fixpoint, then marks
     // every result that was established complete as settled within this analysis.
     // Findings are recomputed until they stop changing; a recomputed surface is
@@ -1715,7 +1732,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1370 apiStabilityAnalysis.storeSymbolSurface 76551cf59a942de3
+    // go: internal/typeparser/api_stability.go:1386 apiStabilityAnalysis.storeSymbolSurface 76551cf59a942de3
     // storeSymbolSurface records a symbol result and its first-insertion order and
     // enrolls an incomplete result in the settle scope.
     pub(crate) fn store_symbol_surface(&mut self, symbol: P<Symbol>, surface: ApiStabilitySurface) {
@@ -1727,7 +1744,7 @@ impl ApiStabilityAnalysis {
         self.enroll_symbol(symbol, complete);
     }
 
-    // go: internal/typeparser/api_stability.go:1380 apiStabilityAnalysis.storeTypeSurface 174b0a6630a8a6c2
+    // go: internal/typeparser/api_stability.go:1396 apiStabilityAnalysis.storeTypeSurface 174b0a6630a8a6c2
     // storeTypeSurface records a type result and its first-insertion order and
     // enrolls it for settlement or publication.
     pub(crate) fn store_type_surface(
@@ -1743,7 +1760,7 @@ impl ApiStabilityAnalysis {
         self.enroll_type(key, complete);
     }
 
-    // go: internal/typeparser/api_stability.go:1390 apiStabilityAnalysis.storeComponentSurface 9e5000b4c06e6598
+    // go: internal/typeparser/api_stability.go:1406 apiStabilityAnalysis.storeComponentSurface 9e5000b4c06e6598
     // storeComponentSurface records an object-component result and its
     // first-insertion order and enrolls an incomplete result in the settle scope.
     pub(crate) fn store_component_surface(
@@ -1759,7 +1776,7 @@ impl ApiStabilityAnalysis {
         self.enroll_component(key, complete);
     }
 
-    // go: internal/typeparser/api_stability.go:1400 apiStabilityAnalysis.storeSignatureSurface 9a6d732e867f677d
+    // go: internal/typeparser/api_stability.go:1416 apiStabilityAnalysis.storeSignatureSurface 9a6d732e867f677d
     // storeSignatureSurface records a signature result and its first-insertion
     // order and enrolls it for settlement or publication.
     pub(crate) fn store_signature_surface(
@@ -1775,7 +1792,7 @@ impl ApiStabilityAnalysis {
         self.enroll_signature(key, complete);
     }
 
-    // go: internal/typeparser/api_stability.go:1408 apiStabilityAnalysis.enrollSymbol 8f3010d46b7174eb
+    // go: internal/typeparser/api_stability.go:1424 apiStabilityAnalysis.enrollSymbol 8f3010d46b7174eb
     // Rust: the enroll helpers take the surface's `complete` flag, the only part of the surface Go reads.
     pub(crate) fn enroll_symbol(&mut self, symbol: P<Symbol>, complete: bool) {
         if !complete {
@@ -1783,7 +1800,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1416 apiStabilityAnalysis.enrollType 924e6219b97cb449
+    // go: internal/typeparser/api_stability.go:1432 apiStabilityAnalysis.enrollType 924e6219b97cb449
     // enrollType puts an incomplete type result in the settle scope and queues a
     // complete context-free one for publication.
     pub(crate) fn enroll_type(&mut self, key: ApiStabilityTypeKey, complete: bool) {
@@ -1794,14 +1811,14 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1425 apiStabilityAnalysis.enrollComponent 1c1bb0f7cd59c858
+    // go: internal/typeparser/api_stability.go:1441 apiStabilityAnalysis.enrollComponent 1c1bb0f7cd59c858
     pub(crate) fn enroll_component(&mut self, key: ApiStabilityTypeKey, complete: bool) {
         if !complete {
             self.scope.components.add(key);
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1432 apiStabilityAnalysis.enrollSignature 64ee7903c348fb90
+    // go: internal/typeparser/api_stability.go:1448 apiStabilityAnalysis.enrollSignature 64ee7903c348fb90
     // enrollSignature is enrollType for a signature result.
     pub(crate) fn enroll_signature(&mut self, key: ApiStabilitySignatureKey, complete: bool) {
         if !complete {
@@ -1811,7 +1828,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1447 apiStabilityAnalysis.restoreOwnTagFinding c232766b4325cf21
+    // go: internal/typeparser/api_stability.go:1463 apiStabilityAnalysis.restoreOwnTagFinding c232766b4325cf21
     // restoreOwnTagFinding re-adds one finding a published snapshot removed as the
     // component's own declared tag. The declared level and provenance come from
     // the per-checker declared caches — the snapshot stores only the concrete
@@ -1833,7 +1850,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1463 apiStabilityAnalysis.sharedTypeSurface 02e9e485131983ce
+    // go: internal/typeparser/api_stability.go:1479 apiStabilityAnalysis.sharedTypeSurface 02e9e485131983ce
     // sharedTypeSurface returns a fresh analysis-local copy of the published
     // complete surface of a concrete context-free type, re-adding the component's
     // own declared-tag findings from the declared caches. It reports false when no
@@ -1859,7 +1876,7 @@ impl ApiStabilityAnalysis {
         Some(surface)
     }
 
-    // go: internal/typeparser/api_stability.go:1481 apiStabilityAnalysis.sharedSignatureSurface fdc6c797088d76b7
+    // go: internal/typeparser/api_stability.go:1497 apiStabilityAnalysis.sharedSignatureSurface fdc6c797088d76b7
     // sharedSignatureSurface is sharedTypeSurface for a concrete signature
     // identity.
     pub(crate) fn shared_signature_surface(
@@ -1877,7 +1894,7 @@ impl ApiStabilityAnalysis {
         Some(surface)
     }
 
-    // go: internal/typeparser/api_stability.go:1506 apiStabilityAnalysis.publishTypeSurface 7a5e13b567768c77
+    // go: internal/typeparser/api_stability.go:1522 apiStabilityAnalysis.publishTypeSurface 7a5e13b567768c77
     // publishTypeSurface publishes one complete, settled, context-free type surface
     // as an immutable root-excluding snapshot. Every finding that matches the
     // component's own declared tag is removed and its concrete identity recorded;
@@ -1916,7 +1933,7 @@ impl ApiStabilityAnalysis {
         tp.links().api_stability_surface_type.insert(key, entry);
     }
 
-    // go: internal/typeparser/api_stability.go:1533 apiStabilityAnalysis.publishSignatureSurface 702dd9ed607b98a2
+    // go: internal/typeparser/api_stability.go:1549 apiStabilityAnalysis.publishSignatureSurface 702dd9ed607b98a2
     // publishSignatureSurface publishes one complete, settled, context-free
     // signature surface with the signature's own declared tag removed exactly like
     // publishTypeSurface does for a type.
@@ -1947,7 +1964,7 @@ impl ApiStabilityAnalysis {
         tp.links().api_stability_surface_signature.insert(signature, entry);
     }
 
-    // go: internal/typeparser/api_stability.go:1565 apiStabilityAnalysis.publishCompleteSurfaces 79c6de0c49a60bda
+    // go: internal/typeparser/api_stability.go:1581 apiStabilityAnalysis.publishCompleteSurfaces 79c6de0c49a60bda
     // publishCompleteSurfaces pushes the complete, settled, context-free session
     // results queued since the last settle into the per-checker shared caches. It
     // runs after the settle fixpoint (including cycle promotion) so an in-progress
@@ -1976,7 +1993,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:1579 apiStabilityNodeVisitKey 7d5e3965281302ad
+// go: internal/typeparser/api_stability.go:1595 apiStabilityNodeVisitKey 7d5e3965281302ad
 // apiStabilityNodeVisitKey renders a stable visit key for a declaration node.
 pub(crate) fn api_stability_node_visit_key(node: Option<P<Node>>) -> String {
     let Some(node) = node else {
@@ -1994,7 +2011,7 @@ fn node_pos(node: P<Node>) -> i64 {
     node.pos().source_offset().map_or(-1, i64::from)
 }
 
-// go: internal/typeparser/api_stability.go:1591 apiStabilitySymbolVisitKey 7afa3fc51468cf6f
+// go: internal/typeparser/api_stability.go:1607 apiStabilitySymbolVisitKey 7afa3fc51468cf6f
 // apiStabilitySymbolVisitKey renders a stable visit key for a symbol result.
 pub(crate) fn api_stability_symbol_visit_key(symbol: Option<P<Symbol>>) -> String {
     let Some(symbol) = symbol else {
@@ -2006,7 +2023,7 @@ pub(crate) fn api_stability_symbol_visit_key(symbol: Option<P<Symbol>>) -> Strin
     symbol.name().to_string()
 }
 
-// go: internal/typeparser/api_stability.go:1606 apiStabilityTypeVisitKey 16d0089d619ac717
+// go: internal/typeparser/api_stability.go:1622 apiStabilityTypeVisitKey 16d0089d619ac717
 // apiStabilityTypeVisitKey renders a best-effort stable visit key for a
 // represented type result. It only orders the rare results that settlement had
 // to reconcile because they were stored without the store helpers.
@@ -2032,7 +2049,7 @@ pub(crate) fn api_stability_type_visit_key(key: &ApiStabilityTypeKey) -> String 
     format!("{name}@{}", key.inspect as i64)
 }
 
-// go: internal/typeparser/api_stability.go:1628 apiStabilitySignatureVisitKey 1e1c1973095f36b8
+// go: internal/typeparser/api_stability.go:1644 apiStabilitySignatureVisitKey 1e1c1973095f36b8
 // apiStabilitySignatureVisitKey renders a stable visit key for a signature
 // result.
 pub(crate) fn api_stability_signature_visit_key(key: &ApiStabilitySignatureKey) -> String {
@@ -2043,7 +2060,7 @@ pub(crate) fn api_stability_signature_visit_key(key: &ApiStabilitySignatureKey) 
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:1646 apiStabilityAnalysis.reconcileSettleOrder 5d7f63f47e852673
+    // go: internal/typeparser/api_stability.go:1662 apiStabilityAnalysis.reconcileSettleOrder 5d7f63f47e852673
     // reconcileSettleOrder enrolls session results that were stored without the
     // store helpers, so settlement still visits them. Production results always go
     // through the helpers, whose size fast path keeps the order slices in sync; an
@@ -2109,7 +2126,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1734 apiStabilityAnalysis.settleRound 5c8da41104481b4b
+    // go: internal/typeparser/api_stability.go:1750 apiStabilityAnalysis.settleRound 5c8da41104481b4b
     // settleRound recollects every incomplete surface in the settle scope once and
     // reports whether any surface changed. Complete results are always skipped: a
     // completed result is never recomputed. A blocked result is skipped only when
@@ -2157,7 +2174,7 @@ impl ApiStabilityAnalysis {
         changed
     }
 
-    // go: internal/typeparser/api_stability.go:1767 apiStabilityAnalysis.settleType a36c015d7f8d4d66
+    // go: internal/typeparser/api_stability.go:1783 apiStabilityAnalysis.settleType a36c015d7f8d4d66
     // settleType recollects one incomplete type result and reports whether its
     // surface changed.
     pub(crate) fn settle_type(
@@ -2184,7 +2201,7 @@ impl ApiStabilityAnalysis {
         changed
     }
 
-    // go: internal/typeparser/api_stability.go:1782 apiStabilityAnalysis.settleComponent 0a4ee14ffac1a03b
+    // go: internal/typeparser/api_stability.go:1798 apiStabilityAnalysis.settleComponent 0a4ee14ffac1a03b
     // settleComponent is settleType for an object-component result.
     pub(crate) fn settle_component(
         &mut self,
@@ -2210,7 +2227,7 @@ impl ApiStabilityAnalysis {
         changed
     }
 
-    // go: internal/typeparser/api_stability.go:1797 apiStabilityAnalysis.settleSignature 092743f52be6b9b8
+    // go: internal/typeparser/api_stability.go:1813 apiStabilityAnalysis.settleSignature 092743f52be6b9b8
     // settleSignature is settleType for a signature result.
     pub(crate) fn settle_signature(
         &mut self,
@@ -2236,7 +2253,7 @@ impl ApiStabilityAnalysis {
         changed
     }
 
-    // go: internal/typeparser/api_stability.go:1812 apiStabilityAnalysis.settleSymbol 6de632c5a74c00d5
+    // go: internal/typeparser/api_stability.go:1828 apiStabilityAnalysis.settleSymbol 6de632c5a74c00d5
     // settleSymbol is settleType for a symbol result.
     pub(crate) fn settle_symbol(&mut self, tp: &mut TypeParser<'_>, symbol: P<Symbol>) -> bool {
         let surface = self.session_symbols.get(&symbol).cloned().unwrap_or_default();
@@ -2252,7 +2269,7 @@ impl ApiStabilityAnalysis {
         changed
     }
 
-    // go: internal/typeparser/api_stability.go:1838 apiStabilityAnalysis.settleCannotAdvance 44fb8b244a5d4ca0
+    // go: internal/typeparser/api_stability.go:1854 apiStabilityAnalysis.settleCannotAdvance 44fb8b244a5d4ca0
     // settleCannotAdvance reports whether a fixpoint recollection of an incomplete
     // surface provably cannot add anything. A blocked surface is only skipped once
     // the guard budget is exhausted and the surface was last collected at the
@@ -2272,7 +2289,7 @@ impl ApiStabilityAnalysis {
         surface.observed_epoch == self.materialization_epoch
     }
 
-    // go: internal/typeparser/api_stability.go:1849 apiStabilityAnalysis.noteMaterializingRead 585a5e246df0286a
+    // go: internal/typeparser/api_stability.go:1865 apiStabilityAnalysis.noteMaterializingRead 585a5e246df0286a
     // noteMaterializingRead records that the analysis is about to perform a lazy
     // checker read that can materialize represented components. Settlement uses the
     // resulting epoch to decide whether a blocked result may have become
@@ -2281,7 +2298,7 @@ impl ApiStabilityAnalysis {
         self.materialization_epoch += 1;
     }
 
-    // go: internal/typeparser/api_stability.go:1857 apiStabilityAnalysis.noteMaterializingSymbolRead f20866b0455c2b83
+    // go: internal/typeparser/api_stability.go:1873 apiStabilityAnalysis.noteMaterializingSymbolRead f20866b0455c2b83
     // noteMaterializingSymbolRead advances the materialization epoch for the first
     // lazy read of one symbol operation and is a no-op for repeats: a repeat cannot
     // materialize anything new, and letting it keep the epoch moving would mark
@@ -2299,7 +2316,7 @@ impl ApiStabilityAnalysis {
         self.note_materializing_read();
     }
 
-    // go: internal/typeparser/api_stability.go:1871 apiStabilityAnalysis.noteMaterializingNodeRead 94b930d813d6f2b4
+    // go: internal/typeparser/api_stability.go:1887 apiStabilityAnalysis.noteMaterializingNodeRead 94b930d813d6f2b4
     // noteMaterializingNodeRead advances the materialization epoch for the first
     // lazy read of one annotation node and is a no-op for repeats.
     pub(crate) fn note_materializing_node_read(&mut self, node: Option<P<Node>>) {
@@ -2315,7 +2332,7 @@ impl ApiStabilityAnalysis {
         self.note_materializing_read();
     }
 
-    // go: internal/typeparser/api_stability.go:1886 apiStabilityAnalysis.materializedMembersOfSymbol 364a09e33ce91ae1
+    // go: internal/typeparser/api_stability.go:1902 apiStabilityAnalysis.materializedMembersOfSymbol 364a09e33ce91ae1
     // materializedMembersOfSymbol resolves a symbol's member table through the
     // checker's ordinary lazy accessor after the caller established that the read
     // is safe. The read is recorded as materializing.
@@ -2331,7 +2348,7 @@ impl ApiStabilityAnalysis {
         c.get_members_of_symbol(symbol)
     }
 
-    // go: internal/typeparser/api_stability.go:1894 apiStabilityAnalysis.materializedSignaturesOfSymbol 49e24be7a642051f
+    // go: internal/typeparser/api_stability.go:1910 apiStabilityAnalysis.materializedSignaturesOfSymbol 49e24be7a642051f
     // materializedSignaturesOfSymbol resolves a signature member's signatures
     // through the checker's ordinary lazy accessor after the caller established
     // that the read is safe. The read is recorded as materializing.
@@ -2348,7 +2365,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:1906 growApiStabilitySurface 9aac8516702bfb88
+// go: internal/typeparser/api_stability.go:1922 growApiStabilitySurface 9aac8516702bfb88
 // growApiStabilitySurface unions a recomputed surface into the previously
 // stored one. Findings only grow across fixpoint rounds, so a result
 // established in an earlier round is never lost when a later round observes a
@@ -2385,7 +2402,7 @@ pub(crate) fn grow_api_stability_surface(
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:1932 apiStabilityAnalysis.promoteSettled 3e18d48e5565473a
+    // go: internal/typeparser/api_stability.go:1948 apiStabilityAnalysis.promoteSettled 3e18d48e5565473a
     // promoteSettled marks the cycle-cut results in the settle scope as complete
     // after the fixpoint converged and queues the context-free ones for
     // publication. A blocked result is never promoted. A cycle-cut result outside
@@ -2436,7 +2453,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:1968 apiStabilityAnalysis.symbolSurface 0b7804ad6be28a10
+    // go: internal/typeparser/api_stability.go:1984 apiStabilityAnalysis.symbolSurface 0b7804ad6be28a10
     // symbolSurface computes the dependency surface of an export symbol in this
     // analysis. A complete result is reused by later queries of the same session; a
     // result blocked by an unavailable component is kept, but never promoted.
@@ -2464,7 +2481,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:1996 apiStabilityAnalysis.collectSymbolSurface 9cdcaa279fef4504
+    // go: internal/typeparser/api_stability.go:2012 apiStabilityAnalysis.collectSymbolSurface 9cdcaa279fef4504
     // collectSymbolSurface selects the represented sources of a symbol's public
     // surface. A value symbol's type, a class/interface/enum declared type and a
     // type alias's declared type are read through the checker: an already computed
@@ -2570,7 +2587,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:2080 apiStabilityAnalysis.typeOfSymbolSafely 0f69290c67ffa13d
+    // go: internal/typeparser/api_stability.go:2096 apiStabilityAnalysis.typeOfSymbolSafely 0f69290c67ffa13d
     // typeOfSymbolSafely returns a symbol's checker type, preferring an already
     // computed result and otherwise materializing it through the ordinary lazy
     // accessor when the pre-flight recursion guard establishes that the resolution
@@ -2596,7 +2613,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_type_of_symbol_exported(symbol))
     }
 
-    // go: internal/typeparser/api_stability.go:2097 apiStabilityAnalysis.typeFromNodeSafely 2c48e89e6b47941c
+    // go: internal/typeparser/api_stability.go:2113 apiStabilityAnalysis.typeFromNodeSafely 2c48e89e6b47941c
     // typeFromNodeSafely returns the checker type of an annotation node, preferring
     // an already resolved node and otherwise resolving it through the ordinary lazy
     // accessor when the recursion guard establishes that the resolution is bounded.
@@ -2617,7 +2634,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_type_from_type_node_exported(node))
     }
 
-    // go: internal/typeparser/api_stability.go:2115 apiStabilityAnalysis.declaredTypeSafely 88e24fc6a30319b3
+    // go: internal/typeparser/api_stability.go:2131 apiStabilityAnalysis.declaredTypeSafely 88e24fc6a30319b3
     // declaredTypeSafely returns a symbol's declared type, preferring an already
     // computed result and otherwise materializing it through the ordinary lazy
     // accessor when the recursion guard establishes that the declaration resolution
@@ -2643,7 +2660,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_declared_type_of_symbol_exported(symbol))
     }
 
-    // go: internal/typeparser/api_stability.go:2135 apiStabilityAnalysis.returnTypeSafely 6bc8dfc0c76b5aa6
+    // go: internal/typeparser/api_stability.go:2151 apiStabilityAnalysis.returnTypeSafely 6bc8dfc0c76b5aa6
     // returnTypeSafely returns a signature's return type, preferring an already
     // computed result and otherwise materializing it through the ordinary lazy
     // accessor when the pre-flight recursion guard establishes that the resolution
@@ -2668,7 +2685,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_return_type_of_signature_exported(signature))
     }
 
-    // go: internal/typeparser/api_stability.go:2153 apiStabilityAnalysis.baseTypesSafely e6afb2e1ff14a356
+    // go: internal/typeparser/api_stability.go:2169 apiStabilityAnalysis.baseTypesSafely e6afb2e1ff14a356
     // baseTypesSafely returns a declaration's base types, preferring already
     // resolved base types and otherwise materializing the heritage through the
     // ordinary lazy accessor when the recursion guard establishes that the
@@ -2690,7 +2707,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_base_types_exported(declaration))
     }
 
-    // go: internal/typeparser/api_stability.go:2173 apiStabilityAnalysis.declaredTypeOfSymbol 24dab0ebe36859c6
+    // go: internal/typeparser/api_stability.go:2189 apiStabilityAnalysis.declaredTypeOfSymbol 24dab0ebe36859c6
     // declaredTypeOfSymbol returns the declared type of a class, interface, enum
     // or type alias, preferring an already computed result and otherwise
     // materializing it through the ordinary lazy accessor when the recursion guard
@@ -2705,7 +2722,7 @@ impl ApiStabilityAnalysis {
         self.declared_type_safely(tp, symbol)
     }
 
-    // go: internal/typeparser/api_stability.go:2182 apiStabilityAnalysis.valueTypeOfSymbol f90098068aec0154
+    // go: internal/typeparser/api_stability.go:2198 apiStabilityAnalysis.valueTypeOfSymbol f90098068aec0154
     // valueTypeOfSymbol returns the value type of a symbol, preferring an already
     // computed result and otherwise materializing it through the ordinary lazy
     // accessor when the recursion guard establishes that the annotation resolution
@@ -2723,7 +2740,7 @@ impl ApiStabilityAnalysis {
         self.type_of_symbol_safely(tp, Some(symbol))
     }
 
-    // go: internal/typeparser/api_stability.go:2192 apiStabilityAnalysis.representedTypeFromNode eb48765eacf03d7f
+    // go: internal/typeparser/api_stability.go:2208 apiStabilityAnalysis.representedTypeFromNode eb48765eacf03d7f
     // representedTypeFromNode returns the checker type of an annotation node under
     // the analysis safety guard. The node is never used as a syntax-level dependency
     // source: the returned represented type is what the surface traversal walks.
@@ -2736,7 +2753,7 @@ impl ApiStabilityAnalysis {
         self.type_from_node_safely(tp, node, subst)
     }
 
-    // go: internal/typeparser/api_stability.go:2200 apiStabilityAnalysis.collectTypeAliasDeclarationSurface 241693fbd18ef77d
+    // go: internal/typeparser/api_stability.go:2216 apiStabilityAnalysis.collectTypeAliasDeclarationSurface 241693fbd18ef77d
     // collectTypeAliasDeclarationSurface reads the public surface of a type alias
     // whose declared type is not available from the checker. Only declaration
     // `@stability` tags are metadata-read here; the surface stays incomplete
@@ -2763,7 +2780,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:2223 apiStabilityAnalysis.collectDeclaredTagSurface 1f68aa5db0970bb4
+    // go: internal/typeparser/api_stability.go:2239 apiStabilityAnalysis.collectDeclaredTagSurface 1f68aa5db0970bb4
     // collectDeclaredTagSurface reads `@stability` tags from the declaration
     // structure of an annotation whose represented type is unavailable. Tags are
     // metadata: no annotation is resolved, no referenced declaration is followed,
@@ -2877,7 +2894,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:2293 apiStabilityAnalysis.typeSurface d1d345c5d68b39fc
+    // go: internal/typeparser/api_stability.go:2309 apiStabilityAnalysis.typeSurface d1d345c5d68b39fc
     // typeSurface computes the surface of a represented type in this analysis. A
     // complete, context-free result is first looked up in the per-checker shared
     // caches and composed from the immutable snapshot plus the component's declared
@@ -2929,7 +2946,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:2331 apiStabilityAnalysis.collectTypeSurface a49121ffcbc7deb5
+    // go: internal/typeparser/api_stability.go:2347 apiStabilityAnalysis.collectTypeSurface a49121ffcbc7deb5
     pub(crate) fn collect_type_surface(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -2998,7 +3015,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:2331 apiStabilityAnalysis.collectTypeSurface a49121ffcbc7deb5
+    // go: internal/typeparser/api_stability.go:2347 apiStabilityAnalysis.collectTypeSurface a49121ffcbc7deb5
     // Rust: the flag switch of collectTypeSurface, split out so the deferred alias release runs after it.
     fn collect_type_surface_by_flags(
         &mut self,
@@ -3093,7 +3110,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:2439 apiStabilityAnalysis.collectTypeParameterComponents d8b2a1cec6576195
+    // go: internal/typeparser/api_stability.go:2455 apiStabilityAnalysis.collectTypeParameterComponents d8b2a1cec6576195
     // collectTypeParameterComponents records the constraint and default of a type
     // parameter, preferring cached checker materializations and otherwise
     // materializing the annotation through the ordinary lazy accessor. An
@@ -3138,7 +3155,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:2469 apiStabilityAnalysis.collectConditionalSurface 67859b6de7dc0b79
+    // go: internal/typeparser/api_stability.go:2485 apiStabilityAnalysis.collectConditionalSurface 67859b6de7dc0b79
     // collectConditionalSurface inspects a represented conditional type without
     // guessing its selected branch. A conditional whose operands are substituted by
     // an active concrete application, or whose operands are fully concrete, has an
@@ -3169,7 +3186,7 @@ impl ApiStabilityAnalysis {
         self.active_conditionals.remove(&conditional_key);
     }
 
-    // go: internal/typeparser/api_stability.go:2469 apiStabilityAnalysis.collectConditionalSurface 67859b6de7dc0b79
+    // go: internal/typeparser/api_stability.go:2485 apiStabilityAnalysis.collectConditionalSurface 67859b6de7dc0b79
     // Rust: the body after the cycle guard, split out so the deferred guard release runs after it.
     fn collect_conditional_surface_operands(
         &mut self,
@@ -3206,7 +3223,7 @@ impl ApiStabilityAnalysis {
         self.collect_conditional_branch_surface(tp, surface, t, false, subst);
     }
 
-    // go: internal/typeparser/api_stability.go:2512 apiStabilityAnalysis.containsSubstitutedParameter 8ce562234ecafd42
+    // go: internal/typeparser/api_stability.go:2528 apiStabilityAnalysis.containsSubstitutedParameter 8ce562234ecafd42
     // containsSubstitutedParameter reports whether any type parameter reachable in
     // the represented operand graph is replaced by the active substitution. It only
     // reads represented components; it never evaluates a relation.
@@ -3230,7 +3247,7 @@ impl ApiStabilityAnalysis {
         result
     }
 
-    // go: internal/typeparser/api_stability.go:2512 apiStabilityAnalysis.containsSubstitutedParameter 8ce562234ecafd42
+    // go: internal/typeparser/api_stability.go:2528 apiStabilityAnalysis.containsSubstitutedParameter 8ce562234ecafd42
     // Rust: the body after the cycle guard, split out so the deferred release runs after it.
     fn contains_substituted_parameter_inner(
         &mut self,
@@ -3291,7 +3308,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:2563 apiStabilityAnalysis.representedContainsTypeParameter 640c89478e91f7d9
+    // go: internal/typeparser/api_stability.go:2579 apiStabilityAnalysis.representedContainsTypeParameter 640c89478e91f7d9
     // representedContainsTypeParameter reports whether an unbound type parameter is
     // a reachable component of the represented operand graph.
     pub(crate) fn represented_contains_type_parameter(
@@ -3312,7 +3329,7 @@ impl ApiStabilityAnalysis {
         result
     }
 
-    // go: internal/typeparser/api_stability.go:2563 apiStabilityAnalysis.representedContainsTypeParameter 640c89478e91f7d9
+    // go: internal/typeparser/api_stability.go:2579 apiStabilityAnalysis.representedContainsTypeParameter 640c89478e91f7d9
     // Rust: the body after the cycle guard, split out so the deferred release runs after it.
     fn represented_contains_type_parameter_inner(
         &mut self,
@@ -3362,7 +3379,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:2622 apiStabilityAnalysis.collectConditionalBranchSurface cb6a0c93dfcc4e30
+    // go: internal/typeparser/api_stability.go:2638 apiStabilityAnalysis.collectConditionalBranchSurface cb6a0c93dfcc4e30
     // collectConditionalBranchSurface inspects one declared branch of a deferred
     // conditional. The checker's already resolved branch components are preferred;
     // otherwise the declared branch annotation is materialized lazily through the
@@ -3398,7 +3415,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:2647 apiStabilityPrimitiveTypeNode 5e0ed7187db7718b
+// go: internal/typeparser/api_stability.go:2663 apiStabilityPrimitiveTypeNode 5e0ed7187db7718b
 // apiStabilityPrimitiveTypeNode reports whether a type node resolves to a
 // primitive singleton that carries no symbol or member surface. Those nodes do
 // not cache a resolved type and expose nothing.
@@ -3428,7 +3445,7 @@ const API_STABILITY_SIGNATURE_KINDS: [SignatureKind; 2] =
     [SignatureKind::Call, SignatureKind::Construct];
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:2668 apiStabilityAnalysis.collectObjectSurface 6bbc38bd8d5aa236
+    // go: internal/typeparser/api_stability.go:2684 apiStabilityAnalysis.collectObjectSurface 6bbc38bd8d5aa236
     // collectObjectSurface handles object types with the represented structure
     // rules used by the data-first matcher. A class or interface declaration is
     // inspected through its declared members and heritage clauses; an expanded
@@ -3534,7 +3551,7 @@ impl ApiStabilityAnalysis {
         surface.merge(&s);
     }
 
-    // go: internal/typeparser/api_stability.go:2754 apiStabilityAnalysis.collectConcreteReferenceSurface d8a26b71dacaaaf0
+    // go: internal/typeparser/api_stability.go:2770 apiStabilityAnalysis.collectConcreteReferenceSurface d8a26b71dacaaaf0
     // collectConcreteReferenceSurface inspects the concrete public surface of a
     // class or interface reference in an expanded context. The checker's resolved
     // member table is preferred and read directly; the pre-flight recursion guard
@@ -3663,7 +3680,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:2853 apiStabilityAnalysis.collectResolvedMemberTable d898b86a5bc6e4e3
+    // go: internal/typeparser/api_stability.go:2869 apiStabilityAnalysis.collectResolvedMemberTable d898b86a5bc6e4e3
     // collectResolvedMemberTable merges the public members of an already resolved
     // member table with the given substitution. Compiler-reserved internal entries
     // are skipped, while a late-bound computed member is traversed like any other
@@ -3705,7 +3722,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:2878 apiStabilityAnalysis.referenceArguments 155c74160bf423f8
+    // go: internal/typeparser/api_stability.go:2894 apiStabilityAnalysis.referenceArguments 155c74160bf423f8
     // referenceArguments returns the represented type arguments of a reference,
     // filling omitted arguments from the target's already materialized type
     // parameter defaults. A parameter the checker left unrepresented stays nil so
@@ -3747,7 +3764,7 @@ impl ApiStabilityAnalysis {
         arguments
     }
 
-    // go: internal/typeparser/api_stability.go:2903 apiStabilityAnalysis.referenceTypeParameters 0068d8bc3be13bec
+    // go: internal/typeparser/api_stability.go:2919 apiStabilityAnalysis.referenceTypeParameters 0068d8bc3be13bec
     // referenceTypeParameters returns the type parameters of a class or interface
     // reference target. Other reference targets (tuples, arrays of primitives) have
     // no bindable type parameters and return nil.
@@ -3765,7 +3782,7 @@ impl ApiStabilityAnalysis {
         Some(t.as_interface_type().type_parameters())
     }
 
-    // go: internal/typeparser/api_stability.go:2916 apiStabilityAnalysis.collectDeclarationSurface 42d1803898eab22d
+    // go: internal/typeparser/api_stability.go:2932 apiStabilityAnalysis.collectDeclarationSurface 42d1803898eab22d
     // collectDeclarationSurface inspects the public surface declared by a class or
     // interface declaration: its own members, index signatures and signatures,
     // its type parameters, and (when expanded) its inherited members. The
@@ -3801,7 +3818,7 @@ impl ApiStabilityAnalysis {
         self.active_symbols.remove(&key);
     }
 
-    // go: internal/typeparser/api_stability.go:2916 apiStabilityAnalysis.collectDeclarationSurface 42d1803898eab22d
+    // go: internal/typeparser/api_stability.go:2932 apiStabilityAnalysis.collectDeclarationSurface 42d1803898eab22d
     // Rust: the body after the cycle guard, split out so the deferred guard release runs after it.
     fn collect_declaration_surface_members(
         &mut self,
@@ -3858,7 +3875,7 @@ impl ApiStabilityAnalysis {
         self.collect_heritage(tp, surface, declaration, inspect, subst);
     }
 
-    // go: internal/typeparser/api_stability.go:2982 apiStabilityAnalysis.memberSurface a4c038827b3936e5
+    // go: internal/typeparser/api_stability.go:2998 apiStabilityAnalysis.memberSurface a4c038827b3936e5
     // memberSurface inspects one class or interface member. The member's own
     // declared `@stability` tag is metadata and always contributes; when the tag is
     // explicit the member is a child boundary for its own represented type and its
@@ -3926,7 +3943,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:3031 apiStabilityAnalysis.collectDeclarationSignatures b6eaff968ba1af56
+    // go: internal/typeparser/api_stability.go:3047 apiStabilityAnalysis.collectDeclarationSignatures b6eaff968ba1af56
     // collectDeclarationSignatures collects a declaration's own public call and
     // construct signatures. Construct signatures declared under the class
     // constructor member are only included when includeClassConstructors is set;
@@ -3970,7 +3987,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3071 apiStabilityAnalysis.collectIndexInfosOfDeclaration 9b20157b73ef2d78
+    // go: internal/typeparser/api_stability.go:3087 apiStabilityAnalysis.collectIndexInfosOfDeclaration 9b20157b73ef2d78
     // collectIndexInfosOfDeclaration reads a declaration's index signatures. The
     // already resolved index infos are used when the checker materialized them;
     // otherwise the declared index signatures contribute their own `@stability`
@@ -4011,7 +4028,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3098 apiStabilityAnalysis.collectIndexInfoSurface 7277eb3a8a6e05f5
+    // go: internal/typeparser/api_stability.go:3114 apiStabilityAnalysis.collectIndexInfoSurface 7277eb3a8a6e05f5
     // collectIndexInfoSurface inspects one already resolved index info. The index
     // declaration's own `@stability` tag always contributes; when the tag is
     // explicit the index signature is a child boundary and its key and value
@@ -4071,7 +4088,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3134 apiStabilityAnalysis.collectIndexSignatureSurface ad0f963cbaf2dc42
+    // go: internal/typeparser/api_stability.go:3150 apiStabilityAnalysis.collectIndexSignatureSurface ad0f963cbaf2dc42
     // collectIndexSignatureSurface inspects one declared index signature. The key
     // and value types are used when the checker has already represented them;
     // otherwise the declaration's annotations are materialized lazily. An explicit
@@ -4134,7 +4151,7 @@ impl ApiStabilityAnalysis {
         surface.block();
     }
 
-    // go: internal/typeparser/api_stability.go:3177 apiStabilityAnalysis.collectHeritage 4c2a70cea6272bcc
+    // go: internal/typeparser/api_stability.go:3193 apiStabilityAnalysis.collectHeritage 4c2a70cea6272bcc
     // collectHeritage inspects a declaration's inherited surface. Base types the
     // checker has already resolved are preferred; otherwise the declaration's
     // heritage is materialized through the ordinary lazy accessor. The clauses are
@@ -4165,7 +4182,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3197 apiStabilityAnalysis.collectInheritedBase c82155e3d10497c4
+    // go: internal/typeparser/api_stability.go:3213 apiStabilityAnalysis.collectInheritedBase c82155e3d10497c4
     // collectInheritedBase preserves inheritance semantics through the intersection
     // return types of superclass factories. Direct references still use typeSurface.
     pub(crate) fn collect_inherited_base(
@@ -4214,7 +4231,7 @@ impl ApiStabilityAnalysis {
         self.collect_declaration_surface(tp, surface, Some(target), inspect, &base_subst);
     }
 
-    // go: internal/typeparser/api_stability.go:3233 apiStabilityAnalysis.collectClassStaticSurface 023242b69bb95998
+    // go: internal/typeparser/api_stability.go:3249 apiStabilityAnalysis.collectClassStaticSurface 023242b69bb95998
     // collectClassStaticSurface inspects the class static side. Its members are
     // declared on the class symbol's exports and cannot depend on class type
     // parameters. The instance side of a class value is included when the class
@@ -4322,7 +4339,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3320 apiStabilityAnalysis.collectAnonymousSurface 4592844a735d7f94
+    // go: internal/typeparser/api_stability.go:3336 apiStabilityAnalysis.collectAnonymousSurface 4592844a735d7f94
     // collectAnonymousSurface inspects a finite anonymous object type. The concrete
     // member surface of an instantiated anonymous type is preferred and read
     // directly when materialized. An unmaterialized instantiated member surface is
@@ -4438,7 +4455,7 @@ impl ApiStabilityAnalysis {
         self.collect_function_signatures(tp, surface, t, Some(source), &current);
     }
 
-    // go: internal/typeparser/api_stability.go:3386 apiStabilityAnalysis.collectResolvedMemberTableIfMaterialized 95e1bb51301f16ef
+    // go: internal/typeparser/api_stability.go:3402 apiStabilityAnalysis.collectResolvedMemberTableIfMaterialized 95e1bb51301f16ef
     // collectResolvedMemberTableIfMaterialized merges the checker's already
     // resolved member table when one exists.
     pub(crate) fn collect_resolved_member_table_if_materialized(
@@ -4456,7 +4473,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:3398 apiStabilityAnalysis.collectAnonymousIndexInfos 8a42e04293103e73
+    // go: internal/typeparser/api_stability.go:3414 apiStabilityAnalysis.collectAnonymousIndexInfos 8a42e04293103e73
     // collectAnonymousIndexInfos reads the index signatures of an anonymous type.
     // The resolved infos of the (possibly instantiated) type are preferred; when
     // the checker has not resolved them, the raw declared infos contribute under
@@ -4491,7 +4508,7 @@ impl ApiStabilityAnalysis {
         self.collect_index_infos_of_symbol(tp, surface, Some(source_symbol), subst);
     }
 
-    // go: internal/typeparser/api_stability.go:3431 apiStabilityAnalysis.collectIndexInfosOfSymbol a5cb8f8aa2422359
+    // go: internal/typeparser/api_stability.go:3447 apiStabilityAnalysis.collectIndexInfosOfSymbol a5cb8f8aa2422359
     // collectIndexInfosOfSymbol contributes the declared index signatures of a
     // symbol under a substitution context. Key and value annotations are read
     // through the recursion guard; an unavailable annotation leaves the surface
@@ -4522,7 +4539,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3449 apiStabilityAnalysis.collectFunctionSignatures 7e543f6502521af4
+    // go: internal/typeparser/api_stability.go:3465 apiStabilityAnalysis.collectFunctionSignatures 7e543f6502521af4
     // collectFunctionSignatures reads the call and construct signatures of an
     // anonymous function-like type. Resolved signatures are preferred. An
     // unmaterialized surface is read from the raw declaration signatures under the
@@ -4591,7 +4608,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3502 apiStabilityAnalysis.collectMappedSurface 394b8099081fe60d
+    // go: internal/typeparser/api_stability.go:3518 apiStabilityAnalysis.collectMappedSurface 394b8099081fe60d
     // collectMappedSurface reads the represented mapped type components. An
     // instantiated mapped type is read through its target so the mapped parameter
     // stays uninstantiated and the mapper provides the substitution. Cached
@@ -4664,7 +4681,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3567 apiStabilityAnalysis.componentSurface 0e59d2b3723b4108
+    // go: internal/typeparser/api_stability.go:3583 apiStabilityAnalysis.componentSurface 0e59d2b3723b4108
     // componentSurface inspects a finite anonymous component exactly once per
     // recursion path and substitution context.
     pub(crate) fn component_surface(
@@ -4703,7 +4720,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:3599 apiStabilityAnalysis.collectObjectComponentSurface 9efdae5dcd70d09b
+    // go: internal/typeparser/api_stability.go:3615 apiStabilityAnalysis.collectObjectComponentSurface 9efdae5dcd70d09b
     // collectObjectComponentSurface is used when a represented object type must be
     // inspected as a finite anonymous surface (mapped targets, reference targets
     // that are anonymous). Class and interface declarations never reach this path.
@@ -4734,7 +4751,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:3630 apiStabilityAnalysis.signatureSurface 8d01f83b62fd3880
+    // go: internal/typeparser/api_stability.go:3646 apiStabilityAnalysis.signatureSurface 8d01f83b62fd3880
     // signatureSurface reads a signature's uninstantiated target together with its
     // represented substitution. Using the target keeps a generic signature's
     // parameter and return types uninstantiated (so a recursive alias is never
@@ -4797,7 +4814,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:3672 apiStabilityAnalysis.collectSignatureSurface 739ce0473ae33dfd
+    // go: internal/typeparser/api_stability.go:3688 apiStabilityAnalysis.collectSignatureSurface 739ce0473ae33dfd
     pub(crate) fn collect_signature_surface(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -4882,7 +4899,7 @@ impl ApiStabilityAnalysis {
         surface
     }
 
-    // go: internal/typeparser/api_stability.go:3672 apiStabilityAnalysis.collectSignatureSurface 739ce0473ae33dfd
+    // go: internal/typeparser/api_stability.go:3688 apiStabilityAnalysis.collectSignatureSurface 739ce0473ae33dfd
     // Rust: Go's `collectParameter` closure.
     fn collect_signature_parameter(
         &mut self,
@@ -4922,7 +4939,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3756 apiStabilityAnalysis.collectReturnTypeSurface 4eddf806484421dc
+    // go: internal/typeparser/api_stability.go:3772 apiStabilityAnalysis.collectReturnTypeSurface 4eddf806484421dc
     // collectReturnTypeSurface inspects the public return type of a signature. The
     // signature's materialized return type is preferred; otherwise it is
     // materialized lazily, with the already resolved annotation node, a primitive
@@ -4948,7 +4965,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:3773 apiStabilityAnalysis.returnRepresentedType 203625563f91d125
+    // go: internal/typeparser/api_stability.go:3789 apiStabilityAnalysis.returnRepresentedType 203625563f91d125
     // returnRepresentedType returns the return type component of a signature. The
     // boolean is false only when the component is genuinely unavailable, which
     // blocks the surface; a primitive keyword is known and exposes nothing.
@@ -4978,7 +4995,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:3799 apiStabilityAnalysis.parameterTypeOf 0e1f2ba15b47cb17
+    // go: internal/typeparser/api_stability.go:3815 apiStabilityAnalysis.parameterTypeOf 0e1f2ba15b47cb17
     // parameterTypeOf returns the represented type of a parameter, or nil when the
     // parameter exposes no type component of its own (a primitive keyword) or is
     // unavailable.
@@ -4990,7 +5007,7 @@ impl ApiStabilityAnalysis {
         self.parameter_represented_type(tp, parameter).flatten()
     }
 
-    // go: internal/typeparser/api_stability.go:3809 apiStabilityAnalysis.parameterRepresentedType b25b6d4ae1f80fe9
+    // go: internal/typeparser/api_stability.go:3825 apiStabilityAnalysis.parameterRepresentedType b25b6d4ae1f80fe9
     // parameterRepresentedType returns the represented type component of a
     // parameter. The parameter's materialized type is preferred and otherwise
     // materialized lazily; the already resolved annotation node type and a bare
@@ -5033,7 +5050,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:3844 apiStabilityAnalysis.typeParameterFromAnnotation ce77bfbfd8f73410
+    // go: internal/typeparser/api_stability.go:3860 apiStabilityAnalysis.typeParameterFromAnnotation ce77bfbfd8f73410
     // typeParameterFromAnnotation returns the declared type parameter a type
     // annotation names, when the annotation is exactly a bare type parameter
     // reference. It reads the annotation symbol only; no annotation type is
@@ -5064,7 +5081,7 @@ impl ApiStabilityAnalysis {
         Some(tp.checker.get_declared_type_of_symbol_exported(symbol))
     }
 
-    // go: internal/typeparser/api_stability.go:3863 apiStabilityAnalysis.signatureArguments 24821093f18cd8a4
+    // go: internal/typeparser/api_stability.go:3879 apiStabilityAnalysis.signatureArguments 24821093f18cd8a4
     // signatureArguments returns the checker-supplied type arguments of an
     // instantiated signature, or nil when the signature has no represented
     // substitution. The result is memoized for the analysis.
@@ -5085,7 +5102,7 @@ impl ApiStabilityAnalysis {
         arguments
     }
 
-    // go: internal/typeparser/api_stability.go:3881 apiStabilityAnalysis.substitute 89bc84045da35012
+    // go: internal/typeparser/api_stability.go:3897 apiStabilityAnalysis.substitute 89bc84045da35012
     // substitute resolves a type parameter through the active substitution chain.
     // A compiler mapper maps the parameter directly; a concrete signature maps its
     // own parameters through the concrete type arguments or its instantiated
@@ -5149,7 +5166,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:3924 apiStabilityAnalysis.signatureTypeParameter 775bfa36ecb76106
+    // go: internal/typeparser/api_stability.go:3940 apiStabilityAnalysis.signatureTypeParameter 775bfa36ecb76106
     // Rust: Go's `(*Type, bool)`: None is Go's false.
     #[expect(clippy::option_option, reason = "Go's (*Type, bool): the outer None is Go's false")]
     pub(crate) fn signature_type_parameter(
@@ -5174,7 +5191,7 @@ impl ApiStabilityAnalysis {
         self.signature_bound_type_parameter(tp, Some(signature), Some(t)).map(Some)
     }
 
-    // go: internal/typeparser/api_stability.go:3949 apiStabilityAnalysis.signatureBoundTypeParameter 0ee4a7802535bf52
+    // go: internal/typeparser/api_stability.go:3965 apiStabilityAnalysis.signatureBoundTypeParameter 0ee4a7802535bf52
     // signatureBoundTypeParameter resolves a bare type parameter through an
     // instantiated signature's own parameter and return types. It only reads a
     // concrete type when the corresponding target is itself a bare type parameter,
@@ -5203,7 +5220,7 @@ impl ApiStabilityAnalysis {
         self.signature_parameter_cache.get(&signature)?.get(&t).copied()
     }
 
-    // go: internal/typeparser/api_stability.go:3966 apiStabilityAnalysis.computeSignatureParameterMap 021174ee99427691
+    // go: internal/typeparser/api_stability.go:3982 apiStabilityAnalysis.computeSignatureParameterMap 021174ee99427691
     pub(crate) fn compute_signature_parameter_map(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -5245,7 +5262,7 @@ impl ApiStabilityAnalysis {
         bound
     }
 
-    // go: internal/typeparser/api_stability.go:3966 apiStabilityAnalysis.computeSignatureParameterMap 021174ee99427691
+    // go: internal/typeparser/api_stability.go:3982 apiStabilityAnalysis.computeSignatureParameterMap 021174ee99427691
     // Rust: Go's `bind` closure.
     fn bind_signature_parameter(
         &mut self,
@@ -5282,7 +5299,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4010 apiStabilityAnalysis.parameterReturnType 547ee3fa48f2ae60
+    // go: internal/typeparser/api_stability.go:4026 apiStabilityAnalysis.parameterReturnType 547ee3fa48f2ae60
     // parameterReturnType returns the represented return type of a signature: the
     // signature's materialized return type, the already resolved annotation node
     // type, or the declared binder when the return annotation is exactly a type
@@ -5296,7 +5313,7 @@ impl ApiStabilityAnalysis {
         self.return_represented_type(tp, signature, subst).flatten()
     }
 
-    // go: internal/typeparser/api_stability.go:4021 apiStabilityAnalysis.collectDeclarationProvenance 2589ae172c9e4be8
+    // go: internal/typeparser/api_stability.go:4037 apiStabilityAnalysis.collectDeclarationProvenance 2589ae172c9e4be8
     // collectDeclarationProvenance records the alias symbols written in a public
     // declaration's own type annotations. The checker erases an alias such as
     // `type ExperimentalText = string`, so symbol provenance is the only way to
@@ -5391,7 +5408,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4059 apiStabilityAnalysis.collectSignatureProvenance c57404007fedb79e
+    // go: internal/typeparser/api_stability.go:4075 apiStabilityAnalysis.collectSignatureProvenance c57404007fedb79e
     // collectSignatureProvenance records erased alias symbols in a signature's
     // public annotations. A type parameter replaced by a represented argument is
     // skipped together with its constraint and default, matching the represented
@@ -5478,7 +5495,7 @@ impl ApiStabilityAnalysis {
         );
     }
 
-    // go: internal/typeparser/api_stability.go:4128 apiStabilityAnalysis.collectTypeNodeProvenance 31d958901c5621eb
+    // go: internal/typeparser/api_stability.go:4144 apiStabilityAnalysis.collectTypeNodeProvenance 31d958901c5621eb
     // collectTypeNodeProvenance records alias symbols named by type annotation
     // nodes whose represented checker type is directly reachable. It is
     // deliberately structural and correlated with the represented types: unions,
@@ -5675,7 +5692,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:4218 apiStabilityRepresentedMembers 7be3d6d42e58b27c
+// go: internal/typeparser/api_stability.go:4234 apiStabilityRepresentedMembers 7be3d6d42e58b27c
 pub(crate) fn api_stability_represented_members(t: Option<P<Type>>) -> Vec<P<Type>> {
     let Some(t) = t else {
         return Vec::new();
@@ -5688,7 +5705,7 @@ pub(crate) fn api_stability_represented_members(t: Option<P<Type>>) -> Vec<P<Typ
     vec![t]
 }
 
-// go: internal/typeparser/api_stability.go:4232 apiStabilityRepresentedContainsType d661541f527bde38
+// go: internal/typeparser/api_stability.go:4248 apiStabilityRepresentedContainsType d661541f527bde38
 // apiStabilityRepresentedContainsType reports whether the normalized aggregate
 // retained a component with the exact compiler identity of t.
 pub(crate) fn api_stability_represented_contains_type(
@@ -5701,7 +5718,7 @@ pub(crate) fn api_stability_represented_contains_type(
     members.contains(&t)
 }
 
-// go: internal/typeparser/api_stability.go:4244 apiStabilityRepresentedContainsAggregate e57d533ff3fea5d7
+// go: internal/typeparser/api_stability.go:4260 apiStabilityRepresentedContainsAggregate e57d533ff3fea5d7
 // apiStabilityRepresentedContainsAggregate reports whether every constituent of
 // a written union or intersection was retained in the normalized aggregate.
 // Compiler normalization flattens nested aggregates, so a written constituent
@@ -5724,7 +5741,7 @@ pub(crate) fn api_stability_represented_contains_aggregate(
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:4267 apiStabilityAnalysis.collectAggregateTypeNodeProvenance 1caaaebc58a7a6c2
+    // go: internal/typeparser/api_stability.go:4283 apiStabilityAnalysis.collectAggregateTypeNodeProvenance 1caaaebc58a7a6c2
     // collectAggregateTypeNodeProvenance correlates the written constituents of a
     // union or intersection annotation with the represented aggregate by concrete
     // component identity. Compiler normalization can remove, collapse, reorder or
@@ -5757,7 +5774,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:4282 apiStabilityRepresentedIndexedAccess 5c4a0f58b427d1b0
+// go: internal/typeparser/api_stability.go:4298 apiStabilityRepresentedIndexedAccess 5c4a0f58b427d1b0
 pub(crate) fn api_stability_represented_indexed_access(
     t: Option<P<Type>>,
 ) -> (Option<P<Type>>, Option<P<Type>>) {
@@ -5770,7 +5787,7 @@ pub(crate) fn api_stability_represented_indexed_access(
     (None, None)
 }
 
-// go: internal/typeparser/api_stability.go:4291 apiStabilityRepresentedConditionalParts cd3e649dabfe6532
+// go: internal/typeparser/api_stability.go:4307 apiStabilityRepresentedConditionalParts cd3e649dabfe6532
 pub(crate) fn api_stability_represented_conditional_parts(
     t: Option<P<Type>>,
 ) -> (Option<P<Type>>, Option<P<Type>>) {
@@ -5783,7 +5800,7 @@ pub(crate) fn api_stability_represented_conditional_parts(
     (None, None)
 }
 
-// go: internal/typeparser/api_stability.go:4305 apiStabilityRepresentedSurfaceAcceptsArguments 61f9c40cd7bc8523
+// go: internal/typeparser/api_stability.go:4321 apiStabilityRepresentedSurfaceAcceptsArguments 61f9c40cd7bc8523
 // apiStabilityRepresentedSurfaceAcceptsArguments reports whether the written
 // type arguments of a named reference are part of the represented surface. An
 // application the checker evaluated away (an eliminated conditional resolving
@@ -5809,7 +5826,7 @@ pub(crate) fn api_stability_represented_surface_accepts_arguments(
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:4315 apiStabilityAnalysis.collectTypeArgumentProvenance 1ab36b6573c6e37d
+    // go: internal/typeparser/api_stability.go:4331 apiStabilityAnalysis.collectTypeArgumentProvenance 1ab36b6573c6e37d
     pub(crate) fn collect_type_argument_provenance(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -5831,7 +5848,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4332 apiStabilityAnalysis.collectFunctionTypeProvenance 55a27437857f3460
+    // go: internal/typeparser/api_stability.go:4348 apiStabilityAnalysis.collectFunctionTypeProvenance 55a27437857f3460
     // collectFunctionTypeProvenance pairs a function-like annotation's parameter
     // and return nodes with the represented signature when one is available. When
     // it is not, the annotation records nothing: nodes are never resolved here.
@@ -5915,7 +5932,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:4384 apiStabilityMemberSymbolForDeclaration 96a28552993aa648
+// go: internal/typeparser/api_stability.go:4400 apiStabilityMemberSymbolForDeclaration 96a28552993aa648
 // apiStabilityMemberSymbolForDeclaration returns the member symbol a
 // declaration contributes to an already resolved member table. A simply named
 // declaration is looked up by its member-table key. A computed declaration is
@@ -5947,7 +5964,7 @@ pub(crate) fn api_stability_member_symbol_for_declaration(
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:4411 apiStabilityAnalysis.collectTypeLiteralProvenance 97aa19134a4331e8
+    // go: internal/typeparser/api_stability.go:4427 apiStabilityAnalysis.collectTypeLiteralProvenance 97aa19134a4331e8
     // collectTypeLiteralProvenance pairs a type literal's member annotations with
     // the represented member types when the literal's member surface has been
     // materialized. An unmaterialized member records nothing instead of being
@@ -6080,7 +6097,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4482 apiStabilityAnalysis.collectFunctionSignatureProvenance dcf607f34a2e50a1
+    // go: internal/typeparser/api_stability.go:4498 apiStabilityAnalysis.collectFunctionSignatureProvenance dcf607f34a2e50a1
     // collectFunctionSignatureProvenance pairs a function-like declaration's
     // annotation nodes with the represented signature it declares.
     pub(crate) fn collect_function_signature_provenance(
@@ -6124,7 +6141,7 @@ impl ApiStabilityAnalysis {
         self.collect_type_node_provenance(tp, surface, function_like.type_(), return_type, subst);
     }
 
-    // go: internal/typeparser/api_stability.go:4515 apiStabilityAnalysis.representedTypeArguments a8868cf48f342ca1
+    // go: internal/typeparser/api_stability.go:4531 apiStabilityAnalysis.representedTypeArguments a8868cf48f342ca1
     // representedTypeArguments returns the already recorded type arguments of a
     // reference. A deferred reference whose arguments the checker has not
     // materialized returns nil; nothing is resolved here.
@@ -6133,14 +6150,14 @@ impl ApiStabilityAnalysis {
         get_resolved_type_arguments(t)
     }
 
-    // go: internal/typeparser/api_stability.go:4521 apiStabilityAnalysis.representedElementType cfeaadecbf4b9c97
+    // go: internal/typeparser/api_stability.go:4537 apiStabilityAnalysis.representedElementType cfeaadecbf4b9c97
     // representedElementType returns the represented element type of an array or
     // tuple reference.
     pub(crate) fn represented_element_type(&self, t: Option<P<Type>>) -> Option<P<Type>> {
         self.represented_type_arguments(t).first().copied()
     }
 
-    // go: internal/typeparser/api_stability.go:4530 apiStabilityAnalysis.representedTupleArguments 05b132451e5398cf
+    // go: internal/typeparser/api_stability.go:4546 apiStabilityAnalysis.representedTupleArguments 05b132451e5398cf
     // representedTupleArguments returns the represented element types of a tuple
     // reference without instantiating anything.
     pub(crate) fn represented_tuple_arguments(&self, t: Option<P<Type>>) -> &'static [P<Type>] {
@@ -6155,7 +6172,7 @@ impl ApiStabilityAnalysis {
         self.represented_type_arguments(Some(t))
     }
 
-    // go: internal/typeparser/api_stability.go:4540 apiStabilityAnalysis.recordSymbol 726572a763c93382
+    // go: internal/typeparser/api_stability.go:4556 apiStabilityAnalysis.recordSymbol 726572a763c93382
     // recordSymbol records a symbol whose declared stability is above stable. A
     // stable symbol can never exceed any owner ceiling, so it is omitted to keep
     // each surface small.
@@ -6179,7 +6196,7 @@ impl ApiStabilityAnalysis {
         );
     }
 
-    // go: internal/typeparser/api_stability.go:4554 apiStabilityAnalysis.recordSignatureStability 741ba09502a5c0a3
+    // go: internal/typeparser/api_stability.go:4570 apiStabilityAnalysis.recordSignatureStability 741ba09502a5c0a3
     // recordSignatureStability records a public signature whose declaration carries
     // its own `@stability` tag. The raw (uninstantiated) signature keeps distinct
     // overload tags distinct.
@@ -6206,7 +6223,7 @@ impl ApiStabilityAnalysis {
         );
     }
 
-    // go: internal/typeparser/api_stability.go:4571 apiStabilityAnalysis.typeChildBoundarySymbol 099fb86fbd67d5a4
+    // go: internal/typeparser/api_stability.go:4587 apiStabilityAnalysis.typeChildBoundarySymbol 099fb86fbd67d5a4
     // typeChildBoundarySymbol returns the identity symbol whose explicit declared
     // tag bounds a type reached as a child component, or nil when the type carries
     // no explicit tag. An alias application's alias symbol takes precedence over
@@ -6240,7 +6257,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:4597 apiStabilityAnalysis.heritageChildBoundarySymbol b5d48ee9a5324fdc
+    // go: internal/typeparser/api_stability.go:4613 apiStabilityAnalysis.heritageChildBoundarySymbol b5d48ee9a5324fdc
     // heritageChildBoundarySymbol returns the identity symbol whose explicit
     // declared tag bounds a heritage base reached as a child component, or nil.
     // As with a type edge, an alias application's alias symbol takes precedence
@@ -6275,7 +6292,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:4625 apiStabilityAnalysis.collectChildTypeArguments d5b46a5fec251ed3
+    // go: internal/typeparser/api_stability.go:4641 apiStabilityAnalysis.collectChildTypeArguments d5b46a5fec251ed3
     // collectChildTypeArguments merges the independently represented type arguments
     // a tagged child type still exposes. Alias application arguments and reference
     // arguments are operands of the application, not internals of the tagged
@@ -6314,7 +6331,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4654 apiStabilityAnalysis.collectTaggedHeritageArguments e7470ef9a89b9a58
+    // go: internal/typeparser/api_stability.go:4670 apiStabilityAnalysis.collectTaggedHeritageArguments e7470ef9a89b9a58
     // collectTaggedHeritageArguments records every tagged class or interface
     // ancestor of a declaration as a child boundary and exposes its independently
     // represented type arguments. It is used where the compiler has already
@@ -6368,7 +6385,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4692 apiStabilityAnalysis.declarationDeclaringSymbol f8f87cb50a9ddd2e
+    // go: internal/typeparser/api_stability.go:4708 apiStabilityAnalysis.declarationDeclaringSymbol f8f87cb50a9ddd2e
     // declarationDeclaringSymbol returns the class or interface symbol whose
     // declaration directly contains the given declaration, or nil for a
     // declaration of a type literal or any other anonymous surface. Only a direct
@@ -6389,7 +6406,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4708 apiStabilityAnalysis.memberDeclaringSymbol dfe961be34afb211
+    // go: internal/typeparser/api_stability.go:4724 apiStabilityAnalysis.memberDeclaringSymbol dfe961be34afb211
     // memberDeclaringSymbol returns the class or interface symbol whose declaration
     // directly contains the member, or nil for a member of a type literal or any
     // other anonymous surface. Only a direct member declaration names an owner: a
@@ -6409,7 +6426,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:4728 apiStabilityAnalysis.inheritedChildBoundarySymbol 7df55813eff803e7
+    // go: internal/typeparser/api_stability.go:4744 apiStabilityAnalysis.inheritedChildBoundarySymbol 7df55813eff803e7
     // inheritedChildBoundarySymbol returns the class or interface symbol that
     // declares a member when the declaring symbol is not the member table's owner
     // and carries an explicit declared tag. A member declared by the owner is an own
@@ -6436,7 +6453,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:4753 apiStabilityAnalysis.inheritedChildBoundarySymbolForDeclaration c4a051b1da4df56d
+    // go: internal/typeparser/api_stability.go:4769 apiStabilityAnalysis.inheritedChildBoundarySymbolForDeclaration c4a051b1da4df56d
     // inheritedChildBoundarySymbolForDeclaration returns the class or interface
     // symbol that directly declares a signature, constructor or index declaration
     // when that declaring symbol is not the member table's owner and carries an
@@ -6464,7 +6481,7 @@ impl ApiStabilityAnalysis {
         None
     }
 
-    // go: internal/typeparser/api_stability.go:4775 apiStabilityAnalysis.childSignatureBoundary 53d061d68bc6581a
+    // go: internal/typeparser/api_stability.go:4791 apiStabilityAnalysis.childSignatureBoundary 53d061d68bc6581a
     // childSignatureBoundary records an explicitly tagged signature reached as a
     // child component of owner and reports whether the signature is a boundary.
     // A signature whose declaration belongs to the owner symbol is that owner's own
@@ -6513,7 +6530,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:4810 apiStabilityAnalysis.declarationChildBoundary c89c9e9ceae13796
+    // go: internal/typeparser/api_stability.go:4826 apiStabilityAnalysis.declarationChildBoundary c89c9e9ceae13796
     // declarationChildBoundary records an explicitly tagged declaration reached as
     // a child component and reports whether the declaration's internals are bounded.
     // It is used for index signatures, whose content annotations are the
@@ -6548,7 +6565,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:4829 apiStabilityDeclarationBelongsToSymbol c1c481f990ac7112
+// go: internal/typeparser/api_stability.go:4845 apiStabilityDeclarationBelongsToSymbol c1c481f990ac7112
 // apiStabilityDeclarationBelongsToSymbol reports whether a declaration is one
 // of a symbol's own declarations. It distinguishes a root function's overload
 // signatures (declarations of the root symbol) from child signatures declared
@@ -6564,7 +6581,7 @@ pub(crate) fn api_stability_declaration_belongs_to_symbol(
 }
 
 impl ApiStabilityAnalysis {
-    // go: internal/typeparser/api_stability.go:4841 apiStabilityAnalysis.recordDeclarationStability f419740ce3d88f9b
+    // go: internal/typeparser/api_stability.go:4857 apiStabilityAnalysis.recordDeclarationStability f419740ce3d88f9b
     // recordDeclarationStability records a `@stability` tag carried by a
     // declaration whose checker type has not been materialized. Declared member and
     // signature stability contributes to the surface independently of type
@@ -6590,7 +6607,7 @@ impl ApiStabilityAnalysis {
         );
     }
 
-    // go: internal/typeparser/api_stability.go:4852 apiStabilityAnalysis.addFinding 2cf948d3d07115dc
+    // go: internal/typeparser/api_stability.go:4868 apiStabilityAnalysis.addFinding 2cf948d3d07115dc
     #[expect(clippy::unused_self, reason = "a method of Go's apiStabilityAnalysis")]
     pub(crate) fn add_finding(
         &self,
@@ -6601,7 +6618,7 @@ impl ApiStabilityAnalysis {
         surface.add(key, ApiStabilityFinding::from(declared));
     }
 
-    // go: internal/typeparser/api_stability.go:4861 apiStabilityAnalysis.declarationRepresentedType 3c586d4f565e6efc
+    // go: internal/typeparser/api_stability.go:4877 apiStabilityAnalysis.declarationRepresentedType 3c586d4f565e6efc
     // declarationRepresentedType returns the represented type of a symbol's own
     // declaration for annotation provenance. Type aliases use their declared type;
     // values use the symbol's value type when it exists, otherwise the
@@ -6645,7 +6662,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4886 apiStabilityAnalysis.declarationAnnotationNode 75a380c9f84bf1f9
+    // go: internal/typeparser/api_stability.go:4902 apiStabilityAnalysis.declarationAnnotationNode 75a380c9f84bf1f9
     // declarationAnnotationNode returns the public type annotation a declaration
     // exposes for metadata reading, or nil.
     #[expect(clippy::unused_self, reason = "a method of Go's apiStabilityAnalysis")]
@@ -6666,7 +6683,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:4911 apiStabilityAnalysis.conditionalDeclarationIsDeferred bc6fbe7b46e861a8
+    // go: internal/typeparser/api_stability.go:4927 apiStabilityAnalysis.conditionalDeclarationIsDeferred bc6fbe7b46e861a8
     // conditionalDeclarationIsDeferred reports whether a conditional written at a
     // declaration site is symbolic: one of its operands mentions an unbound type
     // parameter or an infer binder. The check is a narrow binder scan; it resolves
@@ -6687,7 +6704,7 @@ impl ApiStabilityAnalysis {
             )
     }
 
-    // go: internal/typeparser/api_stability.go:4924 apiStabilityAnalysis.typeNodeMentionsTypeParameter 2f1f647bed171444
+    // go: internal/typeparser/api_stability.go:4940 apiStabilityAnalysis.typeNodeMentionsTypeParameter 2f1f647bed171444
     // typeNodeMentionsTypeParameter reports whether a type node names an unbound
     // type parameter (including an `infer` binder). It only looks up annotation
     // symbols; no annotation type is resolved.
@@ -6710,7 +6727,7 @@ impl ApiStabilityAnalysis {
         result
     }
 
-    // go: internal/typeparser/api_stability.go:4924 apiStabilityAnalysis.typeNodeMentionsTypeParameter 2f1f647bed171444
+    // go: internal/typeparser/api_stability.go:4940 apiStabilityAnalysis.typeNodeMentionsTypeParameter 2f1f647bed171444
     // Rust: the body after the cycle guard, split out so the deferred release runs after it.
     fn type_node_mentions_type_parameter_inner(
         &mut self,
@@ -6827,7 +6844,7 @@ impl ApiStabilityAnalysis {
         }
     }
 
-    // go: internal/typeparser/api_stability.go:5007 apiStabilityAnalysis.shouldInspectSymbol 5518f25656de8d27
+    // go: internal/typeparser/api_stability.go:5023 apiStabilityAnalysis.shouldInspectSymbol 5518f25656de8d27
     // shouldInspectSymbol reports whether a symbol has at least one declaration
     // outside the default library. The standard library is never stability-tagged
     // and expanding it would pull a large, irrelevant surface into every reference.
@@ -6856,7 +6873,7 @@ impl ApiStabilityAnalysis {
         false
     }
 
-    // go: internal/typeparser/api_stability.go:5024 apiStabilityAnalysis.shouldInspectMemberDeclaration 08a5338397a2f9ce
+    // go: internal/typeparser/api_stability.go:5040 apiStabilityAnalysis.shouldInspectMemberDeclaration 08a5338397a2f9ce
     // shouldInspectMemberDeclaration reports whether a member declaration's public
     // annotation should be inspected for erased alias provenance. Function-like
     // declarations are covered by their public signatures, except accessors whose
@@ -6873,7 +6890,7 @@ impl ApiStabilityAnalysis {
     }
 }
 
-// go: internal/typeparser/api_stability.go:5036 typeParameterAnnotationNode 54769fd1a0bd0421
+// go: internal/typeparser/api_stability.go:5052 typeParameterAnnotationNode 54769fd1a0bd0421
 // typeParameterAnnotationNode returns the declared constraint or default
 // annotation of a type parameter.
 pub(crate) fn type_parameter_annotation_node(
@@ -6894,7 +6911,7 @@ pub(crate) fn type_parameter_annotation_node(
     None
 }
 
-// go: internal/typeparser/api_stability.go:5062 signatureReturnTypeNode a066dbaee803b1ef
+// go: internal/typeparser/api_stability.go:5078 signatureReturnTypeNode a066dbaee803b1ef
 // signatureReturnTypeNode returns the declared return type annotation of a
 // signature, or nil when the return type is inferred.
 pub(crate) fn signature_return_type_node(signature: Option<P<Signature>>) -> Option<P<Node>> {
@@ -6902,7 +6919,7 @@ pub(crate) fn signature_return_type_node(signature: Option<P<Signature>>) -> Opt
     declaration.function_like_data()?.type_()
 }
 
-// go: internal/typeparser/api_stability.go:5079 apiStabilityIndexSignatureKeyNode c82c15e0eb93ea7d
+// go: internal/typeparser/api_stability.go:5095 apiStabilityIndexSignatureKeyNode c82c15e0eb93ea7d
 // apiStabilityIndexSignatureKeyNode returns the key type node of an index
 // signature declaration.
 pub(crate) fn api_stability_index_signature_key_node(
@@ -6919,7 +6936,7 @@ pub(crate) fn api_stability_index_signature_key_node(
     parameters[0].as_parameter_declaration().type_()
 }
 
-// go: internal/typeparser/api_stability.go:5092 apiStabilityIndexSignatureValueNode 78373ec8871340ad
+// go: internal/typeparser/api_stability.go:5108 apiStabilityIndexSignatureValueNode 78373ec8871340ad
 // apiStabilityIndexSignatureValueNode returns the value type node of an index
 // signature declaration.
 pub(crate) fn api_stability_index_signature_value_node(
@@ -6932,7 +6949,7 @@ pub(crate) fn api_stability_index_signature_value_node(
     declaration.as_index_signature_declaration().type_()
 }
 
-// go: internal/typeparser/api_stability.go:5101 apiStabilityMappedDeclarationHasName 77e7082570b6e19f
+// go: internal/typeparser/api_stability.go:5117 apiStabilityMappedDeclarationHasName 77e7082570b6e19f
 // apiStabilityMappedDeclarationHasName reports whether a mapped type declared a
 // `as` clause whose name type the checker has not materialized.
 pub(crate) fn api_stability_mapped_declaration_has_name(t: Option<P<Type>>) -> bool {
@@ -6950,7 +6967,7 @@ pub(crate) fn api_stability_mapped_declaration_has_name(t: Option<P<Type>>) -> b
     false
 }
 
-// go: internal/typeparser/api_stability.go:5122 apiStabilityTypeAliasDeclaration 60da93774f0e22c1
+// go: internal/typeparser/api_stability.go:5138 apiStabilityTypeAliasDeclaration 60da93774f0e22c1
 // apiStabilityTypeAliasDeclaration returns the type alias declaration of a
 // symbol.
 pub(crate) fn api_stability_type_alias_declaration(symbol: Option<P<Symbol>>) -> Option<P<Node>> {
@@ -6960,7 +6977,7 @@ pub(crate) fn api_stability_type_alias_declaration(symbol: Option<P<Symbol>>) ->
     })
 }
 
-// go: internal/typeparser/api_stability.go:5138 apiStabilitySymbolDeclaresHeritage b025b83b39281ab3
+// go: internal/typeparser/api_stability.go:5154 apiStabilitySymbolDeclaresHeritage b025b83b39281ab3
 // apiStabilitySymbolDeclaresHeritage reports whether a class or interface
 // symbol declares heritage clauses. It reads declaration structure only and is
 // used to distinguish an unmaterialized heritage surface from one with nothing
@@ -6989,7 +7006,7 @@ pub(crate) fn api_stability_symbol_declares_heritage(symbol: Option<P<Symbol>>) 
     false
 }
 
-// go: internal/typeparser/api_stability.go:5171 sortedSymbolTableKeys ccbd85aba6de6f53
+// go: internal/typeparser/api_stability.go:5187 sortedSymbolTableKeys ccbd85aba6de6f53
 // Rust: Go sorts the keys bytewise (`sort.Strings`). tsrs spells the internal-name prefix `\u{7f}` where Go uses
 // byte `0xFE`; both sort after every ASCII character, but Go's sorts after non-ASCII UTF-8 too, so the prefix byte
 // is compared as `0xFE` to keep Go's order.
@@ -7011,7 +7028,7 @@ pub(crate) fn symbol_table_get(table: Option<P<SymbolTable>>, name: &str) -> Opt
     SymbolTable::get(&table, name)
 }
 
-// go: internal/typeparser/api_stability.go:5191 apiStabilityMemberTableNameIsVisible 63c79ce7a570535f
+// go: internal/typeparser/api_stability.go:5207 apiStabilityMemberTableNameIsVisible 63c79ce7a570535f
 // apiStabilityMemberTableNameIsVisible reports whether a member-table entry is
 // a candidate public member. Entries whose names use the checker's documented
 // internal symbol-name prefix are reserved implementation spellings (`__call`,
@@ -7036,7 +7053,7 @@ pub(crate) fn api_stability_member_table_name_is_visible(
     ets_shim::checker::is_known_symbol(member)
 }
 
-// go: internal/typeparser/api_stability.go:5205 apiStabilitySymbolIsNonPublic 1657b92f290f588b
+// go: internal/typeparser/api_stability.go:5221 apiStabilitySymbolIsNonPublic 1657b92f290f588b
 // apiStabilitySymbolIsNonPublic classifies a member symbol by its declaration
 // accessibility. Private identifiers, private/protected members and members
 // whose declarations are all internal are excluded; a leading `__` name is
@@ -7054,7 +7071,7 @@ pub(crate) fn api_stability_symbol_is_non_public(symbol: Option<P<Symbol>>) -> b
     flags.intersects(ModifierFlags::Private | ModifierFlags::Protected)
 }
 
-// go: internal/typeparser/api_stability.go:5219 apiStabilitySymbolHasOnlyInternalDeclarations e70f7a4003c0767a
+// go: internal/typeparser/api_stability.go:5235 apiStabilitySymbolHasOnlyInternalDeclarations e70f7a4003c0767a
 // A public declaration keeps a merged property visible even when another
 // declaration marks that property internal. Declaration-less synthetic members
 // also stay visible rather than inheriting the visibility of a referenced type.
@@ -7073,7 +7090,7 @@ pub(crate) fn api_stability_symbol_has_only_internal_declarations(
         .all(|&declaration| api_stability_property_declaration_is_internal(Some(declaration)))
 }
 
-// go: internal/typeparser/api_stability.go:5231 apiStabilityPropertyDeclarationIsInternal b248090991f03443
+// go: internal/typeparser/api_stability.go:5247 apiStabilityPropertyDeclarationIsInternal b248090991f03443
 pub(crate) fn api_stability_property_declaration_is_internal(declaration: Option<P<Node>>) -> bool {
     let Some(declaration) = declaration else {
         return false;
@@ -7090,7 +7107,7 @@ pub(crate) fn api_stability_property_declaration_is_internal(declaration: Option
     }
 }
 
-// go: internal/typeparser/api_stability.go:5245 apiStabilitySignatureIsNonPublic b01ebe12deb1a6ce
+// go: internal/typeparser/api_stability.go:5261 apiStabilitySignatureIsNonPublic b01ebe12deb1a6ce
 // apiStabilitySignatureIsNonPublic filters construct and method signatures whose
 // declaration is private or protected.
 pub(crate) fn api_stability_signature_is_non_public(signature: P<Signature>) -> bool {
