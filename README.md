@@ -375,7 +375,7 @@ The npm compiler binaries load their TypeScript standard libraries from `lib.*.d
         ],
         // Enables matching constructors with @effect-identifier annotations. (default: false)
         "extendedKeyDetection": false,
-        // Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity. (default: 2)
+        // Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity. (default: 2)
         "pipeableMinArgCount": 2,
         // Unstable APIs allowed by package/module subtree or package/module#export name. (default: [])
         "allowedUnstableApis": [],

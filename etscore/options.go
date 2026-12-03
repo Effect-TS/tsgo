@@ -99,9 +99,10 @@ type EffectPluginOptions struct {
 	// ExtendedKeyDetection enables matching constructors with @effect-identifier annotations.
 	ExtendedKeyDetection bool `json:"extendedKeyDetection,omitzero" schema_description:"Enables matching constructors with @effect-identifier annotations." schema_default:"false"`
 
-	// PipeableMinArgCount is the minimum number of contiguous pipeable transformations
-	// required to trigger the missedPipeableOpportunity diagnostic. Default: 2.
-	PipeableMinArgCount int `json:"pipeableMinArgCount,omitzero" schema_description:"Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity." schema_default:"2" schema_minimum:"1"`
+	// PipeableMinArgCount is the minimum number of contiguous nested calls
+	// (unary, curried, data-first or data-last) that can join a pipe required to
+	// trigger the missedPipeableOpportunity diagnostic. Default: 2.
+	PipeableMinArgCount int `json:"pipeableMinArgCount,omitzero" schema_description:"Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity." schema_default:"2" schema_minimum:"1"`
 
 	// AllowedUnstableApis allows unstable declaration modules, subtrees, or exports.
 	AllowedUnstableApis []string `json:"allowedUnstableApis,omitzero" schema_description:"Unstable APIs allowed by package/module subtree or package/module#export name." schema_default:"[]" schema_items_type:"string"`
@@ -162,7 +163,7 @@ type Override struct {
 // OverrideOptions is the subset of plugin options that can vary per file.
 type OverrideOptions struct {
 	DiagnosticSeverity        map[string]Severity         `json:"diagnosticSeverity,omitzero" schema_description:"Severity overrides applied when this override matches."`
-	PipeableMinArgCount       *int                        `json:"pipeableMinArgCount,omitzero" schema_description:"Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity." schema_minimum:"1"`
+	PipeableMinArgCount       *int                        `json:"pipeableMinArgCount,omitzero" schema_description:"Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity." schema_minimum:"1"`
 	KeyPatterns               *[]KeyPattern               `json:"keyPatterns,omitzero" schema_description:"Scoped key pattern configuration for deterministicKeys."`
 	ExtendedKeyDetection      *bool                       `json:"extendedKeyDetection,omitzero" schema_description:"Scoped override for extended deterministic key detection."`
 	AllowedUnstableApis       *[]string                   `json:"allowedUnstableApis,omitzero" schema_description:"Scoped allow-list for unstableApiUsage." schema_items_type:"string"`

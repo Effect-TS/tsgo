@@ -132,7 +132,7 @@ pub(crate) struct SafelyPipeableRun {
     pub(crate) call_count: i64,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 058f44fd7aa23de3
+// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 5e99640f9a521c99
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub(crate) fn safely_pipeable_runs(
     tp: &mut TypeParser<'_>,
@@ -146,6 +146,7 @@ pub(crate) fn safely_pipeable_runs(
         if t.kind() == TransformationKind::CallWithOptionals
             || !tp.is_safely_pipeable_callee(t.callee())
             || is_overloaded_point_free_call(tp, t)
+            || dual_call_changes_when_piped(flow, i)
         {
             i -= 1;
             continue;
@@ -153,7 +154,7 @@ pub(crate) fn safely_pipeable_runs(
         let next = runs[i as usize + 1];
         runs[i as usize] =
             SafelyPipeableRun { length: next.length + 1, call_count: next.call_count };
-        if t.kind() == TransformationKind::Call {
+        if is_nested_call_transformation(t.kind()) {
             runs[i as usize].call_count += 1;
         }
         i -= 1;
@@ -161,7 +162,87 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:137 isOverloadedPointFreeCall 8872732f7ccbd37e
+// go: internal/rules/missed_pipeable_opportunity.go:135 isNestedCallTransformation a15ed9ee7deb7233
+// isNestedCallTransformation reports whether a step of kind is a call not
+// already in a pipe: a unary or curried call, `f(x)` or `Effect.map(f)(x)`, or
+// a dual applied to its data first or last, `Effect.map(x, f)` or
+// `Layer.effect(Tag, x)`. These are the steps the rule counts.
+pub(crate) fn is_nested_call_transformation(kind: TransformationKind) -> bool {
+    matches!(
+        kind,
+        TransformationKind::Call | TransformationKind::DataFirst | TransformationKind::DataLast
+    )
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:150 dualCallChangesWhenPiped c3fdce0c2e9a38a4
+// dualCallChangesWhenPiped reports whether the dataFirst or dataLast step at
+// index would mean something else in a pipe. The pipe form drops explicit type
+// arguments, as in `Option.flatMap<A, B>(self, f)`, which the data-first and
+// pipeable overloads do not share. A data-last step evaluates its own
+// arguments before its input, so `Inner(a(), x())` piped as
+// `x().pipe(Inner(a()))` would run x() first; such a step is only piped when
+// its arguments have no side effects.
+pub(crate) fn dual_call_changes_when_piped(flow: &PipingFlow, index: i64) -> bool {
+    let t = flow.transformations().at(index);
+    if t.kind() != TransformationKind::DataFirst && t.kind() != TransformationKind::DataLast {
+        return false;
+    }
+    let Some(call) = transformation_call(flow, index) else {
+        return true;
+    };
+    if call.as_call_expression().type_arguments().is_some_and(|list| !list.nodes().is_empty()) {
+        return true;
+    }
+    if t.kind() == TransformationKind::DataLast {
+        for (_, &arg) in t.args().all() {
+            if !is_side_effect_free(arg) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:172 isSideEffectFree 935771b54f0339f8
+// isSideEffectFree reports whether evaluating node runs no code of the
+// program: a name, a property access on one (getters aside), a literal or a
+// function expression.
+pub(crate) fn is_side_effect_free(node: P<Node>) -> bool {
+    match node.kind() {
+        Kind::Identifier
+        | Kind::ThisKeyword
+        | Kind::StringLiteral
+        | Kind::NumericLiteral
+        | Kind::BigIntLiteral
+        | Kind::NoSubstitutionTemplateLiteral
+        | Kind::TrueKeyword
+        | Kind::FalseKeyword
+        | Kind::NullKeyword
+        | Kind::ArrowFunction
+        | Kind::FunctionExpression => true,
+        Kind::PropertyAccessExpression | Kind::ParenthesizedExpression => {
+            node.expression().is_some_and(is_side_effect_free)
+        }
+        _ => false,
+    }
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:189 transformationCall 9e8f9210a3f16925
+// transformationCall returns the call expression of the step at index when
+// its input is one of the call's arguments: a call, dataFirst, dataLast or
+// callWithOptionals step. The flow API does not expose a step's call
+// expression (see "Known gaps" in docs/agents/piping-flows.md), so it is found
+// from its input.
+pub(crate) fn transformation_call(flow: &PipingFlow, index: i64) -> Option<P<Node>> {
+    let input = PipingFlow::transformation_input_node(Some(flow), index)?;
+    let call = ets_shim::ast::walk_up_parenthesized_expressions(input.parent())?;
+    if !ets_shim::ast::is_call_expression(call) {
+        return None;
+    }
+    Some(call)
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:208 isOverloadedPointFreeCall 8872732f7ccbd37e
 // isOverloadedPointFreeCall reports whether t is a call with no arguments of
 // its own to a callee with several call signatures, as in `jsonOf(schema)`.
 // The direct call picks the overload that fits its argument, but the pipe form
@@ -184,7 +265,7 @@ pub(crate) fn is_overloaded_point_free_call(
     tp.checker().get_signatures_of_type(callee_type, SignatureKind::Call).len() > 1
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:148 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
+// go: internal/rules/missed_pipeable_opportunity.go:219 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
 // pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
 // pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
@@ -211,7 +292,7 @@ pub(crate) fn pipe_accepts_steps_at_index(
     tp.pipe_accepts_functions(out_type, step_count)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:172 transformationNarrowsInput 7263e0ae069e5685
+// go: internal/rules/missed_pipeable_opportunity.go:243 transformationNarrowsInput 75b81ef6ef23d101
 // transformationNarrowsInput reports whether the step at index is a call to
 // a type predicate or assertion function on a narrowable reference, as in
 // `assert(Result.isFailure(result))`. TypeScript narrows only on that direct
@@ -230,19 +311,14 @@ pub(crate) fn transformation_narrows_input(
     if !is_narrowable_reference(input) {
         return false;
     }
-    // The flow API does not expose a step's call expression (see "Known gaps"
-    // in docs/agents/piping-flows.md), so it is found from its input.
-    let Some(call) = ets_shim::ast::walk_up_parenthesized_expressions(input.parent()) else {
+    let Some(call) = transformation_call(flow, index) else {
         return false;
     };
-    if !ets_shim::ast::is_call_expression(call) {
-        return false;
-    }
     let signature = tp.checker().get_resolved_signature_exported(call);
     tp.checker().get_type_predicate_of_signature_exported(signature).is_some()
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:189 isNarrowableReference 411bb879a6ac5f3a
+// go: internal/rules/missed_pipeable_opportunity.go:258 isNarrowableReference 411bb879a6ac5f3a
 // isNarrowableReference mirrors the binder's isNarrowableReference: the
 // expressions that control flow analysis can narrow.
 pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
@@ -268,7 +344,7 @@ pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:212 reportableTransformationCount 9db8b89b91246414
+// go: internal/rules/missed_pipeable_opportunity.go:281 reportableTransformationCount 9db8b89b91246414
 // reportableTransformationCount returns how many leading transformations of
 // the flow may be reported, and the expression they produce. Flows whose
 // output is callable are not reported; when that output comes after a
@@ -306,7 +382,7 @@ pub(crate) fn reportable_transformation_count(
     (0, None)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:236 trimmedNodeText fbfa3a4a1c8bc526
+// go: internal/rules/missed_pipeable_opportunity.go:305 trimmedNodeText fbfa3a4a1c8bc526
 // trimmedNodeText extracts the source text of a node, trimmed of leading trivia.
 pub(crate) fn trimmed_node_text(sf: Option<P<SourceFile>>, node: Option<P<Node>>) -> String {
     let (Some(node), Some(sf)) = (node, sf) else {

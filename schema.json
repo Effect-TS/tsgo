@@ -1725,7 +1725,7 @@
                               },
                               "pipeableMinArgCount": {
                                 "default": 2,
-                                "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+                                "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
                                 "minimum": 1,
                                 "type": "integer"
                               },
@@ -3369,7 +3369,7 @@
         },
         "pipeableMinArgCount": {
           "default": 2,
-          "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+          "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
           "minimum": 1,
           "type": "integer"
         },
@@ -3520,7 +3520,7 @@
           "type": "array"
         },
         "pipeableMinArgCount": {
-          "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+          "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
           "minimum": 1,
           "type": "integer"
         },
