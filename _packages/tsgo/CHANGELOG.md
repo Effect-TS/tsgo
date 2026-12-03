@@ -1,5 +1,30 @@
 # @effect/tsgo
 
+## 0.74.4
+
+### Patch Changes
+
+- b095f82: Extend `floatingEffectInVitest` (`TS377105`) to check Vitest's `aroundEach` and `aroundAll` lifecycle hooks in both the Go rule and its Rust port.
+  
+  Example:
+  
+  ```ts
+  import { Effect } from "effect"
+  import { aroundAll, aroundEach } from "vitest"
+  
+  aroundAll(async (runSuite) => {
+    await runSuite()
+    return Effect.void // now reported as TS377105
+  })
+  
+  aroundEach(async (runTest) => {
+    await runTest()
+    return Effect.void // now reported as TS377105
+  })
+  ```
+- 0c88948: Remove the unused `git fetch --quiet --depth 50 --tags` call from `prepareTsgolintComponent` (`_tools/repoctl/src/oxlint.ts`). `cloneSubmodules` already checks out the pinned `tsgolint` commit (fetching it first if missing locally); the extra tag fetch was left behind after `#504` replaced `git describe --tags --always` with `npm view` (later removed in `#546`) and caused `fatal: shallow file has changed since we read it` failures during `oxlint-tsgolint` release setup.
+- c20a4fc: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.1.0-dev.20261202.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/23091b541b898c22c9695f72b417bdb631261c37) commit `23091b541b898c22c9695f72b417bdb631261c37`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.0.2).
+
 ## 0.74.3
 
 ### Patch Changes
