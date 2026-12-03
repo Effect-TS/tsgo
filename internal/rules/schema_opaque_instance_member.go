@@ -16,8 +16,7 @@ var SchemaOpaqueInstanceMember = rule.Rule{
 	Codes:           []int32{tsdiag.Classes_extending_Schema_Opaque_must_not_declare_instance_members_effect_schemaOpaqueInstanceMember.Code()},
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diagnostics []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 			if (node.Kind == ast.KindClassDeclaration || node.Kind == ast.KindClassExpression) && ctx.TypeParser.ExtendsSchemaOpaque(node) != nil {
 				for _, member := range node.Members() {
 					if isSchemaOpaqueInstanceMember(member) {
@@ -30,11 +29,7 @@ var SchemaOpaqueInstanceMember = rule.Rule{
 					}
 				}
 			}
-			//ets:ast-walk finds classes extending Schema.Opaque, which are not flow steps
-			node.ForEachChild(walk)
-			return false
 		}
-		walk(ctx.SourceFile.AsNode())
 		return diagnostics
 	},
 }

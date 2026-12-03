@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node};
+use ets_shim::ast::{Diagnostic, Kind};
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_typeparser::EffectContextFlags;
 
@@ -47,7 +47,7 @@ pub static GLOBAL_CONSOLE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_console.go:45 runGlobalConsole 813c191c677a1412
+// go: internal/rules/global_console.go:45 runGlobalConsole 0435ed52d38b554d
 pub(crate) fn run_global_console(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -60,44 +60,31 @@ pub(crate) fn run_global_console(
 
     let mut diags = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        ctx: &mut Context<'_, '_>,
-        check_in_effect: bool,
-        message: &'static Message,
-        node: P<Node>,
-        diags: &mut Vec<P<Diagnostic>>,
-    ) -> bool {
-        if node.kind() == Kind::CallExpression {
-            let in_effect = ctx.type_parser.get_effect_context_flags(node)
-                & EffectContextFlags::InEffect
-                != EffectContextFlags::None;
-            if in_effect == check_in_effect {
-                for &(method, alternative) in GLOBAL_CONSOLE_METHOD_ALTERNATIVES {
-                    if !ctx.type_parser.is_node_reference_to_global_member(
-                        node.as_call_expression().expression(),
-                        "console",
-                        method,
-                    ) {
-                        continue;
-                    }
-                    diags.push(ctx.new_diagnostic(
-                        ctx.source_file,
-                        ets_shim::scanner::get_error_range_for_node(ctx.source_file, node),
-                        message,
-                        &[],
-                        &[alternative, method],
-                    ));
-                    break;
+    let index = ctx.type_parser.node_index(ctx.source_file);
+    for &node in index.of_kind(Kind::CallExpression) {
+        let in_effect = ctx.type_parser.get_effect_context_flags(node)
+            & EffectContextFlags::InEffect
+            != EffectContextFlags::None;
+        if in_effect == check_in_effect {
+            for &(method, alternative) in GLOBAL_CONSOLE_METHOD_ALTERNATIVES {
+                if !ctx.type_parser.is_node_reference_to_global_member(
+                    node.as_call_expression().expression(),
+                    "console",
+                    method,
+                ) {
+                    continue;
                 }
+                diags.push(ctx.new_diagnostic(
+                    ctx.source_file,
+                    ets_shim::scanner::get_error_range_for_node(ctx.source_file, node),
+                    message,
+                    &[],
+                    &[alternative, method],
+                ));
+                break;
             }
         }
-
-        node.for_each_child(&mut |child| walk(ctx, check_in_effect, message, child, diags));
-        false
     }
-
-    walk(ctx, check_in_effect, message, ctx.source_file.as_node(), &mut diags);
 
     diags
 }

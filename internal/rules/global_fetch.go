@@ -50,33 +50,21 @@ func runGlobalFetch(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindCallExpression {
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect {
-				call := node.AsCallExpression()
-				if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(call.Expression)) == fetchSymbol {
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						scanner.GetErrorRangeForNode(ctx.SourceFile, call.Expression),
-						message,
-						nil,
-						packageName,
-					))
-				}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+		if inEffect == checkInEffect {
+			call := node.AsCallExpression()
+			if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(call.Expression)) == fetchSymbol {
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					scanner.GetErrorRangeForNode(ctx.SourceFile, call.Expression),
+					message,
+					nil,
+					packageName,
+				))
 			}
 		}
-
-		//ets:ast-walk finds calls to the global fetch, a non-Effect callee
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

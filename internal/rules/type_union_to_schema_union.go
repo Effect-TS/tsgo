@@ -52,21 +52,13 @@ func AnalyzeTypeUnionToSchemaUnion(tp *typeparser.TypeParser, c *checker.Checker
 	}
 
 	var matches []TypeUnionToSchemaUnionMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindTypeAliasDeclaration && node.Flags&ast.NodeFlagsReparsed == 0 {
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindTypeAliasDeclaration).All() {
+		if node.Flags&ast.NodeFlagsReparsed == 0 {
 			if match := analyzeTypeUnionToSchemaUnionAlias(tp, c, sf, node); match != nil {
 				matches = append(matches, *match)
 			}
 		}
-		//ets:ast-walk finds type alias declarations, which are type nodes
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(sf.AsNode())
 	return matches
 }
 

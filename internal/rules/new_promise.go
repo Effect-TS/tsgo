@@ -22,30 +22,17 @@ var NewPromise = rule.Rule{
 		}
 
 		var diags []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node == nil {
-				return false
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindNewExpression).All() {
+			newExpr := node.AsNewExpression()
+			if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(newExpr.Expression)) == promiseSymbol {
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
+					tsdiag.This_code_constructs_new_Promise_prefer_Effect_APIs_such_as_Effect_async_Effect_promise_or_Effect_tryPromise_instead_of_manual_Promise_construction_effect_newPromise,
+					nil,
+				))
 			}
-
-			if node.Kind == ast.KindNewExpression {
-				newExpr := node.AsNewExpression()
-				if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(newExpr.Expression)) == promiseSymbol {
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						scanner.GetErrorRangeForNode(ctx.SourceFile, node),
-						tsdiag.This_code_constructs_new_Promise_prefer_Effect_APIs_such_as_Effect_async_Effect_promise_or_Effect_tryPromise_instead_of_manual_Promise_construction_effect_newPromise,
-						nil,
-					))
-				}
-			}
-
-			//ets:ast-walk finds new Promise(...) expressions
-			node.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

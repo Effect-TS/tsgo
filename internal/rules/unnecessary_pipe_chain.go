@@ -3,9 +3,9 @@ package rules
 
 import (
 	"github.com/effect-ts/tsgo/etscore"
+	"github.com/effect-ts/tsgo/internal/readonly"
 	"github.com/effect-ts/tsgo/internal/rule"
 	"github.com/effect-ts/tsgo/internal/typeparser"
-	"github.com/effect-ts/tsgo/internal/readonly"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/microsoft/TypeScript/tsc/shim/core"
@@ -47,33 +47,20 @@ type UnnecessaryPipeChainMatch struct {
 func AnalyzeUnnecessaryPipeChain(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []UnnecessaryPipeChainMatch {
 	var matches []UnnecessaryPipeChainMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
-		if n.Kind == ast.KindCallExpression {
-			if result := tp.ParsePipeCall(n); result != nil {
-				if inner := tp.ParsePipeCall(result.Subject()); inner != nil {
-					if pipeMergeSupportsArity(tp, c, inner, result) {
-						matches = append(matches, UnnecessaryPipeChainMatch{
-							SourceFile: sf,
-							Location:   scanner.GetErrorRangeForNode(sf, result.Node().AsNode()),
-							Outer:      result,
-							Inner:      inner,
-						})
-					}
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		if result := tp.ParsePipeCall(n); result != nil {
+			if inner := tp.ParsePipeCall(result.Subject()); inner != nil {
+				if pipeMergeSupportsArity(tp, c, inner, result) {
+					matches = append(matches, UnnecessaryPipeChainMatch{
+						SourceFile: sf,
+						Location:   scanner.GetErrorRangeForNode(sf, result.Node().AsNode()),
+						Outer:      result,
+						Inner:      inner,
+					})
 				}
 			}
 		}
-
-		//ets:ast-walk finds pipe()/.pipe() calls whose subject is another pipe call
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

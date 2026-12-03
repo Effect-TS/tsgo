@@ -51,7 +51,7 @@ pub struct UnnecessaryEffectGenMatch {
     pub explicit_return: bool,      // Whether the statement had an explicit return
 }
 
-// go: internal/rules/unnecessary_effect_gen.go:44 AnalyzeUnnecessaryEffectGen edf311e8928f728f
+// go: internal/rules/unnecessary_effect_gen.go:44 AnalyzeUnnecessaryEffectGen 6420c27a84594628
 // AnalyzeUnnecessaryEffectGen finds all Effect.gen calls that contain only a single
 // yield* statement and can be replaced with the yielded expression directly.
 //
@@ -62,28 +62,16 @@ pub fn analyze_unnecessary_effect_gen(
 ) -> Vec<UnnecessaryEffectGenMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<UnnecessaryEffectGenMatch>,
-    ) -> bool {
-        if n.kind() == Kind::CallExpression
-            && let Some(m) = analyze_unnecessary_effect_gen_node(tp, sf, n)
-        {
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::CallExpression) {
+        if let Some(m) = analyze_unnecessary_effect_gen_node(tp, sf, n) {
             matches.push(m);
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/unnecessary_effect_gen.go:68 analyzeUnnecessaryEffectGenNode 4c68f4f6cdea4bfd
+// go: internal/rules/unnecessary_effect_gen.go:55 analyzeUnnecessaryEffectGenNode 4c68f4f6cdea4bfd
 pub(crate) fn analyze_unnecessary_effect_gen_node(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -135,7 +123,7 @@ pub(crate) fn analyze_unnecessary_effect_gen_node(
     })
 }
 
-// go: internal/rules/unnecessary_effect_gen.go:135 UnnecessaryEffectGenSuccessIsVoid b6de08db8a73847e
+// go: internal/rules/unnecessary_effect_gen.go:122 UnnecessaryEffectGenSuccessIsVoid b6de08db8a73847e
 // UnnecessaryEffectGenSuccessIsVoid reports whether the success type of the
 // yielded Effect is void-like, so a bare yield* statement can be unwrapped
 // without Effect.asVoid. The quick fix and the refactor ask for it only when the
@@ -150,7 +138,7 @@ pub fn unnecessary_effect_gen_success_is_void(
         .is_some_and(|effect| effect.a().flags().intersects(TypeFlags::VoidLike))
 }
 
-// go: internal/rules/unnecessary_effect_gen.go:140 isYieldStarExpression d06aa13bfcca8545
+// go: internal/rules/unnecessary_effect_gen.go:127 isYieldStarExpression d06aa13bfcca8545
 pub(crate) fn is_yield_star_expression(expr: P<Node>) -> bool {
     expr.as_yield_expression().asterisk_token().is_some()
 }

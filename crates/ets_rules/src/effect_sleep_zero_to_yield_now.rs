@@ -50,7 +50,7 @@ pub struct EffectSleepZeroToYieldNowMatch {
     pub form: YieldNowForm,
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:53 AnalyzeEffectSleepZeroToYieldNow de0a7205afa1ea7a
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:53 AnalyzeEffectSleepZeroToYieldNow 4b7b5f3157509799
 //
 // Rust: Go's checker argument is unused and dropped.
 pub fn analyze_effect_sleep_zero_to_yield_now(
@@ -66,38 +66,29 @@ pub fn analyze_effect_sleep_zero_to_yield_now(
 
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        version: EffectMajorVersion,
-        form: YieldNowForm,
-        node: P<Node>,
-        matches: &mut Vec<EffectSleepZeroToYieldNowMatch>,
-    ) -> bool {
-        if node.kind() == Kind::CallExpression && is_ordinary_single_argument_call(node) {
-            let call = node.as_call_expression();
-            let callee = unwrap_zero_duration_expression(call.expression());
-            if !callee.flags().intersects(NodeFlags::OptionalChain)
-                && tp.is_node_reference_to_effect_module_api(callee, "sleep")
-                && is_removable_zero_duration(tp, call.arguments().nodes()[0], version)
-            {
-                matches.push(EffectSleepZeroToYieldNowMatch {
-                    source_file: sf,
-                    location: ets_shim::scanner::get_error_range_for_node(sf, call.expression()),
-                    call: node,
-                    form,
-                });
-            }
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::CallExpression) {
+        if !is_ordinary_single_argument_call(node) {
+            continue;
         }
-        node.for_each_child(&mut |child| walk(tp, sf, version, form, child, matches));
-        false
+        let call = node.as_call_expression();
+        let callee = unwrap_zero_duration_expression(call.expression());
+        if !callee.flags().intersects(NodeFlags::OptionalChain)
+            && tp.is_node_reference_to_effect_module_api(callee, "sleep")
+            && is_removable_zero_duration(tp, call.arguments().nodes()[0], version)
+        {
+            matches.push(EffectSleepZeroToYieldNowMatch {
+                source_file: sf,
+                location: ets_shim::scanner::get_error_range_for_node(sf, call.expression()),
+                call: node,
+                form,
+            });
+        }
     }
-    walk(tp, sf, version, form, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:90 UnwrapZeroDurationExpression 9e456a044983f0e3
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:85 UnwrapZeroDurationExpression 9e456a044983f0e3
 pub fn unwrap_zero_duration_expression(node: P<Node>) -> P<Node> {
     ast::skip_outer_expressions(
         node,
@@ -107,7 +98,7 @@ pub fn unwrap_zero_duration_expression(node: P<Node>) -> P<Node> {
     )
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:94 isOrdinarySingleArgumentCall 449b85a4aa7eed12
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:89 isOrdinarySingleArgumentCall 449b85a4aa7eed12
 pub(crate) fn is_ordinary_single_argument_call(node: P<Node>) -> bool {
     let call = node.as_call_expression();
     let arguments = call.arguments().nodes();
@@ -117,7 +108,7 @@ pub(crate) fn is_ordinary_single_argument_call(node: P<Node>) -> bool {
         && arguments[0].kind() != Kind::SpreadElement
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:103 IsImportedModuleReceiver 9d16951fb158765c
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:98 IsImportedModuleReceiver 9d16951fb158765c
 // IsImportedModuleReceiver reports whether node is a namespace or named import
 // binding, or a property of a namespace import, so it names a module directly.
 pub fn is_imported_module_receiver(tp: &mut TypeParser<'_>, node: P<Node>) -> bool {
@@ -150,7 +141,7 @@ pub fn is_imported_module_receiver(tp: &mut TypeParser<'_>, node: P<Node>) -> bo
     kind == Kind::ImportSpecifier || kind == Kind::NamespaceImport
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:124 zeroDurationString 7c51699657b1e4b8
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:119 zeroDurationString 7c51699657b1e4b8
 pub(crate) static ZERO_DURATION_STRING: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"^(-?0+(?:\.0+)?)[ \t]+(nanos?|micros?|millis?|seconds?|minutes?|hours?|days?|weeks?)$",
@@ -158,7 +149,7 @@ pub(crate) static ZERO_DURATION_STRING: LazyLock<Regex> = LazyLock::new(|| {
     .expect("valid regexp")
 });
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:126 isRemovableZeroDuration fa29bc75ab81f67c
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:121 isRemovableZeroDuration fa29bc75ab81f67c
 pub(crate) fn is_removable_zero_duration(
     tp: &mut TypeParser<'_>,
     node: P<Node>,
@@ -227,7 +218,7 @@ pub(crate) fn is_removable_zero_duration(
     }
 }
 
-// go: internal/rules/effect_sleep_zero_to_yield_now.go:172 isZeroDurationNumber 8eece420d2ff9c9b
+// go: internal/rules/effect_sleep_zero_to_yield_now.go:167 isZeroDurationNumber 8eece420d2ff9c9b
 pub(crate) fn is_zero_duration_number(node: P<Node>, bigint: bool) -> bool {
     let mut node = unwrap_zero_duration_expression(node);
     if node.kind() == Kind::PrefixUnaryExpression {

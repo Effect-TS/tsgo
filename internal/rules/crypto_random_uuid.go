@@ -40,32 +40,20 @@ func runCryptoRandomUUID(ctx *rule.Context, checkInEffect bool) []*ast.Diagnosti
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindCallExpression {
-			call := node.AsCallExpression()
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect {
-				if ctx.TypeParser.IsNodeReferenceToGlobalMember(call.Expression, "crypto", "randomUUID") {
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						scanner.GetErrorRangeForNode(ctx.SourceFile, node),
-						message,
-						nil,
-					))
-				}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+		call := node.AsCallExpression()
+		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+		if inEffect == checkInEffect {
+			if ctx.TypeParser.IsNodeReferenceToGlobalMember(call.Expression, "crypto", "randomUUID") {
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
+					message,
+					nil,
+				))
 			}
 		}
-
-		//ets:ast-walk finds zero-argument crypto.randomUUID() calls
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

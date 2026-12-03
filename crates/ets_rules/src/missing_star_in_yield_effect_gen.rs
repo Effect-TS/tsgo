@@ -42,7 +42,7 @@ pub struct MissingStarInYieldEffectGenMatch {
     pub gen_fn_node: P<Node>,       // The generator function node (for related info)
 }
 
-// go: internal/rules/missing_star_in_yield_effect_gen.go:44 AnalyzeMissingStarInYieldEffectGen dd298d180fd5b389
+// go: internal/rules/missing_star_in_yield_effect_gen.go:44 AnalyzeMissingStarInYieldEffectGen f8956d36b0c905a4
 // AnalyzeMissingStarInYieldEffectGen finds all yield expressions inside Effect generators
 // that are missing the asterisk (yield instead of yield*).
 //
@@ -53,34 +53,22 @@ pub fn analyze_missing_star_in_yield_effect_gen(
 ) -> Vec<MissingStarInYieldEffectGenMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<MissingStarInYieldEffectGenMatch>,
-    ) -> bool {
-        if n.kind() == Kind::YieldExpression {
-            let yield_ = n.as_yield_expression();
-            if yield_.expression.is_some()
-                && yield_.asterisk_token.is_none()
-                && tp.get_effect_context_flags(n).intersects(EffectContextFlags::CanYieldEffect)
-                && let Some(gen_fn) = tp.get_effect_yield_generator_function(n)
-            {
-                matches.push(MissingStarInYieldEffectGenMatch {
-                    source_file: sf,
-                    location: ets_shim::scanner::get_error_range_for_node(sf, n),
-                    yield_node: n,
-                    gen_fn_node: gen_fn,
-                });
-            }
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::YieldExpression) {
+        let yield_ = n.as_yield_expression();
+        if yield_.expression.is_some()
+            && yield_.asterisk_token.is_none()
+            && tp.get_effect_context_flags(n).intersects(EffectContextFlags::CanYieldEffect)
+            && let Some(gen_fn) = tp.get_effect_yield_generator_function(n)
+        {
+            matches.push(MissingStarInYieldEffectGenMatch {
+                source_file: sf,
+                location: ets_shim::scanner::get_error_range_for_node(sf, n),
+                yield_node: n,
+                gen_fn_node: gen_fn,
+            });
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
 
     matches
 }

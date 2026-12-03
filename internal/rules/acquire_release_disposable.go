@@ -62,22 +62,13 @@ func AnalyzeAcquireReleaseDisposable(tp *typeparser.TypeParser, c *checker.Check
 	}
 
 	var matches []AcquireReleaseDisposableMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
+	// analyzeAcquireReleaseDisposableCall only accepts call expressions.
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
 
 		if match, ok := analyzeAcquireReleaseDisposableCall(tp, c, sf, node, disposable, globalSymbol); ok {
 			matches = append(matches, match)
 		}
-
-		//ets:ast-walk finds two-argument Effect.acquireRelease(acquire, release) calls, which are not dual
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

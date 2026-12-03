@@ -23,8 +23,7 @@ var SchemaClassMissingBrand = rule.Rule{
 			return nil
 		}
 		var diagnostics []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 			if node.Kind == ast.KindClassDeclaration || node.Kind == ast.KindClassExpression {
 				if self := schemaClassMissingBrandSelf(ctx.TypeParser, ctx.Options, node); self != nil {
 					diagnostics = append(diagnostics, ctx.NewDiagnostic(
@@ -35,11 +34,7 @@ var SchemaClassMissingBrand = rule.Rule{
 					))
 				}
 			}
-			//ets:ast-walk finds class declarations and expressions extending Schema.Class
-			node.ForEachChild(walk)
-			return false
 		}
-		walk(ctx.SourceFile.AsNode())
 		return diagnostics
 	},
 }

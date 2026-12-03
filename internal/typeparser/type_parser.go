@@ -122,6 +122,9 @@ type EffectLinks struct {
 	// runnerFile is the per-file state a rule runner keeps for the file its
 	// rules last ran on (see RunnerFile).
 	runnerFile any
+
+	// nodeIndex is the node index of the file the rules last asked for (see NodeIndex).
+	nodeIndex *NodeIndex
 }
 
 // Cached checks the store for an existing value. On miss, it calls compute,

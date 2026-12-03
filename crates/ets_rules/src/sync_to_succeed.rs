@@ -44,7 +44,7 @@ pub struct SyncToSucceedMatch {
     pub constant_value: P<Node>,
 }
 
-// go: internal/rules/sync_to_succeed.go:51 AnalyzeSyncToSucceed 3cd7bf97b3cc2ace
+// go: internal/rules/sync_to_succeed.go:51 AnalyzeSyncToSucceed 44bc0f2efdb52b3a
 // AnalyzeSyncToSucceed finds Effect.sync thunks whose result is already stable
 // when the Effect is constructed.
 //
@@ -55,37 +55,25 @@ pub fn analyze_sync_to_succeed(
 ) -> Vec<SyncToSucceedMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<SyncToSucceedMatch>,
-    ) -> bool {
-        if node.kind() == Kind::CallExpression {
-            let call = node.as_call_expression();
-            let expression = call.expression();
-            let arguments = call.arguments().nodes();
-            if arguments.len() == 1
-                && tp.is_node_reference_to_effect_module_api(expression, "sync")
-                && let Some(lazy) =
-                    ets_typeparser::parse_lazy_expression(arguments[0], LazyExpressionFlags::Thunk)
-                && tp.is_expression_value_stable_at_location(lazy.expression(), node)
-            {
-                matches.push(SyncToSucceedMatch {
-                    source_file: sf,
-                    location: ets_shim::scanner::get_error_range_for_node(sf, expression),
-                    callee: expression,
-                    thunk: lazy.node(),
-                    constant_value: lazy.expression(),
-                });
-            }
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::CallExpression) {
+        let call = node.as_call_expression();
+        let expression = call.expression();
+        let arguments = call.arguments().nodes();
+        if arguments.len() == 1
+            && tp.is_node_reference_to_effect_module_api(expression, "sync")
+            && let Some(lazy) =
+                ets_typeparser::parse_lazy_expression(arguments[0], LazyExpressionFlags::Thunk)
+            && tp.is_expression_value_stable_at_location(lazy.expression(), node)
+        {
+            matches.push(SyncToSucceedMatch {
+                source_file: sf,
+                location: ets_shim::scanner::get_error_range_for_node(sf, expression),
+                callee: expression,
+                thunk: lazy.node(),
+                constant_value: lazy.expression(),
+            });
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }

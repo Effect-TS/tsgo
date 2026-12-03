@@ -39,7 +39,7 @@ pub static PROCESS_ENV_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> { run_process_env(ctx, true) },
 });
 
-// go: internal/rules/process_env.go:36 runProcessEnv f46b08818c2f1531
+// go: internal/rules/process_env.go:36 runProcessEnv 6f58a134bfef8e8f
 pub(crate) fn run_process_env(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -57,15 +57,8 @@ pub(crate) fn run_process_env(
 
     let mut diags = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        ctx: &mut Context<'_, '_>,
-        node: P<Node>,
-        check_in_effect: bool,
-        process_symbol: P<ets_shim::ast::Symbol>,
-        message: &'static Message,
-        diags: &mut Vec<P<Diagnostic>>,
-    ) -> bool {
+    let index = ctx.type_parser.node_index(ctx.source_file);
+    for &node in index.all() {
         if let Some(process_node) = process_env_root(Some(node)) {
             let in_effect = ctx
                 .type_parser
@@ -84,20 +77,12 @@ pub(crate) fn run_process_env(
                 }
             }
         }
-
-        node.for_each_child(&mut |child| {
-            walk(ctx, child, check_in_effect, process_symbol, message, diags)
-        });
-        false
     }
-
-    let root = ctx.source_file.as_node();
-    walk(ctx, root, check_in_effect, process_symbol, message, &mut diags);
 
     diags
 }
 
-// go: internal/rules/process_env.go:78 processEnvRoot 0b15de75dc119e11
+// go: internal/rules/process_env.go:67 processEnvRoot 0b15de75dc119e11
 pub(crate) fn process_env_root(node: Option<P<Node>>) -> Option<P<Node>> {
     let node = node?;
     if node.kind() != Kind::PropertyAccessExpression && node.kind() != Kind::ElementAccessExpression
@@ -111,7 +96,7 @@ pub(crate) fn process_env_root(node: Option<P<Node>>) -> Option<P<Node>> {
     access?.expression()
 }
 
-// go: internal/rules/process_env.go:92 isEnvPropertyAccess 19ceeff17045b993
+// go: internal/rules/process_env.go:81 isEnvPropertyAccess 19ceeff17045b993
 pub(crate) fn is_env_property_access(node: Option<P<Node>>) -> bool {
     let Some(node) = node else {
         return false;

@@ -81,11 +81,7 @@ func runStabilityApiUsage(ctx *rule.Context, wanted string) []*ast.Diagnostic {
 		diagnostics = append(diagnostics, ctx.NewDiagnostic(ctx.SourceFile, ctx.GetErrorRange(node), message, nil, name))
 		return true
 	}
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 		// Object literal keys declare local properties, but also use the matching
 		// properties of their contextual type. Resolve those declarations before
 		// the ordinary reference path excludes declaration names.
@@ -157,11 +153,7 @@ func runStabilityApiUsage(ctx *rule.Context, wanted string) []*ast.Diagnostic {
 			}
 			report(node, node.Text(), stability)
 		}
-		//ets:ast-walk checks every identifier and object literal property for @stability tags
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(ctx.SourceFile.AsNode())
 	return diagnostics
 }
 

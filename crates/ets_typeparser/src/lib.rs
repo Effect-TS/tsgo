@@ -121,6 +121,7 @@ mod native_string_test;
 mod node_cannot_be_effect_library_type;
 #[cfg(test)]
 mod node_cannot_be_effect_library_type_test;
+mod node_index;
 mod object_literal;
 mod object_literal_contextual_type;
 #[cfg(test)]
@@ -214,6 +215,7 @@ pub use extends_schema_opaque::*;
 pub use extends_schema_tagged::*;
 pub use extends_sql_model_class::*;
 pub use function_node::*;
+pub use node_index::*;
 
 pub use layer_type::*;
 pub use lazy::*;

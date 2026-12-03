@@ -34,27 +34,17 @@ type PreferSchemaTaggedErrorMatch struct {
 
 func AnalyzePreferSchemaTaggedError(tp *typeparser.TypeParser, sf *ast.SourceFile) []PreferSchemaTaggedErrorMatch {
 	var matches []PreferSchemaTaggedErrorMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindClassDeclaration {
-			if result := tp.ExtendsDataTaggedError(node); result != nil {
-				locationNode := result.ClassName()
-				if locationNode == nil {
-					locationNode = result.CallExpression()
-				}
-				matches = append(matches, PreferSchemaTaggedErrorMatch{
-					SourceFile: sf,
-					Location:   scanner.GetErrorRangeForNode(sf, locationNode),
-				})
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindClassDeclaration).All() {
+		if result := tp.ExtendsDataTaggedError(node); result != nil {
+			locationNode := result.ClassName()
+			if locationNode == nil {
+				locationNode = result.CallExpression()
 			}
+			matches = append(matches, PreferSchemaTaggedErrorMatch{
+				SourceFile: sf,
+				Location:   scanner.GetErrorRangeForNode(sf, locationNode),
+			})
 		}
-		//ets:ast-walk finds class declarations extending Data.TaggedError
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(sf.AsNode())
 	return matches
 }

@@ -50,30 +50,18 @@ type globalJsonCall struct {
 // JSON.stringify whose Effect context matches checkInEffect.
 func findGlobalJsonCalls(ctx *rule.Context, checkInEffect bool) []globalJsonCall {
 	var calls []globalJsonCall
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindCallExpression {
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect {
-				expression := node.AsCallExpression().Expression
-				for _, method := range []string{"parse", "stringify"} {
-					if ctx.TypeParser.IsNodeReferenceToGlobalMember(expression, "JSON", method) {
-						calls = append(calls, globalJsonCall{node: node, method: method})
-						break
-					}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+		if inEffect == checkInEffect {
+			expression := node.AsCallExpression().Expression
+			for _, method := range []string{"parse", "stringify"} {
+				if ctx.TypeParser.IsNodeReferenceToGlobalMember(expression, "JSON", method) {
+					calls = append(calls, globalJsonCall{node: node, method: method})
+					break
 				}
 			}
 		}
-
-		//ets:ast-walk finds calls to the global JSON.parse and JSON.stringify
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return calls
 }

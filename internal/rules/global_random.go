@@ -40,29 +40,17 @@ func runGlobalRandom(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+		if inEffect == checkInEffect && ctx.TypeParser.IsNodeReferenceToGlobalMember(node.AsCallExpression().Expression, "Math", "random") {
+			diags = append(diags, ctx.NewDiagnostic(
+				ctx.SourceFile,
+				scanner.GetErrorRangeForNode(ctx.SourceFile, node),
+				message,
+				nil,
+			))
 		}
-		if node.Kind == ast.KindCallExpression {
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect && ctx.TypeParser.IsNodeReferenceToGlobalMember(node.AsCallExpression().Expression, "Math", "random") {
-				diags = append(diags, ctx.NewDiagnostic(
-					ctx.SourceFile,
-					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
-					message,
-					nil,
-				))
-			}
-		}
-
-		//ets:ast-walk finds zero-argument Math.random() calls
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

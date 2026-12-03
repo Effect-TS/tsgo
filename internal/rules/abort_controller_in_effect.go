@@ -23,13 +23,8 @@ var AbortControllerInEffect = rule.Rule{
 		}
 
 		var diags []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node == nil {
-				return false
-			}
-
-			if node.Kind == ast.KindNewExpression && ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindNewExpression).All() {
+			if ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
 				newExpr := node.AsNewExpression()
 				if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(newExpr.Expression)) == abortControllerSymbol {
 					diags = append(diags, ctx.NewDiagnostic(
@@ -40,13 +35,7 @@ var AbortControllerInEffect = rule.Rule{
 					))
 				}
 			}
-
-			//ets:ast-walk finds new AbortController() expressions
-			node.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

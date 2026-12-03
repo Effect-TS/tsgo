@@ -21,27 +21,14 @@ var TryCatchInEffectGen = rule.Rule{
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
 
-		var walk ast.Visitor
-		walk = func(n *ast.Node) bool {
-			if n == nil {
-				return false
-			}
-
-			if n.Kind == ast.KindTryStatement {
-				tryStmt := n.AsTryStatement()
-				if tryStmt != nil && tryStmt.CatchClause != nil {
-					if diag := checkTryCatchScope(ctx, n); diag != nil {
-						diags = append(diags, diag)
-					}
+		for _, n := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindTryStatement).All() {
+			tryStmt := n.AsTryStatement()
+			if tryStmt != nil && tryStmt.CatchClause != nil {
+				if diag := checkTryCatchScope(ctx, n); diag != nil {
+					diags = append(diags, diag)
 				}
 			}
-
-			//ets:ast-walk finds try/catch statements, which are not flow steps
-			n.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

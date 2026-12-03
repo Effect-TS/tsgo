@@ -17,7 +17,7 @@ static MESSAGE: &Message = &tsdiag::THE_CATCH_CALLBACK_IN_0_RETURNS_UNKNOWN_SO_T
 // unknownCatchApis lists the Effect module APIs that have a catch callback parameter.
 pub(crate) static UNKNOWN_CATCH_APIS: &[&str] = &["tryPromise", "try", "tryMap", "tryMapPromise"];
 
-// go: internal/rules/unknown_in_effect_catch.go:19 UnknownInEffectCatch 20267ad44413b349
+// go: internal/rules/unknown_in_effect_catch.go:19 UnknownInEffectCatch 6d78cb5a4d3d4579
 // UnknownInEffectCatch detects when catch callbacks in Effect APIs return 'unknown' or 'any'
 // instead of providing typed errors.
 pub static UNKNOWN_IN_EFFECT_CATCH: LazyLock<Rule> = LazyLock::new(|| Rule {
@@ -31,26 +31,18 @@ pub static UNKNOWN_IN_EFFECT_CATCH: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(ctx: &mut Context<'_, '_>, n: P<Node>, diags: &mut Vec<P<Diagnostic>>) -> bool {
-            if n.kind() == Kind::CallExpression
-                && let Some(diag) = check_unknown_in_effect_catch(ctx, n)
-            {
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &n in index.of_kind(Kind::CallExpression) {
+            if let Some(diag) = check_unknown_in_effect_catch(ctx, n) {
                 diags.push(diag);
             }
-
-            n.for_each_child(&mut |child| walk(ctx, child, diags));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, &mut diags);
 
         diags
     },
 });
 
-// go: internal/rules/unknown_in_effect_catch.go:53 checkUnknownInEffectCatch fef4cff700f82496
+// go: internal/rules/unknown_in_effect_catch.go:40 checkUnknownInEffectCatch fef4cff700f82496
 // checkUnknownInEffectCatch checks a single call expression for the unknown-in-catch pattern.
 pub(crate) fn check_unknown_in_effect_catch(
     ctx: &mut Context<'_, '_>,
@@ -112,7 +104,7 @@ pub(crate) fn check_unknown_in_effect_catch(
     None
 }
 
-// go: internal/rules/unknown_in_effect_catch.go:110 isUnknownCatchCallee 0c453ab1cef9bf2e
+// go: internal/rules/unknown_in_effect_catch.go:97 isUnknownCatchCallee 0c453ab1cef9bf2e
 // isUnknownCatchCallee checks if a node references one of the Effect module catch APIs.
 //
 // Rust: Go's ignored checker argument is dropped.

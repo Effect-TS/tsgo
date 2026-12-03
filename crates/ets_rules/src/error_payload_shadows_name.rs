@@ -38,19 +38,14 @@ pub struct ErrorPayloadShadowsNameMatch {
     pub location: TextRange,
 }
 
-// go: internal/rules/error_payload_shadows_name.go:35 AnalyzeErrorPayloadShadowsName 15de1f14f8679149
+// go: internal/rules/error_payload_shadows_name.go:35 AnalyzeErrorPayloadShadowsName 8b686fac69949b3f
 pub fn analyze_error_payload_shadows_name(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
 ) -> Vec<ErrorPayloadShadowsNameMatch> {
     let mut matches = Vec::new();
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<ErrorPayloadShadowsNameMatch>,
-    ) -> bool {
+    let index = tp.node_index(sf);
+    for &node in index.all() {
         if node.kind() == Kind::ClassDeclaration || node.kind() == Kind::ClassExpression {
             let (fields, error_name) = error_payload_fields(tp, node);
             let mut members: &[P<Node>] = &[];
@@ -83,14 +78,11 @@ pub fn analyze_error_payload_shadows_name(
                 }
             }
         }
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/error_payload_shadows_name.go:72 errorPayloadFields c8e2b72271b6c39c
+// go: internal/rules/error_payload_shadows_name.go:67 errorPayloadFields c8e2b72271b6c39c
 // Rust: Go's `(fields, errorName)` named results.
 pub(crate) fn error_payload_fields(
     tp: &mut TypeParser<'_>,
@@ -116,7 +108,7 @@ pub(crate) fn error_payload_fields(
     (None, None)
 }
 
-// go: internal/rules/error_payload_shadows_name.go:91 errorPayloadNameMatchesErrorName 396d779976631d71
+// go: internal/rules/error_payload_shadows_name.go:86 errorPayloadNameMatchesErrorName 396d779976631d71
 pub(crate) fn error_payload_name_matches_error_name(
     tp: &mut TypeParser<'_>,
     member: P<Node>,

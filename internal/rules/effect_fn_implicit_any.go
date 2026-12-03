@@ -28,11 +28,8 @@ var EffectFnImplicitAny = rule.Rule{
 
 		var diags []*ast.Diagnostic
 
-		var walk ast.Visitor
-		walk = func(n *ast.Node) bool {
-			if n == nil {
-				return false
-			}
+		// EffectFnCall only accepts call expressions.
+		for _, n := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
 
 			if result := tp.EffectFnCall(n); result != nil {
 				if result.IsGenerator() {
@@ -41,13 +38,7 @@ var EffectFnImplicitAny = rule.Rule{
 					diags = append(diags, checkEffectFnImplicitAnyBody(ctx, result.Call().AsNode(), result.FunctionNode())...)
 				}
 			}
-
-			//ets:ast-walk finds Effect.fn calls, which are overloaded and never become flow steps
-			n.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 
 		return diags
 	},

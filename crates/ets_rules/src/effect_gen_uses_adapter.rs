@@ -9,7 +9,7 @@ use ets_shim::diagnostics::{self as tsdiag, Message};
 /// Rust-only: the rule's message (Go spells it out at each use).
 static MESSAGE: &Message = &tsdiag::THE_ADAPTER_OF_EFFECT_GEN_IS_NOT_REQUIRED_ANYMORE_IT_IS_NOW_JUST_AN_ALIAS_OF_PIPE_EFFECT_EFFECT_GEN_USES_ADAPTER;
 
-// go: internal/rules/effect_gen_uses_adapter.go:11 EffectGenUsesAdapter 33f29c8d4520d956
+// go: internal/rules/effect_gen_uses_adapter.go:11 EffectGenUsesAdapter 1171ce343ace1ebd
 // EffectGenUsesAdapter warns when using the deprecated adapter parameter in Effect.gen.
 pub static EFFECT_GEN_USES_ADAPTER: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "effectGenUsesAdapter",
@@ -22,26 +22,18 @@ pub static EFFECT_GEN_USES_ADAPTER: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(ctx: &mut Context<'_, '_>, n: P<Node>, diags: &mut Vec<P<Diagnostic>>) -> bool {
-            if n.kind() == Kind::CallExpression {
-                if let Some(diag) = check_effect_gen_uses_adapter(ctx, n) {
-                    diags.push(diag);
-                }
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &n in index.of_kind(Kind::CallExpression) {
+            if let Some(diag) = check_effect_gen_uses_adapter(ctx, n) {
+                diags.push(diag);
             }
-
-            n.for_each_child(&mut |child| walk(ctx, child, diags));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, &mut diags);
 
         diags
     },
 });
 
-// go: internal/rules/effect_gen_uses_adapter.go:44 checkEffectGenUsesAdapter 9cf27c302150ce68
+// go: internal/rules/effect_gen_uses_adapter.go:31 checkEffectGenUsesAdapter 9cf27c302150ce68
 pub(crate) fn check_effect_gen_uses_adapter(
     ctx: &mut Context<'_, '_>,
     n: P<Node>,
