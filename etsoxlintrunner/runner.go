@@ -117,6 +117,8 @@ func prepareFile(program *compiler.Program, c *checker.Checker, sf *ast.SourceFi
 		options:     options,
 		minSeverity: rulerunner.MinVisibleSeverity(&normalized),
 	}
+	// The rules of the previous file are done with its results.
+	typeparser.ReleaseFileStores(c)
 	typeparser.SetRunnerFile(c, file)
 	return file
 }

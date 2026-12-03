@@ -245,7 +245,38 @@ pub fn set_runner_file(c: &mut Checker, file: Arc<dyn std::any::Any + Send + Syn
     effect_links_ref(c).lock().runner_file = Some(file);
 }
 
-// go: internal/typeparser/type_parser.go:186 effectLinksOf ff790a45f5eff8f9
+// go: internal/typeparser/type_parser.go:193 ReleaseFileStores bf6a4a6785c2c55c
+// ReleaseFileStores drops the results of c that belong to the files its rules
+// already ran on: the node-keyed results, the Effect context analysis and the
+// file-keyed expected/real types and piping flows. A rule runner that lints
+// the files of a checker one after another calls it when it moves to the next
+// file, so the stores hold one file at a time. The type-, symbol- and
+// module-keyed results stay, since other files reuse them, and so do the
+// types the check recorded, which only a check writes.
+//
+// Rust: the stores are replaced, not cleared, so their tables are freed too (Go assigns empty stores).
+pub fn release_file_stores(c: &mut Checker) {
+    let mut links = effect_links_ref(c).lock();
+    let links = &mut *links;
+    links.type_at_location = DenseNodeStore::default();
+    links.reference_symbol = DenseNodeStore::default();
+    links.effect_context_flags = DenseNodeStore::default();
+    links.effect_yield_generator_function = DenseNodeStore::default();
+    links.effect_context_analyzed = FxHashMap::default();
+    links.data_first_or_last_call = DenseNodeStore::default();
+    links.object_literal_contextual_type = FxHashMap::default();
+    links.object_literal_constraint_contextual_type = FxHashMap::default();
+    links.object_literal_bare_constraint_contextual_type = FxHashMap::default();
+    links.effect_gen_call = FxHashMap::default();
+    links.effect_fn_call = FxHashMap::default();
+    links.parse_effect_fn_opportunity = FxHashMap::default();
+    links.parse_pipe_call = FxHashMap::default();
+    links.expected_and_real_types = FxHashMap::default();
+    links.piping_flows_with_effect_fn = FxHashMap::default();
+    links.piping_flows_without_effect_fn = FxHashMap::default();
+}
+
+// go: internal/typeparser/type_parser.go:213 effectLinksOf ff790a45f5eff8f9
 // Rust: `c.effect_links` is effect-tsgo's TypeScript patch 023 (`_patches/tsrs/023-checker-effect-links.patch`). It
 // holds the links behind an `Arc` (Go's `*EffectLinks`) that the parser shares while it borrows the checker, and
 // they are freed with the checker. The mutex is the checker's own (Go: none, one goroutine per checker).

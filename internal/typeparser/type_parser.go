@@ -183,6 +183,33 @@ func SetRunnerFile(c *checker.Checker, file any) {
 	effectLinksOf(c).runnerFile = file
 }
 
+// ReleaseFileStores drops the results of c that belong to the files its rules
+// already ran on: the node-keyed results, the Effect context analysis and the
+// file-keyed expected/real types and piping flows. A rule runner that lints
+// the files of a checker one after another calls it when it moves to the next
+// file, so the stores hold one file at a time. The type-, symbol- and
+// module-keyed results stay, since other files reuse them, and so do the
+// types the check recorded, which only a check writes.
+func ReleaseFileStores(c *checker.Checker) {
+	links := effectLinksOf(c)
+	links.TypeAtLocation = denseNodeStore[*checker.Type]{}
+	links.ReferenceSymbol = denseNodeStore[*ast.Symbol]{}
+	links.EffectContextFlags = denseNodeStore[EffectContextFlags]{}
+	links.EffectYieldGeneratorFunction = denseNodeStore[*ast.FunctionExpression]{}
+	links.EffectContextAnalyzed = core.LinkStore[*ast.SourceFile, bool]{}
+	links.DataFirstOrLastCall = denseNodeStore[*ParsedDataFirstOrLastCall]{}
+	links.ObjectLiteralContextualType = core.LinkStore[*ast.Node, *checker.Type]{}
+	links.ObjectLiteralConstraintContextualType = core.LinkStore[*ast.Node, *checker.Type]{}
+	links.ObjectLiteralBareConstraintContextualType = core.LinkStore[*ast.Node, *checker.Type]{}
+	links.EffectGenCall = core.LinkStore[*ast.Node, *EffectGenCallResult]{}
+	links.EffectFnCall = core.LinkStore[*ast.Node, *EffectFnCallResult]{}
+	links.ParseEffectFnOpportunity = core.LinkStore[*ast.Node, *EffectFnOpportunityResult]{}
+	links.ParsePipeCall = core.LinkStore[*ast.Node, *ParsedPipeCallResult]{}
+	links.ExpectedAndRealTypes = core.LinkStore[*ast.SourceFile, []ExpectedAndRealType]{}
+	links.PipingFlowsWithEffectFn = core.LinkStore[*ast.SourceFile, []*PipingFlow]{}
+	links.PipingFlowsWithoutEffectFn = core.LinkStore[*ast.SourceFile, []*PipingFlow]{}
+}
+
 func effectLinksOf(c *checker.Checker) *EffectLinks {
 	if c.EffectLinks == nil {
 		c.EffectLinks = &EffectLinks{}

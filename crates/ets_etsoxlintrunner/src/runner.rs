@@ -170,7 +170,7 @@ fn options_address(options: &EffectPluginOptions) -> usize {
     std::ptr::from_ref(options) as usize
 }
 
-// go: etsoxlintrunner/runner.go:109 prepareFile 3b5df57a0155a93b
+// go: etsoxlintrunner/runner.go:109 prepareFile 96d9bfcae973f2a7
 // prepareFile returns the setup of sf, reusing the one the previous rule
 // prepared on c for the same file and options.
 //
@@ -195,11 +195,13 @@ pub(crate) fn prepare_file(
         options: options.map(options_address),
         min_severity,
     });
+    // The rules of the previous file are done with its results.
+    ets_typeparser::release_file_stores(c);
     ets_typeparser::set_runner_file(c, Arc::clone(&file) as _);
     file
 }
 
-// go: etsoxlintrunner/runner.go:125 RunRuleAndReport a372f44dd4081794
+// go: etsoxlintrunner/runner.go:127 RunRuleAndReport a372f44dd4081794
 // RunRuleAndReport executes one Effect rule and reports converted diagnostics through adapter.
 //
 // Rust: Go's program, checker and source file may be nil until the adapter is checked (its test passes nil); they
@@ -237,7 +239,7 @@ pub fn run_rule_and_report(
     Ok(())
 }
 
-// go: etsoxlintrunner/runner.go:149 reportDiagnostics 16685beec49a81ab
+// go: etsoxlintrunner/runner.go:151 reportDiagnostics 16685beec49a81ab
 //
 // Rust: Go's program, checker and source file may be nil when no suggestion is computed (its tests pass nil).
 #[expect(clippy::too_many_arguments, reason = "Go's parameters, one for one")]
@@ -273,7 +275,7 @@ fn diagnostic_loc(diagnostic: P<Diagnostic>) -> TextRange {
     diagnostic.loc().unwrap_or_else(TextRange::synthetic)
 }
 
-// go: etsoxlintrunner/runner.go:172 reportedSuggestions 3ddf82616ddcaba9
+// go: etsoxlintrunner/runner.go:174 reportedSuggestions 3ddf82616ddcaba9
 //
 // Rust: the nil program, checker or source file Go would dereference panic here.
 pub(crate) fn reported_suggestions(
@@ -311,7 +313,7 @@ pub(crate) fn reported_suggestions(
     suggestions
 }
 
-// go: etsoxlintrunner/runner.go:201 reportedEdits 0aedd894a2a285a2
+// go: etsoxlintrunner/runner.go:203 reportedEdits 0aedd894a2a285a2
 //
 // Rust: tsrs's code actions hold their edits by value, so there is no nil edit to skip.
 pub(crate) fn reported_edits(
@@ -328,7 +330,7 @@ pub(crate) fn reported_edits(
     reported
 }
 
-// go: etsoxlintrunner/runner.go:215 diagnosticDescription b8a2c7b709a1b71c
+// go: etsoxlintrunner/runner.go:217 diagnosticDescription b8a2c7b709a1b71c
 pub(crate) fn diagnostic_description(
     diagnostic: P<Diagnostic>,
     rule_name: &str,
@@ -341,7 +343,7 @@ pub(crate) fn diagnostic_description(
     message
 }
 
-// go: etsoxlintrunner/runner.go:219 reportedRelatedInformation 622ef8b47bf1eb8a
+// go: etsoxlintrunner/runner.go:221 reportedRelatedInformation 622ef8b47bf1eb8a
 //
 // Rust: tsrs's related information holds no nil entries.
 pub(crate) fn reported_related_information(
