@@ -14,4 +14,4 @@ Layer.fresh(Layer.effect(Cache, makeCache))
 makeCache.pipe(Layer.effect(Cache), Layer.fresh)
 ```
 
-`pipeableMinArgCount` now counts every nested call that is not already in a pipe, so with `pipeableMinArgCount: 1` a single `Effect.map(e, f)` is also reported as `e.pipe(Effect.map(f))`.
+`pipeableMinArgCount` now counts every unary, curried, data-first or data-last call that is not already in a pipe, so with `pipeableMinArgCount: 1` a single `Effect.map(e, f)` is also reported as `e.pipe(Effect.map(f))`.

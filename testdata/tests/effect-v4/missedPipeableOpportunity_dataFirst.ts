@@ -24,7 +24,7 @@ export const dataFirst = Option.map(Option.flatMap(option, f), g)
 // should trigger: curried and data-first calls mixed
 export const mixed = Option.map(Option.flatMap(f)(option), g)
 
-// should trigger: a data-first call wrapping a unary call
+// should trigger: a unary call wrapping a data-first call
 export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
 
 class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}

@@ -41,7 +41,7 @@ Effect version: 3.19.19
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! warning TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
     
-    // should trigger: a data-first call wrapping a unary call
+    // should trigger: a unary call wrapping a data-first call
     export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! warning TS377050: This nested call structure has a pipeable form. `Effect.succeed(1).pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
