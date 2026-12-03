@@ -156,7 +156,6 @@ export const prepareTsgolintComponent = Effect.fnUntraced(function*(
     })
   }
 
-  yield* runCommand("git", tsgolint, ["fetch", "--quiet", "--depth", "50", "--tags", "origin", component.gitHead])
   yield* runCommand("git", repositoryRoot, ["config", "-f", ".gitmodules", "submodule.tsgolint.ignore", "dirty"])
   if (component.compiler.provider === "typescript-go") {
     yield* runCommand("git", compilerCheckout, ["submodule", "sync", "--recursive"])
