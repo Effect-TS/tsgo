@@ -40,7 +40,7 @@ pub struct EffectDoNotationMatch {
     pub node: P<Node>,
 }
 
-// go: internal/rules/effect_do_notation.go:46 AnalyzeEffectDoNotation a3002bdf0b2d48eb
+// go: internal/rules/effect_do_notation.go:46 AnalyzeEffectDoNotation d66001022461f2c3
 // AnalyzeEffectDoNotation finds all references to Effect.Do-style helpers.
 //
 // Rust: Go's checker argument is unused and dropped.
@@ -49,27 +49,22 @@ pub fn analyze_effect_do_notation(
     sf: P<SourceFile>,
 ) -> Vec<EffectDoNotationMatch> {
     let mut matches = Vec::new();
-
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<EffectDoNotationMatch>,
-    ) -> bool {
+    // Walk order over the node index; the subtree of a match is skipped.
+    let index = tp.node_index(sf);
+    let nodes = index.all();
+    let mut pos = 0;
+    while pos < nodes.len() {
+        let n = nodes[pos];
         if tp.is_node_reference_to_effect_module_api(n, "Do") {
             matches.push(EffectDoNotationMatch {
                 source_file: sf,
                 location: ets_shim::scanner::get_error_range_for_node(sf, n),
                 node: n,
             });
-        } else {
-            n.for_each_child(&mut |child| walk(tp, sf, child, matches));
+            pos = index.subtree_end(pos);
+            continue;
         }
-
-        false
+        pos += 1;
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }

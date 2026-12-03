@@ -20,38 +20,13 @@ var PromiseInEffectSuccess = rule.Rule{
 	},
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
-		type stackEntry struct {
-			node    *ast.Node
-			visited bool
-		}
-
-		stack := []stackEntry{{node: ctx.SourceFile.AsNode()}}
 		matched := map[*ast.Node]bool{}
-		pushChild := func(child *ast.Node) bool {
-			stack = append(stack, stackEntry{node: child})
-			return false
-		}
-
-		for len(stack) > 0 {
-			entry := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			node := entry.node
-			if node == nil {
-				continue
-			}
-
-			if !entry.visited {
-				if ast.IsTypeNode(node) {
-					if ast.IsExpressionWithTypeArgumentsInClassExtendsClause(node) {
-						pushChild(node.Expression())
-					}
-					continue
-				}
-				stack = append(stack, stackEntry{node: node, visited: true})
-				//ets:ast-walk visits every expression to check its type for a Promise in the Effect success
-				node.ForEachChild(pushChild)
-				continue
-			}
+		// Children before parents, so a match suppresses its ancestors: the
+		// reverse of the walk order outside type nodes is a post-order walk
+		// that visits the children of a node from last to first.
+		nodes := ctx.TypeParser.NodeIndex(ctx.SourceFile).NonTypeOrder()
+		for k := nodes.Len() - 1; k >= 0; k-- {
+			node := nodes.At(k)
 
 			if matched[node] {
 				if node.Parent != nil && !ast.IsFunctionLike(node) {

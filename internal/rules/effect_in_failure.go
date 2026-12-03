@@ -22,37 +22,15 @@ var EffectInFailure = rule.Rule{
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
 
-		// Post-order AST walk using a stack with a visited set.
-		// Children are processed before parents so that the
-		// shouldSkipBecauseChildMatched mechanism can suppress
-		// redundant diagnostics on parent nodes.
-		type stackEntry struct {
-			node    *ast.Node
-			visited bool
-		}
-
-		stack := []stackEntry{{node: ctx.SourceFile.AsNode()}}
+		// Post-order walk: children are processed before parents so that
+		// the shouldSkipBecauseChildMatched mechanism can suppress redundant
+		// diagnostics on parent nodes. The reverse of the walk order is a
+		// post-order walk that visits the children of a node from last to
+		// first.
 		shouldSkip := map[*ast.Node]bool{}
-		pushChild := func(child *ast.Node) bool {
-			stack = append(stack, stackEntry{node: child})
-			return false
-		}
-
-		for len(stack) > 0 {
-			entry := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-
-			node := entry.node
-
-			// First visit: push self again (marked visited) then push children
-			if !entry.visited {
-				stack = append(stack, stackEntry{node: node, visited: true})
-				//ets:ast-walk checks the E channel of every expression's Effect type, not only flow steps
-				node.ForEachChild(pushChild)
-				continue
-			}
-
-			// Second visit (post-order): check the node
+		nodes := ctx.TypeParser.NodeIndex(ctx.SourceFile).All()
+		for k := nodes.Len() - 1; k >= 0; k-- {
+			node := nodes.At(k)
 
 			// If a child already matched, propagate skip to parent and continue
 			if shouldSkip[node] {

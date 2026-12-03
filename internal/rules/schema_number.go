@@ -42,32 +42,28 @@ func AnalyzeSchemaNumber(tp *typeparser.TypeParser, sf *ast.SourceFile) []Schema
 	}
 
 	var matches []SchemaNumberMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
+	// Walk order over the node index; a skipped node's subtree is skipped too.
+	index := tp.NodeIndex(sf)
+	nodes := index.All()
+	for pos := 0; pos < nodes.Len(); {
+		node := nodes.At(pos)
 		switch node.Kind {
 		case ast.KindImportDeclaration, ast.KindImportEqualsDeclaration:
-			return false
+			pos = index.SubtreeEnd(pos)
+			continue
 		case ast.KindPropertyAccessExpression:
 			if match := analyzeSchemaNumberReference(tp, sf, node); match != nil {
 				matches = append(matches, *match)
-				return false
+				pos = index.SubtreeEnd(pos)
+				continue
 			}
 		case ast.KindIdentifier:
 			if match := analyzeSchemaNumberReference(tp, sf, node); match != nil {
 				matches = append(matches, *match)
 			}
 		}
-
-		//ets:ast-walk finds Schema.Number references, which are identifiers and property accesses
-		node.ForEachChild(walk)
-		return false
+		pos++
 	}
-
-	walk(sf.AsNode())
 
 	flows := tp.PipingFlows(sf, false)
 	filtered := matches[:0]
