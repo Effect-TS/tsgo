@@ -20,7 +20,7 @@
   Fix 1: "Disable missedPipeableOpportunity for entire file"
   Fix 2: "Convert to pipe style"
 
-[D5] (32:27-32:75) TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+[D5] (39:27-39:75) TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
   Fix 0: "Disable missedPipeableOpportunity for this line"
   Fix 1: "Disable missedPipeableOpportunity for entire file"
   Fix 2: "Convert to pipe style"
@@ -59,6 +59,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 
 // should trigger: data-last calls are steps
 export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
 
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method
@@ -103,6 +110,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 // should trigger: data-last calls are steps
 export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
 
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
+
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method
 export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
@@ -145,6 +159,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 
 // should trigger: data-last calls are steps
 export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
 
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method
@@ -189,6 +210,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 // should trigger: data-last calls are steps
 export const dataLast = makeCache.pipe(Layer.effect(Cache), Layer.fresh)
 
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
+
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method
 export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
@@ -231,6 +259,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 
 // should trigger: data-last calls are steps
 export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
 
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method

@@ -116,7 +116,8 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 	runs := make([]safelyPipeableRun, transformationCount+1)
 	for i := transformationCount - 1; i >= 0; i-- {
 		t := flow.Transformations().At(i)
-		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) || isOverloadedPointFreeCall(tp, c, t) {
+		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) || isOverloadedPointFreeCall(tp, c, t) ||
+			dualCallChangesWhenPiped(flow, i) {
 			continue
 		}
 		runs[i] = safelyPipeableRun{length: runs[i+1].length + 1, callCount: runs[i+1].callCount}
@@ -137,6 +138,64 @@ func isNestedCallTransformation(kind typeparser.TransformationKind) bool {
 		return true
 	}
 	return false
+}
+
+// dualCallChangesWhenPiped reports whether the dataFirst or dataLast step at
+// index would mean something else in a pipe. The pipe form drops explicit type
+// arguments, as in `Option.flatMap<A, B>(self, f)`, which the data-first and
+// pipeable overloads do not share. A data-last step evaluates its own
+// arguments before its input, so `Inner(a(), x())` piped as
+// `x().pipe(Inner(a()))` would run x() first; such a step is only piped when
+// its arguments have no side effects.
+func dualCallChangesWhenPiped(flow *typeparser.PipingFlow, index int) bool {
+	t := flow.Transformations().At(index)
+	if t.Kind() != typeparser.TransformationKindDataFirst && t.Kind() != typeparser.TransformationKindDataLast {
+		return false
+	}
+	call := transformationCall(flow, index)
+	if call == nil || len(call.TypeArguments()) > 0 {
+		return true
+	}
+	if t.Kind() == typeparser.TransformationKindDataLast {
+		for _, arg := range t.Args().All() {
+			if !isSideEffectFree(arg) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// isSideEffectFree reports whether evaluating node runs no code of the
+// program: a name, a property access on one (getters aside), a literal or a
+// function expression.
+func isSideEffectFree(node *ast.Node) bool {
+	switch node.Kind {
+	case ast.KindIdentifier, ast.KindThisKeyword, ast.KindStringLiteral, ast.KindNumericLiteral, ast.KindBigIntLiteral,
+		ast.KindNoSubstitutionTemplateLiteral, ast.KindTrueKeyword, ast.KindFalseKeyword, ast.KindNullKeyword,
+		ast.KindArrowFunction, ast.KindFunctionExpression:
+		return true
+	case ast.KindPropertyAccessExpression, ast.KindParenthesizedExpression:
+		return isSideEffectFree(node.Expression())
+	}
+	return false
+}
+
+// transformationCall returns the call expression of the step at index when
+// its input is one of the call's arguments: a call, dataFirst, dataLast or
+// callWithOptionals step. The flow API does not expose a step's call
+// expression (see "Known gaps" in docs/agents/piping-flows.md), so it is found
+// from its input.
+func transformationCall(flow *typeparser.PipingFlow, index int) *ast.Node {
+	input := flow.TransformationInputNode(index)
+	if input == nil {
+		return nil
+	}
+	call := ast.WalkUpParenthesizedExpressions(input.Parent)
+	if call == nil || !ast.IsCallExpression(call) {
+		return nil
+	}
+	return call
 }
 
 // isOverloadedPointFreeCall reports whether t is a call with no arguments of
@@ -186,10 +245,8 @@ func transformationNarrowsInput(c *checker.Checker, flow *typeparser.PipingFlow,
 	if input == nil || !isNarrowableReference(input) {
 		return false
 	}
-	// The flow API does not expose a step's call expression (see "Known gaps"
-	// in docs/agents/piping-flows.md), so it is found from its input.
-	call := ast.WalkUpParenthesizedExpressions(input.Parent)
-	if call == nil || !ast.IsCallExpression(call) {
+	call := transformationCall(flow, index)
+	if call == nil {
 		return false
 	}
 	signature := c.GetResolvedSignature(call)

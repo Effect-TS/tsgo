@@ -1,4 +1,4 @@
-==== /.src/missedPipeableOpportunity_dataFirst.ts (1 layer exports) ====
+==== /.src/missedPipeableOpportunity_dataFirst.ts (2 layer exports) ====
 
 === dataLast ===
 
@@ -41,4 +41,47 @@ flowchart TD
 --- quickinfo ---
 /**
  * - Cache provided at ln 21 col 36 by `Layer.effect(Cache, makeCache)`
+ */
+
+=== dataLastCall ===
+
+--- output ---
+flowchart TD
+  1["Layer.effect#40;cacheTag#40;#41;, makeCache#41;<br/>provides: Cache<br/>requires: "]
+  2["Layer.fresh#40;Layer.effect#40;cacheTag#40;#41;, makeCache#41;#41;<br/>provides: Cache<br/>requires: "]
+  2 -->|"#123;#quot;relationship#quot;:#quot;call#quot;,#quot;argumentIndex#quot;:0#125;"| 1
+
+--- nested ---
+flowchart TB
+  subgraph 1 ["`Layer.effect(cacheTag(), makeCache)<br/><small>_ln 25 col 40_</small>`"]
+    subgraph 1_wrap[" "]
+      subgraph 1_provides [Provides]
+        1_provides_0["Cache"]
+      end
+      style 1_provides stroke:none
+    end
+    style 1_wrap fill:transparent
+    style 1_wrap stroke:none
+  end
+  style 1 fill:transparent
+  subgraph 2 ["`dataLastCall<br/><small>_ln 25 col 13_</small>`"]
+    subgraph 2_wrap[" "]
+      subgraph 2_provides [Provides]
+        2_provides_0["Cache"]
+      end
+      style 2_provides stroke:none
+    end
+    style 2_wrap fill:transparent
+    style 2_wrap stroke:none
+  end
+  style 2 fill:transparent
+  2_provides_0 -.-> 1_provides_0
+
+--- outline ---
+flowchart TD
+  0["Layer.effect#35;40;cacheTag#35;40;#35;41;, makeCache#35;41;"]
+
+--- quickinfo ---
+/**
+ * - Cache provided at ln 25 col 40 by `Layer.effect(cacheTag(), makeCache)`
  */

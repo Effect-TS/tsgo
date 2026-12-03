@@ -36,6 +36,13 @@ declare const makeCache: Effect.Effect<{ readonly size: number }>
 // should trigger: data-last calls are steps
 export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
 
+declare function cacheTag(): typeof Cache
+// should not trigger: piping would evaluate makeCache before cacheTag()
+export const dataLastCall = Layer.fresh(Layer.effect(cacheTag(), makeCache))
+
+// should not trigger: the pipe form would drop the explicit type arguments
+export const typeArguments = Option.map(Option.flatMap<number, number>(option, f), g)
+
 declare const xs: ReadonlyArray<number>
 // should not trigger: a plain array has no pipe method
 export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)

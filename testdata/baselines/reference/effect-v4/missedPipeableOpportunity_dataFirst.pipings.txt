@@ -1,4 +1,4 @@
-==== /.src/missedPipeableOpportunity_dataFirst.ts (7 flows) ====
+==== /.src/missedPipeableOpportunity_dataFirst.ts (9 flows) ====
 
 === Piping Flow ===
 Location: 9:25 - 9:66
@@ -91,7 +91,43 @@ Transformations (2):
       outType: Layer<Cache, never, never>
 
 === Piping Flow ===
-Location: 25:21 - 25:87
+Location: 25:28 - 25:77
+Node: Layer.fresh(Layer.effect(cacheTag(), makeCache))
+Node Kind: KindCallExpression
+
+Subject: makeCache
+Subject Type: Effect<{ readonly size: number; }, never, never>
+
+Transformations (2):
+  [0] kind: dataLast
+      callee: Layer.effect
+      args: [cacheTag()]
+      outType: Layer<Cache, never, never>
+  [1] kind: call
+      callee: Layer.fresh
+      args: (constant)
+      outType: Layer<Cache, never, never>
+
+=== Piping Flow ===
+Location: 28:29 - 28:86
+Node: Option.map(Option.flatMap<number, number>(option, f), g)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [g]
+      outType: Option<string>
+
+=== Piping Flow ===
+Location: 32:21 - 32:87
 Node: Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
 Node Kind: KindCallExpression
 
@@ -109,7 +145,7 @@ Transformations (2):
       outType: number
 
 === Piping Flow ===
-Location: 30:26 - 30:75
+Location: 37:26 - 37:75
 Node: jsonOf(Option.map(Option.flatMap(option, f), g))
 Node Kind: KindCallExpression
 
