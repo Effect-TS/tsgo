@@ -160,7 +160,7 @@ impl TypeParser<'_> {
         sym
     }
 
-    // go: internal/typeparser/helpers.go:144 TypeParser.IsNodeReferenceToGlobalMember 645ac7543345bdad
+    // go: internal/typeparser/helpers.go:144 TypeParser.IsNodeReferenceToGlobalMember 13013a70b869c3c4
     // IsNodeReferenceToGlobalMember reports whether node resolves to a property of
     // a global value. ReferenceSymbolAtNode follows import and const aliases, and a
     // literal element access resolves through its key, so callers do not need to
@@ -187,6 +187,56 @@ impl TypeParser<'_> {
             return false;
         };
         let member = self.checker.get_property_of_type_exported(global_type, member_name);
+        let actual = self.global_member_reference_symbol(node);
+        member.is_some()
+            && actual.is_some()
+            && get_symbol_if_same_reference(self.checker, member, actual).is_some()
+    }
+
+    // go: internal/typeparser/helpers.go:165 TypeParser.GlobalMemberReferencedByNode 65845b17a6edd57b
+    // GlobalMemberReferencedByNode returns the first of memberNames for which
+    // IsNodeReferenceToGlobalMember(node, globalName, name) holds, or "" when none
+    // does. It resolves the global, its type at node and the symbol node references
+    // once, not once per name.
+    pub fn global_member_referenced_by_node(
+        &mut self,
+        node: impl Into<Option<P<Node>>>,
+        global_name: &str,
+        member_names: &[&'static str],
+    ) -> &'static str {
+        let Some(node) = node.into() else {
+            return "";
+        };
+        let Some(global) =
+            self.checker.resolve_name_exported(global_name, None, SymbolFlags::Value, false)
+        else {
+            return "";
+        };
+        let Some(global_type) = self.checker.get_type_of_symbol_at_location(global, Some(node))
+        else {
+            return "";
+        };
+        let mut actual = None;
+        for (i, &member_name) in member_names.iter().enumerate() {
+            let member = self.checker.get_property_of_type_exported(global_type, member_name);
+            if i == 0 {
+                actual = self.global_member_reference_symbol(node);
+            }
+            if member.is_some()
+                && actual.is_some()
+                && get_symbol_if_same_reference(self.checker, member, actual).is_some()
+            {
+                return member_name;
+            }
+        }
+        ""
+    }
+
+    // go: internal/typeparser/helpers.go:193 TypeParser.globalMemberReferenceSymbol 663c3fcb4690744c
+    // globalMemberReferenceSymbol is the symbol IsNodeReferenceToGlobalMember
+    // compares with the global's member: the reference symbol of node, or of the
+    // literal key of an element access that has none.
+    pub(crate) fn global_member_reference_symbol(&mut self, node: P<Node>) -> Option<P<Symbol>> {
         let mut actual = self.reference_symbol_at_node(node);
         if actual.is_none() && ast::is_element_access_expression(node) {
             let key = node.as_element_access_expression().argument_expression();
@@ -194,8 +244,6 @@ impl TypeParser<'_> {
                 actual = self.reference_symbol_at_node(key);
             }
         }
-        member.is_some()
-            && actual.is_some()
-            && get_symbol_if_same_reference(self.checker, member, actual).is_some()
+        actual
     }
 }

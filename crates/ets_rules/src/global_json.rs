@@ -72,13 +72,16 @@ pub(crate) fn run_global_json(
     diags
 }
 
-// go: internal/rules/global_json.go:44 globalJsonCall 7ca6f42041b2fe86
+// go: internal/rules/global_json.go:44 globalJsonMethods 1760d28852900c2f
+pub(crate) static GLOBAL_JSON_METHODS: &[&str] = &["parse", "stringify"];
+
+// go: internal/rules/global_json.go:46 globalJsonCall 7ca6f42041b2fe86
 pub(crate) struct GlobalJsonCall {
     pub(crate) node: P<Node>,
     pub(crate) method: &'static str,
 }
 
-// go: internal/rules/global_json.go:51 findGlobalJsonCalls 95599c4ad6692d50
+// go: internal/rules/global_json.go:53 findGlobalJsonCalls 4acd46124c5ca5ce
 // findGlobalJsonCalls returns the calls to the global JSON.parse and
 // JSON.stringify whose Effect context matches checkInEffect.
 pub(crate) fn find_global_json_calls(
@@ -94,11 +97,13 @@ pub(crate) fn find_global_json_calls(
             != EffectContextFlags::None;
         if in_effect == check_in_effect {
             let expression = node.as_call_expression().expression();
-            for method in ["parse", "stringify"] {
-                if ctx.type_parser.is_node_reference_to_global_member(expression, "JSON", method) {
-                    calls.push(GlobalJsonCall { node, method });
-                    break;
-                }
+            let method = ctx.type_parser.global_member_referenced_by_node(
+                expression,
+                "JSON",
+                GLOBAL_JSON_METHODS,
+            );
+            if !method.is_empty() {
+                calls.push(GlobalJsonCall { node, method });
             }
         }
     }
@@ -106,7 +111,7 @@ pub(crate) fn find_global_json_calls(
     calls
 }
 
-// go: internal/rules/global_json.go:69 globalJsonRecommendation 50b1a1dfed558733
+// go: internal/rules/global_json.go:68 globalJsonRecommendation 50b1a1dfed558733
 pub(crate) fn global_json_recommendation(is_v4: bool) -> &'static str {
     if is_v4 {
         return "Use `Schema.fromJsonString(Schema.Unknown)` for unknown shapes, `Schema.fromJsonString(schema)` for known ones, or `Schema.toCodecJson(schema)` when working with JSON values instead of strings.";

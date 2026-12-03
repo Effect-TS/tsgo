@@ -41,6 +41,8 @@ func runGlobalJson(ctx *rule.Context, checkInEffect bool, message *tsdiag.Messag
 	return diags
 }
 
+var globalJsonMethods = []string{"parse", "stringify"}
+
 type globalJsonCall struct {
 	node   *ast.Node
 	method string
@@ -54,11 +56,8 @@ func findGlobalJsonCalls(ctx *rule.Context, checkInEffect bool) []globalJsonCall
 		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
 		if inEffect == checkInEffect {
 			expression := node.AsCallExpression().Expression
-			for _, method := range []string{"parse", "stringify"} {
-				if ctx.TypeParser.IsNodeReferenceToGlobalMember(expression, "JSON", method) {
-					calls = append(calls, globalJsonCall{node: node, method: method})
-					break
-				}
+			if method := ctx.TypeParser.GlobalMemberReferencedByNode(expression, "JSON", globalJsonMethods); method != "" {
+				calls = append(calls, globalJsonCall{node: node, method: method})
 			}
 		}
 	}

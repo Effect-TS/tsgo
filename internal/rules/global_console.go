@@ -9,6 +9,10 @@ import (
 	"github.com/microsoft/TypeScript/tsc/shim/scanner"
 )
 
+// globalConsoleMethods lists the keys of globalConsoleMethodAlternatives. A call
+// references at most one of them, so their order does not matter.
+var globalConsoleMethods = []string{"log", "warn", "error", "info", "debug", "trace"}
+
 var globalConsoleMethodAlternatives = map[string]string{
 	"log":   "Effect.log or Logger",
 	"warn":  "Effect.logWarning or Logger",
@@ -52,19 +56,15 @@ func runGlobalConsole(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
 		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
 		if inEffect == checkInEffect {
-			for method, alternative := range globalConsoleMethodAlternatives {
-				if !ctx.TypeParser.IsNodeReferenceToGlobalMember(node.AsCallExpression().Expression, "console", method) {
-					continue
-				}
+			if method := ctx.TypeParser.GlobalMemberReferencedByNode(node.AsCallExpression().Expression, "console", globalConsoleMethods); method != "" {
 				diags = append(diags, ctx.NewDiagnostic(
 					ctx.SourceFile,
 					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
 					message,
 					nil,
-					alternative,
+					globalConsoleMethodAlternatives[method],
 					method,
 				))
-				break
 			}
 		}
 	}
