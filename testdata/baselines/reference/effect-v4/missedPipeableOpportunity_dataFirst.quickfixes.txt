@@ -1,0 +1,233 @@
+=== Quick Fix Inventory ===
+
+[D1] (9:26-9:66) TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+[D2] (12:22-12:62) TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+[D3] (15:23-15:81) TS377050: This nested call structure has a pipeable form. `Effect.succeed(1).pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+[D4] (21:25-21:68) TS377050: This nested call structure has a pipeable form. `makeCache.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+[D5] (30:27-30:75) TS377050: This nested call structure has a pipeable form. `option.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_dataFirst.ts ---
+// @effect-diagnostics missedPipeableOpportunity:warning
+import { Array, Context, Effect, Layer, Option } from "effect"
+
+declare const option: Option.Option<number>
+declare const f: (n: number) => Option.Option<number>
+declare const g: (n: number) => string
+
+// should trigger: data-first calls are steps
+export const dataFirst = option.pipe(Option.flatMap(f), Option.map(g))
+
+// should trigger: curried and data-first calls mixed
+export const mixed = Option.map(Option.flatMap(f)(option), g)
+
+// should trigger: a data-first call wrapping a unary call
+export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
+
+class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}
+declare const makeCache: Effect.Effect<{ readonly size: number }>
+
+// should trigger: data-last calls are steps
+export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare const xs: ReadonlyArray<number>
+// should not trigger: a plain array has no pipe method
+export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
+
+declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
+declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
+// should trigger only on the run before the overloaded call, which is not piped point-free
+export const overloaded = jsonOf(Option.map(Option.flatMap(option, f), g))
+
+
+=== [D2] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D2] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_dataFirst.ts ---
+// @effect-diagnostics missedPipeableOpportunity:warning
+import { Array, Context, Effect, Layer, Option } from "effect"
+
+declare const option: Option.Option<number>
+declare const f: (n: number) => Option.Option<number>
+declare const g: (n: number) => string
+
+// should trigger: data-first calls are steps
+export const dataFirst = Option.map(Option.flatMap(option, f), g)
+
+// should trigger: curried and data-first calls mixed
+export const mixed = option.pipe(Option.flatMap(f), Option.map(g))
+
+// should trigger: a data-first call wrapping a unary call
+export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
+
+class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}
+declare const makeCache: Effect.Effect<{ readonly size: number }>
+
+// should trigger: data-last calls are steps
+export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare const xs: ReadonlyArray<number>
+// should not trigger: a plain array has no pipe method
+export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
+
+declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
+declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
+// should trigger only on the run before the overloaded call, which is not piped point-free
+export const overloaded = jsonOf(Option.map(Option.flatMap(option, f), g))
+
+
+=== [D3] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D3] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_dataFirst.ts ---
+// @effect-diagnostics missedPipeableOpportunity:warning
+import { Array, Context, Effect, Layer, Option } from "effect"
+
+declare const option: Option.Option<number>
+declare const f: (n: number) => Option.Option<number>
+declare const g: (n: number) => string
+
+// should trigger: data-first calls are steps
+export const dataFirst = Option.map(Option.flatMap(option, f), g)
+
+// should trigger: curried and data-first calls mixed
+export const mixed = Option.map(Option.flatMap(f)(option), g)
+
+// should trigger: a data-first call wrapping a unary call
+export const effect = Effect.succeed(1).pipe(Effect.map(n => n + 1), Effect.asVoid)
+
+class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}
+declare const makeCache: Effect.Effect<{ readonly size: number }>
+
+// should trigger: data-last calls are steps
+export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare const xs: ReadonlyArray<number>
+// should not trigger: a plain array has no pipe method
+export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
+
+declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
+declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
+// should trigger only on the run before the overloaded call, which is not piped point-free
+export const overloaded = jsonOf(Option.map(Option.flatMap(option, f), g))
+
+
+=== [D4] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D4] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_dataFirst.ts ---
+// @effect-diagnostics missedPipeableOpportunity:warning
+import { Array, Context, Effect, Layer, Option } from "effect"
+
+declare const option: Option.Option<number>
+declare const f: (n: number) => Option.Option<number>
+declare const g: (n: number) => string
+
+// should trigger: data-first calls are steps
+export const dataFirst = Option.map(Option.flatMap(option, f), g)
+
+// should trigger: curried and data-first calls mixed
+export const mixed = Option.map(Option.flatMap(f)(option), g)
+
+// should trigger: a data-first call wrapping a unary call
+export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
+
+class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}
+declare const makeCache: Effect.Effect<{ readonly size: number }>
+
+// should trigger: data-last calls are steps
+export const dataLast = makeCache.pipe(Layer.effect(Cache), Layer.fresh)
+
+declare const xs: ReadonlyArray<number>
+// should not trigger: a plain array has no pipe method
+export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
+
+declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
+declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
+// should trigger only on the run before the overloaded call, which is not piped point-free
+export const overloaded = jsonOf(Option.map(Option.flatMap(option, f), g))
+
+
+=== [D5] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D5] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_dataFirst.ts ---
+// @effect-diagnostics missedPipeableOpportunity:warning
+import { Array, Context, Effect, Layer, Option } from "effect"
+
+declare const option: Option.Option<number>
+declare const f: (n: number) => Option.Option<number>
+declare const g: (n: number) => string
+
+// should trigger: data-first calls are steps
+export const dataFirst = Option.map(Option.flatMap(option, f), g)
+
+// should trigger: curried and data-first calls mixed
+export const mixed = Option.map(Option.flatMap(f)(option), g)
+
+// should trigger: a data-first call wrapping a unary call
+export const effect = Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
+
+class Cache extends Context.Service<Cache, { readonly size: number }>()("Cache") {}
+declare const makeCache: Effect.Effect<{ readonly size: number }>
+
+// should trigger: data-last calls are steps
+export const dataLast = Layer.fresh(Layer.effect(Cache, makeCache))
+
+declare const xs: ReadonlyArray<number>
+// should not trigger: a plain array has no pipe method
+export const array = Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
+
+declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
+declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
+// should trigger only on the run before the overloaded call, which is not piped point-free
+export const overloaded = jsonOf(option.pipe(Option.flatMap(f), Option.map(g)))
+

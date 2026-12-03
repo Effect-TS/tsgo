@@ -120,11 +120,23 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 			continue
 		}
 		runs[i] = safelyPipeableRun{length: runs[i+1].length + 1, callCount: runs[i+1].callCount}
-		if t.Kind() == typeparser.TransformationKindCall {
+		if isNestedCallTransformation(t.Kind()) {
 			runs[i].callCount++
 		}
 	}
 	return runs
+}
+
+// isNestedCallTransformation reports whether a step of kind is a call not
+// already in a pipe: a unary or curried call, `f(x)` or `Effect.map(f)(x)`, or
+// a dual applied to its data first or last, `Effect.map(x, f)` or
+// `Layer.effect(Tag, x)`. These are the steps the rule counts.
+func isNestedCallTransformation(kind typeparser.TransformationKind) bool {
+	switch kind {
+	case typeparser.TransformationKindCall, typeparser.TransformationKindDataFirst, typeparser.TransformationKindDataLast:
+		return true
+	}
+	return false
 }
 
 // isOverloadedPointFreeCall reports whether t is a call with no arguments of
