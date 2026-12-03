@@ -57,7 +57,23 @@ impl TypeParser<'_> {
     }
 }
 
-// go: internal/typeparser/vitest_api.go:34 referenceNodeName 7832e313434e8f1e
+impl TypeParser<'_> {
+    // go: internal/typeparser/vitest_api.go:38 TypeParser.IsNodeReferenceToAnyVitestModule 849ab3cb2d52c162
+    // IsNodeReferenceToAnyVitestModule reports whether node resolves to a symbol
+    // declared in @vitest/runner, vitest or @effect/vitest. When it is false,
+    // IsNodeReferenceToVitestApi and IsNodeReferenceToEffectVitestApi are false for
+    // every member name, so a caller testing many names can ask this once first.
+    pub fn is_node_reference_to_any_vitest_module(&mut self, node: P<Node>) -> bool {
+        let Some(sym) = self.reference_symbol_at_node(node) else {
+            return false;
+        };
+        self.symbol_has_declaration_in_module_cached(sym, &VITEST_RUNNER_PACKAGE_DESCRIPTOR)
+            || self.symbol_has_declaration_in_module_cached(sym, &VITEST_PACKAGE_DESCRIPTOR)
+            || self.symbol_has_declaration_in_module_cached(sym, &EFFECT_VITEST_PACKAGE_DESCRIPTOR)
+    }
+}
+
+// go: internal/typeparser/vitest_api.go:48 referenceNodeName 7832e313434e8f1e
 pub(crate) fn reference_node_name(node: Option<P<Node>>) -> &'static str {
     let Some(node) = node else {
         return "";

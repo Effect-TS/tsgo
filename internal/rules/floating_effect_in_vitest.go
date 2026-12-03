@@ -146,6 +146,11 @@ func matchVitestCallee(tp *typeparser.TypeParser, node *ast.Node) (vitestRoot, [
 }
 
 func matchVitestRoot(tp *typeparser.TypeParser, node *ast.Node) vitestRoot {
+	// One reference lookup rules out the callees that are not Vitest APIs
+	// before the lookups per name below.
+	if !tp.IsNodeReferenceToAnyVitestModule(node) {
+		return vitestRoot{}
+	}
 	for _, name := range []string{"it", "test"} {
 		if tp.IsNodeReferenceToVitestApi(node, name) {
 			return vitestRoot{name: name}

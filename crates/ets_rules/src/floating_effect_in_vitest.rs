@@ -150,8 +150,13 @@ pub(crate) fn match_vitest_callee(
     (VitestRoot::default(), Vec::new())
 }
 
-// go: internal/rules/floating_effect_in_vitest.go:148 matchVitestRoot b9c247f8743ede84
+// go: internal/rules/floating_effect_in_vitest.go:148 matchVitestRoot 9be5494243e61fe7
 pub(crate) fn match_vitest_root(tp: &mut TypeParser<'_>, node: P<Node>) -> VitestRoot {
+    // One reference lookup rules out the callees that are not Vitest APIs
+    // before the lookups per name below.
+    if !tp.is_node_reference_to_any_vitest_module(node) {
+        return VitestRoot::default();
+    }
     for name in ["it", "test"] {
         if tp.is_node_reference_to_vitest_api(node, name) {
             return VitestRoot { name, effect_vitest: false };
@@ -168,7 +173,7 @@ pub(crate) fn match_vitest_root(tp: &mut TypeParser<'_>, node: P<Node>) -> Vites
     VitestRoot::default()
 }
 
-// go: internal/rules/floating_effect_in_vitest.go:165 classifyVitestCallback 5cc74556d6c66a19
+// go: internal/rules/floating_effect_in_vitest.go:170 classifyVitestCallback 5cc74556d6c66a19
 pub(crate) fn classify_vitest_callback(root: VitestRoot, members: &[&str]) -> VitestCallbackKind {
     if root.name.is_empty() {
         return VitestCallbackKind::None;
@@ -197,7 +202,7 @@ pub(crate) fn classify_vitest_callback(root: VitestRoot, members: &[&str]) -> Vi
     VitestCallbackKind::Test
 }
 
-// go: internal/rules/floating_effect_in_vitest.go:194 vitestCallbackReturnsEffect 0040075109cb5021
+// go: internal/rules/floating_effect_in_vitest.go:199 vitestCallbackReturnsEffect 0040075109cb5021
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub(crate) fn vitest_callback_returns_effect(tp: &mut TypeParser<'_>, callback: P<Node>) -> bool {
@@ -221,7 +226,7 @@ pub(crate) fn vitest_callback_returns_effect(tp: &mut TypeParser<'_>, callback: 
     false
 }
 
-// go: internal/rules/floating_effect_in_vitest.go:212 vitestReturnTypeContainsEffect d1d8e0e6597e9e86
+// go: internal/rules/floating_effect_in_vitest.go:217 vitestReturnTypeContainsEffect d1d8e0e6597e9e86
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 #[expect(

@@ -31,6 +31,20 @@ func (tp *TypeParser) IsNodeReferenceToEffectVitestApi(node *ast.Node, memberNam
 	return tp.IsNodeReferenceToModuleExport(node, effectVitestPackageDescriptor, memberName)
 }
 
+// IsNodeReferenceToAnyVitestModule reports whether node resolves to a symbol
+// declared in @vitest/runner, vitest or @effect/vitest. When it is false,
+// IsNodeReferenceToVitestApi and IsNodeReferenceToEffectVitestApi are false for
+// every member name, so a caller testing many names can ask this once first.
+func (tp *TypeParser) IsNodeReferenceToAnyVitestModule(node *ast.Node) bool {
+	sym := tp.ReferenceSymbolAtNode(node)
+	if sym == nil {
+		return false
+	}
+	return tp.symbolHasDeclarationInModuleCached(sym, vitestRunnerPackageDescriptor) ||
+		tp.symbolHasDeclarationInModuleCached(sym, vitestPackageDescriptor) ||
+		tp.symbolHasDeclarationInModuleCached(sym, effectVitestPackageDescriptor)
+}
+
 func referenceNodeName(node *ast.Node) string {
 	if node == nil {
 		return ""
