@@ -898,3 +898,37 @@ export declare function f(x: I["value"]): void`},
 		})
 	}
 }
+
+// A namespace re-export inspects every member of the module in one export
+// analysis. Each member gets its own work and guard budget, as it would as a
+// direct export: with one budget for all members, a late member found no
+// budget left when the earlier members' surfaces were not already in the
+// per-checker shared caches, so the finding depended on which files the
+// checker had analyzed first.
+func TestApiStabilityLeakNamespaceMembersHaveOwnBudget(t *testing.T) {
+	t.Parallel()
+
+	var members strings.Builder
+	members.WriteString("/** @stability experimental */\ninterface E { value: string }\n")
+	for member := range 120 {
+		fmt.Fprintf(&members, "export declare const m%03d: {", member)
+		for property := range 200 {
+			fmt.Fprintf(&members, " p%d: string;", property)
+		}
+		members.WriteString(" }\n")
+	}
+	members.WriteString("export declare const zz: { value: E }\n")
+	files := map[string]string{
+		"mod.ts":  members.String(),
+		"test.ts": "export * as M from \"./mod.js\"\n",
+	}
+
+	for _, prime := range []bool{false, true} {
+		ruleCtx, done := compileApiStabilityFilesPrimed(t, files, prime)
+		messages := runApiStabilityMessages(t, ruleCtx)
+		done()
+		if !containsApiStabilityMessage(t, messages, "exposes `E`") {
+			t.Errorf("primed=%v: the last namespace member's leak is missing: %v", prime, messages)
+		}
+	}
+}
