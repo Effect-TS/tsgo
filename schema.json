@@ -2874,6 +2874,11 @@
           "default": "off",
           "description": "Suggests Effect Array APIs for native array member references, with semantic caveats"
         },
+        "preferEffectNumber": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Suggests effect/Number APIs for hand-written numeric code: clamp, round, sums and products, steps, comparators, range checks and safe division"
+        },
         "preferEffectRecord": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",

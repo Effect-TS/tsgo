@@ -1,0 +1,17 @@
+=== Metadata ===
+Effect version: 4.1.2
+
+/.src/preferEffectNumber_preview.ts(6,23): warning TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+
+
+==== /.src/preferEffectNumber_preview.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import * as Num from "effect/Number"
+    
+    declare const percent: number
+    export const native = Math.min(100, Math.max(0, percent))
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+    export const preferred = Num.clamp(percent, { minimum: 0, maximum: 100 })
+    

@@ -8,12 +8,13 @@ use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_shim::ls::CodeAction;
 use ets_shim::printer::{AutoGenerateOptions, GeneratedIdentifierFlags};
 use ets_shim::scanner;
+use ets_typeparser::is_side_effect_free_expression;
 use rustc_hash::FxHashMap;
 
 /// Rust-only: the fixable's diagnostic message (Go spells it out in `ErrorCodes`).
 static MESSAGE: &Message = &tsdiag::THIS_YIELD_ASTERISK_IS_USED_AS_A_CALL_ARGUMENT_YIELD_IT_INTO_A_CONST_FIRST_OR_MAP_THE_EFFECT_SO_RUNNING_THE_EFFECT_AND_BUILDING_THE_CALL_STAY_SEPARATE_STEPS_EFFECT_YIELD_IN_CALL_ARGUMENT;
 
-// go: internal/fixables/yield_in_call_argument.go:18 YieldInCallArgumentFix 3a26dafd20b6ef4e
+// go: internal/fixables/yield_in_call_argument.go:19 YieldInCallArgumentFix 3a26dafd20b6ef4e
 pub static YIELD_IN_CALL_ARGUMENT_FIX: LazyLock<Fixable> = LazyLock::new(|| Fixable {
     name: "yieldInCallArgument",
     description: "Hoist yield* into a const",
@@ -22,7 +23,7 @@ pub static YIELD_IN_CALL_ARGUMENT_FIX: LazyLock<Fixable> = LazyLock::new(|| Fixa
     run: run_yield_in_call_argument_fix,
 });
 
-// go: internal/fixables/yield_in_call_argument.go:28 runYieldInCallArgumentFix 4fd6ccfba608445f
+// go: internal/fixables/yield_in_call_argument.go:29 runYieldInCallArgumentFix 4fd6ccfba608445f
 fn run_yield_in_call_argument_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAction> {
     let sf = ctx.source_file;
     let matches = ets_rules::analyze_yield_in_call_argument(&mut ctx.type_parser, sf);
@@ -92,7 +93,7 @@ fn run_yield_in_call_argument_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAction> 
     Vec::new()
 }
 
-// go: internal/fixables/yield_in_call_argument.go:81 yieldInCallArgumentMatchAt 9aaf7408d4cbe738
+// go: internal/fixables/yield_in_call_argument.go:82 yieldInCallArgumentMatchAt 9aaf7408d4cbe738
 // yieldInCallArgumentMatchAt picks the match whose location is exactly span,
 // falling back to the first overlapping one. The exact match comes first because
 // a nested yield* such as f(yield* g(yield* x)) lies inside the outer range.
@@ -108,7 +109,7 @@ fn yield_in_call_argument_match_at(
     matches.iter().find(|m| m.location.intersects(span) || span.contained_by(m.location))
 }
 
-// go: internal/fixables/yield_in_call_argument.go:97 yieldInCallArgumentVerbs 0d344c5ad43828a4
+// go: internal/fixables/yield_in_call_argument.go:98 yieldInCallArgumentVerbs 0d344c5ad43828a4
 // yieldInCallArgumentVerbs maps a leading verb of the yielded name to its past
 // participle, so `load` becomes `loaded` and `fetchUser` becomes `fetchedUser`.
 static YIELD_IN_CALL_ARGUMENT_VERBS: LazyLock<FxHashMap<&'static str, &'static str>> =
@@ -116,7 +117,7 @@ static YIELD_IN_CALL_ARGUMENT_VERBS: LazyLock<FxHashMap<&'static str, &'static s
         FxHashMap::from_iter([("load", "loaded"), ("fetch", "fetched"), ("build", "built")])
     });
 
-// go: internal/fixables/yield_in_call_argument.go:106 yieldInCallArgumentName c099258f00d1e09e
+// go: internal/fixables/yield_in_call_argument.go:107 yieldInCallArgumentName c099258f00d1e09e
 // yieldInCallArgumentName picks the base of the hoisted const name from the
 // yielded expression: its identifier or last property name, with a leading verb
 // turned into a participle, falling back to `value`.
@@ -158,14 +159,14 @@ fn yield_in_call_argument_name(operand: P<Node>) -> String {
 /// Rust-only: Go's `unicode.IsLower`, as tsrs's `autoimport` port spells it. Go's table is the `Ll` category;
 /// Rust's `char::is_lowercase` is the `Lowercase` property (`Ll` plus `Other_Lowercase`), which differs only for a few
 /// modifier letters and symbols. ASCII, which the verb table is written in, is exact.
-fn go_unicode_is_lower(r: char) -> bool {
+pub(crate) fn go_unicode_is_lower(r: char) -> bool {
     if r.is_ascii() {
         return r.is_ascii_lowercase();
     }
     r.is_lowercase()
 }
 
-// go: internal/fixables/yield_in_call_argument.go:138 yieldInCallArgumentHoistAnchor df8ab9f25c95dfc9
+// go: internal/fixables/yield_in_call_argument.go:139 yieldInCallArgumentHoistAnchor df8ab9f25c95dfc9
 // yieldInCallArgumentHoistAnchor returns the statement before which the yield*
 // argument can be hoisted without changing what runs before the effect, or nil.
 // It climbs from the argument through an allowlist of parent kinds; everything
@@ -186,7 +187,7 @@ fn yield_in_call_argument_hoist_anchor(arg: P<Node>) -> Option<P<Node>> {
     yield_in_call_argument_finalize_anchor(anchor)
 }
 
-// go: internal/fixables/yield_in_call_argument.go:158 yieldInCallArgumentHoistStep 72c201a66a81b6b2
+// go: internal/fixables/yield_in_call_argument.go:159 yieldInCallArgumentHoistStep 8b68492ff69d1522
 // yieldInCallArgumentHoistStep decides one step of the climb from child to its
 // parent p: climb on, stop at p as the statement (or the single const
 // declaration) to hoist before, or quit because hoisting could change what runs
@@ -203,7 +204,7 @@ fn yield_in_call_argument_hoist_step(p: P<Node>, child: P<Node>) -> FindAncestor
                 return FindAncestorResult::False;
             }
             if p.flags().intersects(NodeFlags::OptionalChain)
-                || !yield_in_call_argument_is_side_effect_free(expression)
+                || !is_side_effect_free_expression(expression)
             {
                 return FindAncestorResult::Quit;
             }
@@ -211,7 +212,7 @@ fn yield_in_call_argument_hoist_step(p: P<Node>, child: P<Node>) -> FindAncestor
                 if argument == child {
                     break;
                 }
-                if !yield_in_call_argument_is_side_effect_free(argument) {
+                if !is_side_effect_free_expression(argument) {
                     return FindAncestorResult::Quit;
                 }
             }
@@ -227,7 +228,7 @@ fn yield_in_call_argument_hoist_step(p: P<Node>, child: P<Node>) -> FindAncestor
             let expression = p.expression().expect("an element access has an expression");
             if child != expression
                 && (p.flags().intersects(NodeFlags::OptionalChain)
-                    || !yield_in_call_argument_is_side_effect_free(expression))
+                    || !is_side_effect_free_expression(expression))
             {
                 return FindAncestorResult::Quit;
             }
@@ -243,7 +244,7 @@ fn yield_in_call_argument_hoist_step(p: P<Node>, child: P<Node>) -> FindAncestor
                 || operator == Kind::BarBarToken
                 || operator == Kind::QuestionQuestionToken
                 || ast::is_logical_or_coalescing_assignment_operator(operator)
-                || !yield_in_call_argument_is_side_effect_free(binary.left())
+                || !is_side_effect_free_expression(binary.left())
             {
                 return FindAncestorResult::Quit;
             }
@@ -282,7 +283,7 @@ fn yield_in_call_argument_hoist_step(p: P<Node>, child: P<Node>) -> FindAncestor
     }
 }
 
-// go: internal/fixables/yield_in_call_argument.go:225 yieldInCallArgumentFinalizeAnchor 6655bd2c7ae49357
+// go: internal/fixables/yield_in_call_argument.go:226 yieldInCallArgumentFinalizeAnchor 6655bd2c7ae49357
 // yieldInCallArgumentFinalizeAnchor accepts a statement only when it sits in a
 // statement list, so a const can be inserted right before it.
 fn yield_in_call_argument_finalize_anchor(statement: P<Node>) -> Option<P<Node>> {
@@ -290,34 +291,5 @@ fn yield_in_call_argument_finalize_anchor(statement: P<Node>) -> Option<P<Node>>
     match parent.kind() {
         Kind::Block | Kind::CaseClause | Kind::DefaultClause => Some(statement),
         _ => None,
-    }
-}
-
-// go: internal/fixables/yield_in_call_argument.go:238 yieldInCallArgumentIsSideEffectFree cdcd23d12fe7c18b
-// yieldInCallArgumentIsSideEffectFree reports whether evaluating node cannot run
-// code: identifiers, literals and non-optional property accesses on them.
-fn yield_in_call_argument_is_side_effect_free(node: P<Node>) -> bool {
-    let node = ast::skip_parentheses(node);
-    match node.kind() {
-        Kind::Identifier
-        | Kind::StringLiteral
-        | Kind::NumericLiteral
-        | Kind::BigIntLiteral
-        | Kind::NoSubstitutionTemplateLiteral
-        | Kind::RegularExpressionLiteral
-        | Kind::TrueKeyword
-        | Kind::FalseKeyword
-        | Kind::NullKeyword => true,
-        Kind::PrefixUnaryExpression => {
-            let prefix = node.as_prefix_unary_expression();
-            prefix.operator() == Kind::MinusToken && prefix.operand().kind() == Kind::NumericLiteral
-        }
-        Kind::PropertyAccessExpression => {
-            !node.flags().intersects(NodeFlags::OptionalChain)
-                && yield_in_call_argument_is_side_effect_free(
-                    node.expression().expect("a property access has an expression"),
-                )
-        }
-        _ => false,
     }
 }

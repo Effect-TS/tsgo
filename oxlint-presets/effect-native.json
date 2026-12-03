@@ -27,6 +27,7 @@
     "effecttsgo/new-promise": "warn",
     "effecttsgo/node-builtin-import": "warn",
     "effecttsgo/prefer-effect-array": "warn",
+    "effecttsgo/prefer-effect-number": "warn",
     "effecttsgo/prefer-effect-record": "warn",
     "effecttsgo/prefer-effect-string": "warn",
     "effecttsgo/process-env": "warn",

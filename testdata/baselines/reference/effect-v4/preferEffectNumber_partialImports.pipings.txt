@@ -1,0 +1,15 @@
+==== /.src/preferEffectNumber_partialImports.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 14:19 - 14:41
+Node: Num.sum(total, count)
+Node Kind: KindCallExpression
+
+Subject: total
+Subject Type: number
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.sum
+      args: [count]
+      outType: number

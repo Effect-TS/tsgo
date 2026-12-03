@@ -81,7 +81,7 @@ impl TypeParser<'_> {
         )
     }
 
-    // go: internal/typeparser/data_first_signature.go:54 TypeParser.parseDataFirstOrLastCall afb5d0160aef21b4
+    // go: internal/typeparser/data_first_signature.go:54 TypeParser.parseDataFirstOrLastCall da950cc29ae4dc14
     // Rust: Go's `call` argument is `node.AsCallExpression()`.
     pub(crate) fn parse_data_first_or_last_call(
         &mut self,
@@ -124,90 +124,163 @@ impl TypeParser<'_> {
             }
         }
 
-        let mut matched: Option<ParsedDataFirstOrLastCall> = None;
-        for subject_index in subject_indexes {
-            let args = omit_arg_at(arguments, subject_index);
-            let witness_args = args.clone();
-            let witness = new_lazy(move |tp| {
-                let subject_type = tp.get_type_at_location(arguments[subject_index])?;
-                let mut argument_types = Vec::with_capacity(witness_args.len());
-                for &arg in &witness_args {
-                    argument_types.push(tp.get_type_at_location(arg));
-                }
-                Some(Arc::new(PipeableSignatureWitness {
-                    argument_types,
-                    subject_type: Some(subject_type),
-                }))
-            });
+        // Rust: Go's `sameDual` closure; it takes the parser, which `matchWith` holds.
+        let same_dual = |tp: &mut TypeParser<'_>, candidate: P<Signature>| -> bool {
+            if resolved_symbol.is_none() {
+                return true;
+            }
+            let Some(candidate_declaration) =
+                raw_signature(Some(candidate)).and_then(|s| s.declaration())
+            else {
+                return false;
+            };
+            let candidate_symbol = get_symbol_of_declaration(tp.checker, candidate_declaration);
+            candidate_symbol.is_some()
+                && get_symbol_if_same_reference(tp.checker, resolved_symbol, candidate_symbol)
+                    .is_some()
+                || is_sibling_intersection_constituent(
+                    resolved_declaration,
+                    Some(candidate_declaration),
+                )
+        };
 
-            for &candidate in candidates {
-                if resolved_symbol.is_some() {
-                    let Some(candidate_declaration) =
-                        raw_signature(Some(candidate)).and_then(|s| s.declaration())
-                    else {
-                        continue;
-                    };
-                    let candidate_symbol =
-                        get_symbol_of_declaration(self.checker, candidate_declaration);
-                    if candidate_symbol.is_none()
-                        || get_symbol_if_same_reference(
-                            self.checker,
-                            resolved_symbol,
-                            candidate_symbol,
-                        )
-                        .is_none()
-                    {
-                        continue;
+        // Rust: Go's `matchWith` closure, with the parser as its first argument.
+        let match_with = |tp: &mut TypeParser<'_>,
+                          data_first: P<Signature>|
+         -> (Option<ParsedDataFirstOrLastCall>, bool) {
+            let mut matched: Option<ParsedDataFirstOrLastCall> = None;
+            for &subject_index in &subject_indexes {
+                let args = omit_arg_at(arguments, subject_index);
+                let witness_args = args.clone();
+                let witness = new_lazy(move |tp| {
+                    let subject_type = tp.get_type_at_location(arguments[subject_index])?;
+                    let mut argument_types = Vec::with_capacity(witness_args.len());
+                    for &arg in &witness_args {
+                        argument_types.push(tp.get_type_at_location(arg));
                     }
-                }
-                if pipeable_signature_shape(
-                    self,
-                    Some(resolved),
-                    Some(candidate),
-                    subject_index as i64,
-                ) == PipeableShapeMatch::Mismatch
-                {
-                    continue;
-                }
-                let Some(witness_value) = Lazy::get(Some(&witness), self) else {
-                    break;
-                };
-                if !matches_pipeable_signature(
-                    self,
-                    Some(resolved),
-                    Some(candidate),
-                    subject_index as i64,
-                    Some(&witness_value),
-                ) {
-                    continue;
-                }
-
-                if let Some(previous) = matched.take_if(|m| m.subject_index != subject_index) {
-                    if previous.subject_index < resolved.parameters().len()
-                        && is_likely_self_parameter(Some(
-                            resolved.parameters()[previous.subject_index],
-                        ))
-                    {
-                        return Some(previous);
-                    }
-                    return None;
-                }
-                matched = Some(ParsedDataFirstOrLastCall {
-                    node,
-                    callee: call.expression(),
-                    subject: arguments[subject_index],
-                    args,
-                    subject_index,
+                    Some(Arc::new(PipeableSignatureWitness {
+                        argument_types,
+                        subject_type: Some(subject_type),
+                    }))
                 });
-                break;
+
+                for &candidate in candidates {
+                    if !same_dual(tp, candidate) {
+                        continue;
+                    }
+                    if pipeable_signature_shape(
+                        tp,
+                        Some(data_first),
+                        Some(candidate),
+                        subject_index as i64,
+                    ) == PipeableShapeMatch::Mismatch
+                    {
+                        continue;
+                    }
+                    let Some(witness_value) = Lazy::get(Some(&witness), tp) else {
+                        break;
+                    };
+                    if !matches_pipeable_signature(
+                        tp,
+                        Some(data_first),
+                        Some(candidate),
+                        subject_index as i64,
+                        Some(&witness_value),
+                    ) {
+                        continue;
+                    }
+
+                    if let Some(previous) = matched.take_if(|m| m.subject_index != subject_index) {
+                        if previous.subject_index < data_first.parameters().len()
+                            && is_likely_self_parameter(Some(
+                                data_first.parameters()[previous.subject_index],
+                            ))
+                        {
+                            return (Some(previous), true);
+                        }
+                        return (None, true);
+                    }
+                    matched = Some(ParsedDataFirstOrLastCall {
+                        node,
+                        callee: call.expression(),
+                        subject: arguments[subject_index],
+                        args,
+                        subject_index,
+                    });
+                    break;
+                }
+            }
+            (matched, false)
+        };
+
+        let (matched, decided) = match_with(self, resolved);
+        if matched.is_some() || decided {
+            return matched;
+        }
+        // The resolved overload is not always the data-first form that pairs with
+        // the pipeable overload: Array.sort declares a NonEmptyReadonlyArray
+        // overload before the Iterable one, and overload resolution picks the
+        // first when the call does not type-check. For a `self`-named subject,
+        // try the other overloads of the same dual with the same parameter list
+        // length; the call-site witness still has to fit the pipeable overload.
+        let params = resolved.parameters();
+        if params.is_empty() || !is_likely_self_parameter(Some(params[0])) {
+            return None;
+        }
+        let resolved_raw = raw_signature(Some(resolved));
+        for &alternative in candidates {
+            if raw_signature(Some(alternative)) == resolved_raw
+                || !same_dual(self, alternative)
+                || alternative.parameters().len() != resolved.parameters().len()
+                || alternative.has_rest_parameter() != resolved.has_rest_parameter()
+                || !is_likely_self_parameter(Some(alternative.parameters()[0]))
+            {
+                continue;
+            }
+            let (matched, decided) = match_with(self, alternative);
+            if matched.is_some() || decided {
+                return matched;
             }
         }
-
-        matched
+        None
     }
 }
 
-// go: internal/typeparser/data_first_signature.go:154 MatchesPipeableSignature aad36ce5e7b9bb79
+// go: internal/typeparser/data_first_signature.go:188 isSiblingIntersectionConstituent e6831a453441d150
+// isSiblingIntersectionConstituent reports whether two signature declarations
+// are constituents of the same intersection type node, looking through
+// parenthesized types. A dual typed as an intersection of function types, as
+// Effect v4 declares Ref.update with `(<A>(f) => (self) => R) & (<A>(self, f) => R)`,
+// declares each overload with its own function type node, so the overloads do
+// not share a declaration symbol.
+pub(crate) fn is_sibling_intersection_constituent(
+    left: Option<P<Node>>,
+    right: Option<P<Node>>,
+) -> bool {
+    let left_owner = intersection_type_owner(left);
+    left_owner.is_some() && left_owner == intersection_type_owner(right)
+}
+
+// go: internal/typeparser/data_first_signature.go:193 intersectionTypeOwner ad35f3b9278d5e86
+pub(crate) fn intersection_type_owner(declaration: Option<P<Node>>) -> Option<P<Node>> {
+    let declaration = declaration?;
+    if declaration.kind() != Kind::FunctionType {
+        return None;
+    }
+    let mut parent = declaration.parent();
+    while let Some(p) = parent
+        && p.kind() == Kind::ParenthesizedType
+    {
+        parent = p.parent();
+    }
+    let parent = parent?;
+    if parent.kind() != Kind::IntersectionType {
+        return None;
+    }
+    Some(parent)
+}
+
+// go: internal/typeparser/data_first_signature.go:209 MatchesPipeableSignature aad36ce5e7b9bb79
 // MatchesPipeableSignature reports whether candidate is the pipeable form of
 // dataFirst with the parameter at subjectIndex moved into a returned unary function.
 pub fn matches_pipeable_signature(
@@ -229,7 +302,7 @@ pub fn matches_pipeable_signature(
     matches_pipeable_signature_at_call(tp, data_first, candidate, subject_index, witness)
 }
 
-// go: internal/typeparser/data_first_signature.go:167 matchesPipeableSignatureByDeclaration 7f4cb4e618ed92dd
+// go: internal/typeparser/data_first_signature.go:222 matchesPipeableSignatureByDeclaration 7f4cb4e618ed92dd
 pub(crate) fn matches_pipeable_signature_by_declaration(
     tp: &mut TypeParser<'_>,
     data_first: P<Signature>,
@@ -251,7 +324,7 @@ pub(crate) fn matches_pipeable_signature_by_declaration(
         && pipeable_signature_shapes_match(tp, Some(data_first), Some(candidate), subject_index)
 }
 
-// go: internal/typeparser/data_first_signature.go:184 matchesPipeableSignatureAtCall 335abbd3829c0df1
+// go: internal/typeparser/data_first_signature.go:239 matchesPipeableSignatureAtCall 335abbd3829c0df1
 pub(crate) fn matches_pipeable_signature_at_call(
     tp: &mut TypeParser<'_>,
     data_first: P<Signature>,
@@ -265,7 +338,7 @@ pub(crate) fn matches_pipeable_signature_at_call(
             != PipeableShapeMatch::Mismatch
 }
 
-// go: internal/typeparser/data_first_signature.go:191 argumentTypesMatchParameters bf343d1c0a71879d
+// go: internal/typeparser/data_first_signature.go:246 argumentTypesMatchParameters bf343d1c0a71879d
 pub(crate) fn argument_types_match_parameters(
     c: &mut Checker,
     args: &[Option<P<Type>>],
@@ -300,7 +373,7 @@ pub(crate) fn argument_types_match_parameters(
     true
 }
 
-// go: internal/typeparser/data_first_signature.go:215 candidateAcceptsSubject e1f29169c8a9285b
+// go: internal/typeparser/data_first_signature.go:270 candidateAcceptsSubject e1f29169c8a9285b
 pub(crate) fn candidate_accepts_subject(
     c: &mut Checker,
     candidate: Option<P<Signature>>,
@@ -325,7 +398,7 @@ pub(crate) fn candidate_accepts_subject(
     false
 }
 
-// go: internal/typeparser/data_first_signature.go:236 hasCompatibleCallShape a70bd0311fe326bb
+// go: internal/typeparser/data_first_signature.go:291 hasCompatibleCallShape a70bd0311fe326bb
 pub(crate) fn has_compatible_call_shape(
     c: &mut Checker,
     left: Option<P<Type>>,
@@ -339,7 +412,7 @@ pub(crate) fn has_compatible_call_shape(
     left_callable == right_callable
 }
 
-// go: internal/typeparser/data_first_signature.go:245 typeAcceptsArgument 5b927248530928b3
+// go: internal/typeparser/data_first_signature.go:300 typeAcceptsArgument 5b927248530928b3
 pub(crate) fn type_accepts_argument(
     c: &mut Checker,
     argument: Option<P<Type>>,
@@ -357,7 +430,7 @@ pub(crate) fn type_accepts_argument(
         || c.is_type_assignable_to(argument, parameter)
 }
 
-// go: internal/typeparser/data_first_signature.go:256 sameShallowTypeOrigin ddee47897b1d1fe6
+// go: internal/typeparser/data_first_signature.go:311 sameShallowTypeOrigin ddee47897b1d1fe6
 pub(crate) fn same_shallow_type_origin(
     c: &mut Checker,
     left: Option<P<Type>>,
@@ -404,7 +477,7 @@ pub(crate) fn same_shallow_type_origin(
     left.flags() == right.flags() && left.flags().intersects(TypeFlags::Singleton)
 }
 
-// go: internal/typeparser/data_first_signature.go:284 sameSymbolReference 4dcf04f307e4dade
+// go: internal/typeparser/data_first_signature.go:339 sameSymbolReference 4dcf04f307e4dade
 pub(crate) fn same_symbol_reference(
     c: &mut Checker,
     left: Option<P<Symbol>>,
@@ -413,7 +486,7 @@ pub(crate) fn same_symbol_reference(
     left.is_some() && right.is_some() && get_symbol_if_same_reference(c, left, right).is_some()
 }
 
-// go: internal/typeparser/data_first_signature.go:288 isLikelySelfParameter 8ef23c8d4686debe
+// go: internal/typeparser/data_first_signature.go:343 isLikelySelfParameter 8ef23c8d4686debe
 pub(crate) fn is_likely_self_parameter(sym: Option<P<Symbol>>) -> bool {
     let Some(sym) = sym else {
         return false;
@@ -431,7 +504,7 @@ fn go_to_lower(s: &str) -> String {
         .collect()
 }
 
-// go: internal/typeparser/data_first_signature.go:296 omitArgAt a7472eff4597285f
+// go: internal/typeparser/data_first_signature.go:351 omitArgAt a7472eff4597285f
 pub(crate) fn omit_arg_at(nodes: &[P<Node>], index: usize) -> Vec<P<Node>> {
     let mut result = Vec::with_capacity(nodes.len().saturating_sub(1));
     for (i, &node) in nodes.iter().enumerate() {

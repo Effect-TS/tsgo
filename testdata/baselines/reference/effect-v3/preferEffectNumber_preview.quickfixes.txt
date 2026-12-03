@@ -1,0 +1,27 @@
+=== Quick Fix Inventory ===
+
+[D1] (7:23-7:58) TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.clamp"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Replace with Num.clamp" ===
+
+--- file:///.src/preferEffectNumber_preview.ts ---
+// @effect-v3
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+declare const percent: number
+export const native = Num.clamp(percent, { minimum: 0, maximum: 100 })
+export const preferred = Num.clamp(percent, { minimum: 0, maximum: 100 })
+

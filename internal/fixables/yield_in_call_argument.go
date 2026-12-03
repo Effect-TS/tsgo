@@ -7,6 +7,7 @@ import (
 	"github.com/effect-ts/tsgo/internal/fixable"
 	"github.com/effect-ts/tsgo/internal/rewriter"
 	"github.com/effect-ts/tsgo/internal/rules"
+	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/microsoft/TypeScript/tsc/shim/core"
 	tsdiag "github.com/microsoft/TypeScript/tsc/shim/diagnostics"
@@ -163,14 +164,14 @@ func yieldInCallArgumentHoistStep(p *ast.Node, child *ast.Node) ast.FindAncestor
 		if child == p.Expression() {
 			return ast.FindAncestorFalse
 		}
-		if p.Flags&ast.NodeFlagsOptionalChain != 0 || !yieldInCallArgumentIsSideEffectFree(p.Expression()) {
+		if p.Flags&ast.NodeFlagsOptionalChain != 0 || !typeparser.IsSideEffectFreeExpression(p.Expression()) {
 			return ast.FindAncestorQuit
 		}
 		for _, argument := range p.Arguments() {
 			if argument == child {
 				break
 			}
-			if !yieldInCallArgumentIsSideEffectFree(argument) {
+			if !typeparser.IsSideEffectFreeExpression(argument) {
 				return ast.FindAncestorQuit
 			}
 		}
@@ -181,7 +182,7 @@ func yieldInCallArgumentHoistStep(p *ast.Node, child *ast.Node) ast.FindAncestor
 		}
 		return ast.FindAncestorFalse
 	case ast.KindElementAccessExpression:
-		if child != p.Expression() && (p.Flags&ast.NodeFlagsOptionalChain != 0 || !yieldInCallArgumentIsSideEffectFree(p.Expression())) {
+		if child != p.Expression() && (p.Flags&ast.NodeFlagsOptionalChain != 0 || !typeparser.IsSideEffectFreeExpression(p.Expression())) {
 			return ast.FindAncestorQuit
 		}
 		return ast.FindAncestorFalse
@@ -192,7 +193,7 @@ func yieldInCallArgumentHoistStep(p *ast.Node, child *ast.Node) ast.FindAncestor
 		}
 		operator := binary.OperatorToken.Kind
 		if operator == ast.KindAmpersandAmpersandToken || operator == ast.KindBarBarToken || operator == ast.KindQuestionQuestionToken ||
-			ast.IsLogicalOrCoalescingAssignmentOperator(operator) || !yieldInCallArgumentIsSideEffectFree(binary.Left) {
+			ast.IsLogicalOrCoalescingAssignmentOperator(operator) || !typeparser.IsSideEffectFreeExpression(binary.Left) {
 			return ast.FindAncestorQuit
 		}
 		return ast.FindAncestorFalse
@@ -231,23 +232,4 @@ func yieldInCallArgumentFinalizeAnchor(statement *ast.Node) *ast.Node {
 		return statement
 	}
 	return nil
-}
-
-// yieldInCallArgumentIsSideEffectFree reports whether evaluating node cannot run
-// code: identifiers, literals and non-optional property accesses on them.
-func yieldInCallArgumentIsSideEffectFree(node *ast.Node) bool {
-	node = ast.SkipParentheses(node)
-	switch node.Kind {
-	case ast.KindIdentifier,
-		ast.KindStringLiteral, ast.KindNumericLiteral, ast.KindBigIntLiteral,
-		ast.KindNoSubstitutionTemplateLiteral, ast.KindRegularExpressionLiteral,
-		ast.KindTrueKeyword, ast.KindFalseKeyword, ast.KindNullKeyword:
-		return true
-	case ast.KindPrefixUnaryExpression:
-		prefix := node.AsPrefixUnaryExpression()
-		return prefix.Operator == ast.KindMinusToken && prefix.Operand.Kind == ast.KindNumericLiteral
-	case ast.KindPropertyAccessExpression:
-		return node.Flags&ast.NodeFlagsOptionalChain == 0 && yieldInCallArgumentIsSideEffectFree(node.Expression())
-	}
-	return false
 }

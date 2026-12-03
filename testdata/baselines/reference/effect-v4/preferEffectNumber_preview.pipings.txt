@@ -1,0 +1,15 @@
+==== /.src/preferEffectNumber_preview.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 7:25 - 7:74
+Node: Num.clamp(percent, { minimum: 0, maximum: 100 })
+Node Kind: KindCallExpression
+
+Subject: percent
+Subject Type: number
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.clamp
+      args: [{ minimum: 0, maximum: 100 }]
+      outType: number

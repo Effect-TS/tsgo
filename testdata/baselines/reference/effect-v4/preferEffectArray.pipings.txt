@@ -1,4 +1,4 @@
-==== /.src/preferEffectArray.ts (64 flows) ====
+==== /.src/preferEffectArray.ts (65 flows) ====
 
 === Piping Flow ===
 Location: 8:27 - 9:19
@@ -698,6 +698,20 @@ Transformations (1):
   [0] kind: call
       callee: A.reverse
       args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 105:14 - 106:25
+Node: A.sort(xs, Order.Number)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: A.sort
+      args: [Order.Number]
       outType: number[]
 
 === Piping Flow ===

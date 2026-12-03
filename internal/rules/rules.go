@@ -67,6 +67,7 @@ var All = []rule.Rule{
 	PreferEffectArray,
 	PreferEffectRecord,
 	PreferEffectString,
+	PreferEffectNumber,
 	PreferNamespaceImport,
 	PreferBarrelImport,
 	GlobalTimers,

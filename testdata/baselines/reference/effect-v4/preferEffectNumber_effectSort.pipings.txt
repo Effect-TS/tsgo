@@ -1,0 +1,113 @@
+==== /.src/preferEffectNumber_effectSort.ts (8 flows) ====
+
+=== Piping Flow ===
+Location: 16:23 - 16:87
+Node: Arr.sort(values, (left: number, right: number) => right - left)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [(left: number, right: number) => right - left]
+      outType: [number, ...number[]]
+
+=== Piping Flow ===
+Location: 18:25 - 18:75
+Node: Arr.sort(values, (a: number, b: number) => a - b)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [(a: number, b: number) => a - b]
+      outType: [number, ...number[]]
+
+=== Piping Flow ===
+Location: 20:21 - 20:77
+Node: pipe(values, Arr.sort((a: number, b: number) => a - b))
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Arr.sort
+      args: [(a: number, b: number) => a - b]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 22:24 - 22:87
+Node: pipeableValues.pipe(Arr.sort((a: number, b: number) => a - b))
+Node Kind: KindCallExpression
+
+Subject: pipeableValues
+Subject Type: number[] & Pipeable
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Arr.sort
+      args: [(a: number, b: number) => a - b]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 25:23 - 25:51
+Node: Arr.sort(values, Num.Order)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [Num.Order]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 26:30 - 26:70
+Node: Arr.sort(values, Order.flip(Num.Order))
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [Order.flip(Num.Order)]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 26:47 - 26:69
+Node: Order.flip(Num.Order)
+Node Kind: KindCallExpression
+
+Subject: Num.Order
+Subject Type: Order<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Order.flip
+      args: (constant)
+      outType: Order<number>
+
+=== Piping Flow ===
+Location: 28:24 - 28:87
+Node: Arr.sort(words, (a: string, b: string) => a.length - b.length)
+Node Kind: KindCallExpression
+
+Subject: words
+Subject Type: string[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [(a: string, b: string) => a.length - b.length]
+      outType: [string, ...string[]]

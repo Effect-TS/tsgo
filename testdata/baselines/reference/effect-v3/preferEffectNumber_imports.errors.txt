@@ -1,0 +1,45 @@
+=== Metadata ===
+Effect version: 3.19.19
+
+/.src/preferEffectNumber_imports.ts(17,24): warning TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+/.src/preferEffectNumber_imports.ts(22,24): warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+/.src/preferEffectNumber_imports.ts(27,43): warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+
+
+==== /.src/preferEffectNumber_imports.ts (3 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import { Effect } from "effect"
+    
+    // Effect v3 has no Order.flip: a descending comparator becomes Order.reverse(Num.Order).
+    declare const value: number
+    declare const count: number
+    declare const total: number
+    declare const values: Array<number>
+    
+    // No effect/Number, effect/Option or effect/Order namespace is imported here:
+    // the fix adds each missing namespace import, one import per namespace, in the same fix.
+    
+    // MUST TRIGGER (clamp), fix adds `import * as Num from "effect/Number"`:
+    // Num.clamp(value, { minimum: 0, maximum: 10 })
+    export const clamped = Math.min(10, Math.max(0, value))
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+    
+    // MUST TRIGGER (divide), fix adds `import * as Num from "effect/Number"` and
+    // `import * as Opt from "effect/Option"`:
+    // Opt.getOrElse(Num.divide(total, count), () => 0)
+    export const average = count === 0 ? 0 : total / count
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+    
+    // MUST TRIGGER (order), fix adds `import * as Num from "effect/Number"` and
+    // `import * as Order from "effect/Order"`:
+    // values.toSorted(Order.reverse(Num.Order))
+    export const descending = values.toSorted((a, b) => b - a)
+                                              ~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+    
+    export const program = Effect.succeed(clamped)
+    

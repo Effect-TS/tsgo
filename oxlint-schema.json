@@ -2605,6 +2605,9 @@
         "effecttsgo/prefer-effect-array": {
           "$ref": "#/definitions/RuleNoConfig"
         },
+        "effecttsgo/prefer-effect-number": {
+          "$ref": "#/definitions/RuleNoConfig"
+        },
         "effecttsgo/prefer-effect-record": {
           "$ref": "#/definitions/RuleNoConfig"
         },

@@ -1,0 +1,705 @@
+==== /.src/preferEffectNumber.ts (50 flows) ====
+
+=== Piping Flow ===
+Location: 74:22 - 74:53
+Node: Num.min(10, Num.max(0, value))
+Node Kind: KindCallExpression
+
+Subject: 10
+Subject Type: 10
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.min
+      args: [Num.max(0, value)]
+      outType: number
+
+=== Piping Flow ===
+Location: 74:34 - 74:52
+Node: Num.max(0, value)
+Node Kind: KindCallExpression
+
+Subject: 0
+Subject Type: 0
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.max
+      args: [value]
+      outType: number
+
+=== Piping Flow ===
+Location: 76:23 - 76:61
+Node: Num.max(lower, Num.min(value, upper))
+Node Kind: KindCallExpression
+
+Subject: lower
+Subject Type: number
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.max
+      args: [Num.min(value, upper)]
+      outType: number
+
+=== Piping Flow ===
+Location: 76:38 - 76:60
+Node: Num.min(value, upper)
+Node Kind: KindCallExpression
+
+Subject: value
+Subject Type: number
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.min
+      args: [upper]
+      outType: number
+
+=== Piping Flow ===
+Location: 80:22 - 80:46
+Node: Math.round(value * 100)
+Node Kind: KindCallExpression
+
+Subject: value * 100
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 82:22 - 82:46
+Node: Math.round(1e3 * value)
+Node Kind: KindCallExpression
+
+Subject: 1e3 * value
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 84:22 - 84:55
+Node: Math.round(value * 10 ** digits)
+Node Kind: KindCallExpression
+
+Subject: value * 10 ** digits
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 86:22 - 86:59
+Node: Math.round(next() * Math.pow(10, 2))
+Node Kind: KindCallExpression
+
+Subject: next() * Math.pow(10, 2)
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 98:20 - 98:59
+Node: Arr.reduce(values, 0, (a, b) => a + b)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.reduce
+      args: [0, (a, b) => a + b]
+      outType: number
+
+=== Piping Flow ===
+Location: 100:20 - 100:57
+Node: pipe(values, Arr.reduce(0, Num.sum))
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Arr.reduce
+      args: [0, Num.sum]
+      outType: number
+
+=== Piping Flow ===
+Location: 102:20 - 102:64
+Node: pipeableValues.pipe(Arr.reduce(0, Num.sum))
+Node Kind: KindCallExpression
+
+Subject: pipeableValues
+Subject Type: number[] & Pipeable
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Arr.reduce
+      args: [0, Num.sum]
+      outType: number
+
+=== Piping Flow ===
+Location: 106:21 - 106:63
+Node: Ref.update(counter, (n: number) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Ref.update
+      args: [(n: number) => n + 1]
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 108:21 - 108:59
+Node: Arr.map(values, (n: number) => n - 1)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [(n: number) => n - 1]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 110:21 - 110:49
+Node: Arr.map(values, (n) => ++n)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [(n) => ++n]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 112:21 - 112:58
+Node: Ref.update(counter, (n) => (n -= 1))
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Ref.update
+      args: [(n) => (n -= 1)]
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 114:21 - 114:44
+Node: values.map((n) => --n)
+Node Kind: KindCallExpression
+
+Subject: (n) => --n
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 117:21 - 117:65
+Node: pipe(values, Arr.map((n: number) => n + 1))
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Arr.map
+      args: [(n: number) => n + 1]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 121:21 - 124:3
+Node: Effect.gen(function*() {\n  const n = yield* Ref.get(counter)\n  return Math.min(10, Math.max(0, n))\n})
+Node Kind: KindCallExpression
+
+Subject: function*() {\n  const n = yield* Ref.get(counter)\n  return Math.min(10, Math.max(0, n))\n}
+Subject Type: () => Generator<Effect<number, never, never>, number, any>
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 122:19 - 122:36
+Node: Ref.get(counter)
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Ref.get
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 130:22 - 130:55
+Node: values.toSorted((a, b) => a - b)
+Node Kind: KindCallExpression
+
+Subject: (a, b) => a - b
+Subject Type: (a: number, b: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.toSorted
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 132:22 - 132:69
+Node: values.toSorted((left, right) => right - left)
+Node Kind: KindCallExpression
+
+Subject: (left, right) => right - left
+Subject Type: (left: number, right: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.toSorted
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 164:32 - 164:68
+Node: Arr.reduce(values, 1, Num.multiply)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.reduce
+      args: [1, Num.multiply]
+      outType: number
+
+=== Piping Flow ===
+Location: 166:32 - 166:62
+Node: names.map((name) => name + 1)
+Node Kind: KindCallExpression
+
+Subject: (name) => name + 1
+Subject Type: (name: any) => any
+
+Transformations (1):
+  [0] kind: call
+      callee: names.map
+      args: (constant)
+      outType: any[]
+
+=== Piping Flow ===
+Location: 185:34 - 185:68
+Node: Num.min(10, Num.max(0, anyValue))
+Node Kind: KindCallExpression
+
+Subject: 10
+Subject Type: 10
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.min
+      args: [Num.max(0, anyValue)]
+      outType: number
+
+=== Piping Flow ===
+Location: 185:46 - 185:67
+Node: Num.max(0, anyValue)
+Node Kind: KindCallExpression
+
+Subject: 0
+Subject Type: 0
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.max
+      args: [anyValue]
+      outType: number
+
+=== Piping Flow ===
+Location: 188:31 - 188:58
+Node: Math.round(anyValue * 100)
+Node Kind: KindCallExpression
+
+Subject: anyValue * 100
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 197:28 - 197:61
+Node: Math.round(value * 10 ** next())
+Node Kind: KindCallExpression
+
+Subject: value * 10 ** next()
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 199:28 - 199:62
+Node: Math.round(10 ** digits * next())
+Node Kind: KindCallExpression
+
+Subject: 10 ** digits * next()
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 212:35 - 212:63
+Node: Arr.map(values, (n) => n++)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [(n) => n++]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 216:28 - 216:56
+Node: Number.isNaN(Number(input))
+Node Kind: KindCallExpression
+
+Subject: input
+Subject Type: string
+
+Transformations (2):
+  [0] kind: call
+      callee: Number
+      args: (constant)
+      outType: number
+  [1] kind: call
+      callee: Number.isNaN
+      args: (constant)
+      outType: boolean
+
+=== Piping Flow ===
+Location: 218:13 - 218:31
+Node: parseFloat(input)
+Node Kind: KindCallExpression
+
+Subject: input
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: parseFloat
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 219:5 - 219:16
+Node: isNaN(port)
+Node Kind: KindCallExpression
+
+Subject: port
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: isNaN
+      args: (constant)
+      outType: boolean
+
+=== Piping Flow ===
+Location: 240:26 - 240:50
+Node: Math.round(value * 100)
+Node Kind: KindCallExpression
+
+Subject: value * 100
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 242:22 - 242:44
+Node: Math.round(value * 3)
+Node Kind: KindCallExpression
+
+Subject: value * 3
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 244:23 - 244:47
+Node: Math.floor(value * 100)
+Node Kind: KindCallExpression
+
+Subject: value * 100
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.floor
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 250:23 - 250:54
+Node: values.reduce((a, b) => a + b)
+Node Kind: KindCallExpression
+
+Subject: (a, b) => a + b
+Subject Type: (a: number, b: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.reduce
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 260:23 - 260:69
+Node: Num.clamp(value, { minimum: 0, maximum: 10 })
+Node Kind: KindCallExpression
+
+Subject: value
+Subject Type: number
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.clamp
+      args: [{ minimum: 0, maximum: 10 }]
+      outType: number
+
+=== Piping Flow ===
+Location: 276:24 - 276:36
+Node: Num.min(10)
+Node Kind: KindCallExpression
+
+Subject: 10
+Subject Type: 10
+
+Transformations (1):
+  [0] kind: call
+      callee: Num.min
+      args: (constant)
+      outType: (self: number) => number
+
+=== Piping Flow ===
+Location: 282:23 - 282:47
+Node: values.map((n) => n + 2)
+Node Kind: KindCallExpression
+
+Subject: (n) => n + 2
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 282:48 - 282:80
+Node: values.map((n, index) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: (n, index) => n + 1
+Subject Type: (n: number, index: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 282:81 - 282:106
+Node: values.map((n) => 1 + n)
+Node Kind: KindCallExpression
+
+Subject: (n) => 1 + n
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 284:22 - 284:60
+Node: names.map((name: string) => name + 1)
+Node Kind: KindCallExpression
+
+Subject: (name: string) => name + 1
+Subject Type: (name: string) => string
+
+Transformations (1):
+  [0] kind: call
+      callee: names.map
+      args: (constant)
+      outType: string[]
+
+=== Piping Flow ===
+Location: 285:26 - 285:56
+Node: words.map((word) => word + 1)
+Node Kind: KindCallExpression
+
+Subject: (word) => word + 1
+Subject Type: (word: string) => string
+
+Transformations (1):
+  [0] kind: call
+      callee: words.map
+      args: (constant)
+      outType: string[]
+
+=== Piping Flow ===
+Location: 287:28 - 287:49
+Node: bigs.map((n) => --n)
+Node Kind: KindCallExpression
+
+Subject: (n) => --n
+Subject Type: (n: bigint) => bigint
+
+Transformations (1):
+  [0] kind: call
+      callee: bigs.map
+      args: (constant)
+      outType: bigint[]
+
+=== Piping Flow ===
+Location: 289:24 - 289:66
+Node: words.sort((a, b) => a.length - b.length)
+Node Kind: KindCallExpression
+
+Subject: (a, b) => a.length - b.length
+Subject Type: (a: string, b: string) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: words.sort
+      args: (constant)
+      outType: string[]
+
+=== Piping Flow ===
+Location: 305:25 - 305:39
+Node: Number(input)
+Node Kind: KindCallExpression
+
+Subject: input
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Number
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 307:23 - 307:43
+Node: Number.isNaN(value)
+Node Kind: KindCallExpression
+
+Subject: value
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Number.isNaN
+      args: (constant)
+      outType: boolean
+
+=== Piping Flow ===
+Location: 309:17 - 309:31
+Node: Number(input)
+Node Kind: KindCallExpression
+
+Subject: input
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Number
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 310:13 - 310:30
+Node: Math.sqrt(value)
+Node Kind: KindCallExpression
+
+Subject: value
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.sqrt
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 311:31 - 311:56
+Node: Number.isNaN(reassigned)
+Node Kind: KindCallExpression
+
+Subject: reassigned
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Number.isNaN
+      args: (constant)
+      outType: boolean
