@@ -90,63 +90,118 @@ func (tp *TypeParser) parseDataFirstOrLastCall(node *ast.Node, call *ast.CallExp
 		}
 	}
 
-	var matched *ParsedDataFirstOrLastCall
-	for _, subjectIndex := range subjectIndexes {
-		args := omitArgAt(call.Arguments.Nodes, subjectIndex)
-		witness := newLazy(func() *PipeableSignatureWitness {
-			subjectType := tp.GetTypeAtLocation(call.Arguments.Nodes[subjectIndex])
-			if subjectType == nil {
-				return nil
-			}
-			argumentTypes := make([]*checker.Type, 0, len(args))
-			for _, arg := range args {
-				argumentTypes = append(argumentTypes, tp.GetTypeAtLocation(arg))
-			}
-			return &PipeableSignatureWitness{ArgumentTypes: argumentTypes, SubjectType: subjectType}
-		})
-
-		for _, candidate := range candidates {
-			if candidate == nil {
-				continue
-			}
-			if resolvedSymbol != nil {
-				candidateDeclaration := rawSignature(candidate).Declaration()
-				if candidateDeclaration == nil {
-					continue
-				}
-				candidateSymbol := checker.Checker_getSymbolOfDeclaration(c, candidateDeclaration)
-				if candidateSymbol == nil || checker.Checker_getSymbolIfSameReference(c, resolvedSymbol, candidateSymbol) == nil {
-					continue
-				}
-			}
-			if pipeableSignatureShape(tp, resolved, candidate, subjectIndex) == pipeableShapeMismatch {
-				continue
-			}
-			if witness.get() == nil {
-				break
-			}
-			if !MatchesPipeableSignature(tp, resolved, candidate, subjectIndex, witness.get()) {
-				continue
-			}
-
-			if matched != nil && matched.subjectIndex != subjectIndex {
-				if matched.subjectIndex < len(resolved.Parameters()) && isLikelySelfParameter(resolved.Parameters()[matched.subjectIndex]) {
-					return matched
-				}
-				return nil
-			}
-			matched = &ParsedDataFirstOrLastCall{
-				node:         call,
-				callee:       call.Expression,
-				subject:      call.Arguments.Nodes[subjectIndex],
-				args:         args,
-				subjectIndex: subjectIndex,
-			}
-			break
+	sameDual := func(candidate *checker.Signature) bool {
+		if resolvedSymbol == nil {
+			return true
 		}
+		candidateDeclaration := rawSignature(candidate).Declaration()
+		if candidateDeclaration == nil {
+			return false
+		}
+		candidateSymbol := checker.Checker_getSymbolOfDeclaration(c, candidateDeclaration)
+		return candidateSymbol != nil && checker.Checker_getSymbolIfSameReference(c, resolvedSymbol, candidateSymbol) != nil ||
+			isSiblingIntersectionConstituent(resolvedDeclaration, candidateDeclaration)
 	}
 
-	return matched
+	matchWith := func(dataFirst *checker.Signature) (*ParsedDataFirstOrLastCall, bool) {
+		var matched *ParsedDataFirstOrLastCall
+		for _, subjectIndex := range subjectIndexes {
+			args := omitArgAt(call.Arguments.Nodes, subjectIndex)
+			witness := newLazy(func() *PipeableSignatureWitness {
+				subjectType := tp.GetTypeAtLocation(call.Arguments.Nodes[subjectIndex])
+				if subjectType == nil {
+					return nil
+				}
+				argumentTypes := make([]*checker.Type, 0, len(args))
+				for _, arg := range args {
+					argumentTypes = append(argumentTypes, tp.GetTypeAtLocation(arg))
+				}
+				return &PipeableSignatureWitness{ArgumentTypes: argumentTypes, SubjectType: subjectType}
+			})
+
+			for _, candidate := range candidates {
+				if candidate == nil || !sameDual(candidate) {
+					continue
+				}
+				if pipeableSignatureShape(tp, dataFirst, candidate, subjectIndex) == pipeableShapeMismatch {
+					continue
+				}
+				if witness.get() == nil {
+					break
+				}
+				if !MatchesPipeableSignature(tp, dataFirst, candidate, subjectIndex, witness.get()) {
+					continue
+				}
+
+				if matched != nil && matched.subjectIndex != subjectIndex {
+					if matched.subjectIndex < len(dataFirst.Parameters()) && isLikelySelfParameter(dataFirst.Parameters()[matched.subjectIndex]) {
+						return matched, true
+					}
+					return nil, true
+				}
+				matched = &ParsedDataFirstOrLastCall{
+					node:         call,
+					callee:       call.Expression,
+					subject:      call.Arguments.Nodes[subjectIndex],
+					args:         args,
+					subjectIndex: subjectIndex,
+				}
+				break
+			}
+		}
+		return matched, false
+	}
+
+	matched, decided := matchWith(resolved)
+	if matched != nil || decided {
+		return matched
+	}
+	// The resolved overload is not always the data-first form that pairs with
+	// the pipeable overload: Array.sort declares a NonEmptyReadonlyArray
+	// overload before the Iterable one, and overload resolution picks the
+	// first when the call does not type-check. For a `self`-named subject,
+	// try the other overloads of the same dual with the same parameter list
+	// length; the call-site witness still has to fit the pipeable overload.
+	if params := resolved.Parameters(); len(params) == 0 || !isLikelySelfParameter(params[0]) {
+		return nil
+	}
+	resolvedRaw := rawSignature(resolved)
+	for _, alternative := range candidates {
+		if alternative == nil || rawSignature(alternative) == resolvedRaw || !sameDual(alternative) ||
+			len(alternative.Parameters()) != len(resolved.Parameters()) || alternative.HasRestParameter() != resolved.HasRestParameter() ||
+			!isLikelySelfParameter(alternative.Parameters()[0]) {
+			continue
+		}
+		if matched, decided = matchWith(alternative); matched != nil || decided {
+			return matched
+		}
+	}
+	return nil
+}
+
+// isSiblingIntersectionConstituent reports whether two signature declarations
+// are constituents of the same intersection type node, looking through
+// parenthesized types. A dual typed as an intersection of function types, as
+// Effect v4 declares Ref.update with `(<A>(f) => (self) => R) & (<A>(self, f) => R)`,
+// declares each overload with its own function type node, so the overloads do
+// not share a declaration symbol.
+func isSiblingIntersectionConstituent(left *ast.Node, right *ast.Node) bool {
+	leftOwner := intersectionTypeOwner(left)
+	return leftOwner != nil && leftOwner == intersectionTypeOwner(right)
+}
+
+func intersectionTypeOwner(declaration *ast.Node) *ast.Node {
+	if declaration == nil || declaration.Kind != ast.KindFunctionType {
+		return nil
+	}
+	parent := declaration.Parent
+	for parent != nil && parent.Kind == ast.KindParenthesizedType {
+		parent = parent.Parent
+	}
+	if parent == nil || parent.Kind != ast.KindIntersectionType {
+		return nil
+	}
+	return parent
 }
 
 // MatchesPipeableSignature reports whether candidate is the pipeable form of

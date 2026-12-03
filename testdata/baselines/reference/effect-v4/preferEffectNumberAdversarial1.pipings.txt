@@ -1,0 +1,43 @@
+==== /.src/preferEffectNumberAdversarial1.ts (3 flows) ====
+
+=== Piping Flow ===
+Location: 15:23 - 18:2
+Node: values.map(\n  // bump each element\n  (n) => n + 1\n)
+Node Kind: KindCallExpression
+
+Subject: (n) => n + 1
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 20:24 - 20:73
+Node: Arr.map(values, (n: number) => n + 1 /* bump */)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [(n: number) => n + 1]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 22:29 - 22:89
+Node: Ref.update(/* the counter */ counter, (n: number) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Ref.update
+      args: [(n: number) => n + 1]
+      outType: Effect<void, never, never>

@@ -1,0 +1,40 @@
+=== Metadata ===
+Effect version: 3.19.19
+
+/.src/preferEffectNumber_nested.ts(15,24): warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+/.src/preferEffectNumber_nested.ts(15,50): warning TS377230: Consider effect/Number.sumAll instead of a reduce that adds from 0. Same result for numbers. effect(preferEffectNumber)
+/.src/preferEffectNumber_nested.ts(19,27): warning TS377230: Consider effect/Number.round instead of Math.round(x * 10 ** n) / 10 ** n. It scales by 10 ** precision the same way. effect(preferEffectNumber)
+/.src/preferEffectNumber_nested.ts(19,38): warning TS377230: Consider effect/Number.sumAll instead of a reduce that adds from 0. Same result for numbers. effect(preferEffectNumber)
+
+
+==== /.src/preferEffectNumber_nested.ts (4 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import * as Num from "effect/Number"
+    import * as Opt from "effect/Option"
+    
+    declare const values: Array<number>
+    
+    // A match nested inside another match keeps its own quick fix: each diagnostic
+    // gets the action of the match it was reported for.
+    
+    // MUST TRIGGER (divide), report only: the dividend is a call, which the native
+    // code runs only when the divisor is not 0
+    // MUST TRIGGER (sumAll) on the reduce, fix: values.length === 0 ? 0 : Num.sumAll(values) / values.length
+    export const average = values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.sumAll instead of a reduce that adds from 0. Same result for numbers. effect(preferEffectNumber)
+    
+    // MUST TRIGGER (round), fix: Num.round(values.reduce((a, b) => a + b, 0), 2)
+    // MUST TRIGGER (sumAll) on the reduce, fix: Math.round(Num.sumAll(values) * 100) / 100
+    export const roundedSum = Math.round(values.reduce((a, b) => a + b, 0) * 100) / 100
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.round instead of Math.round(x * 10 ** n) / 10 ** n. It scales by 10 ** precision the same way. effect(preferEffectNumber)
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.sumAll instead of a reduce that adds from 0. Same result for numbers. effect(preferEffectNumber)
+    
+    export const keep = [Num.sum(1, 2), Opt.none()]
+    

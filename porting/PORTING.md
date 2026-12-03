@@ -521,6 +521,8 @@ List each skipped declaration in `porting/skipped.tsv` with a one-line reason.
 - Go plumbing with no Rust counterpart: `String()` methods used only for `%v` debugging, `init()` that only
   registers with a Go mechanism replaced here, build-tag variants for platforms not built.
 - Code that exists only for the oxlint/tsgolint integration.
+- Empty marker methods of a Go sealed interface (`func (T) isX() {}`) when the interface is ported as a Rust enum:
+  the enum's variants close the set (`PreferEffectNumberPrecision` in `ets_rules`).
 - Run-time checks Rust's types make impossible; say which property the type system guarantees (a `types` entry in
   `DIVERGENCES.md` if a test is affected).
 - Benchmarks (`Benchmark*`) are ported only when a performance claim needs them.

@@ -1,0 +1,29 @@
+==== /.src/preferEffectNumber_nested.ts (2 flows) ====
+
+=== Piping Flow ===
+Location: 18:26 - 18:78
+Node: Math.round(values.reduce((a, b) => a + b, 0) * 100)
+Node Kind: KindCallExpression
+
+Subject: values.reduce((a, b) => a + b, 0) * 100
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Math.round
+      args: (constant)
+      outType: number
+
+=== Piping Flow ===
+Location: 20:22 - 20:35
+Node: Num.sum(1, 2)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.sum
+      args: [2]
+      outType: number

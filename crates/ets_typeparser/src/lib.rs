@@ -17,6 +17,7 @@ mod api_stability_safety_test;
 mod api_stability_surface_test;
 #[cfg(test)]
 mod api_stability_test;
+mod array_module;
 mod cause_type;
 #[cfg(test)]
 mod cause_type_test;
@@ -121,11 +122,13 @@ mod native_string_test;
 mod node_cannot_be_effect_library_type;
 #[cfg(test)]
 mod node_cannot_be_effect_library_type_test;
+mod number_module;
 mod object_literal;
 mod object_literal_contextual_type;
 #[cfg(test)]
 mod object_literal_test;
 mod option_type;
+mod order_module;
 mod packagejson;
 mod pipeable;
 mod pipeable_signature_shape;
@@ -160,6 +163,7 @@ mod scope_type;
 mod service_type;
 #[cfg(test)]
 mod service_type_test;
+mod side_effect_free;
 mod sql_model_type;
 mod sql_statement_type;
 mod stream_type;
@@ -233,6 +237,7 @@ pub use returning_dispatch::*;
 pub use schema_type::*;
 pub use scope_type::*;
 pub use service_type::*;
+pub use side_effect_free::*;
 pub use stream_type::*;
 pub use type_equivalent_node::*;
 pub use type_parser::*;

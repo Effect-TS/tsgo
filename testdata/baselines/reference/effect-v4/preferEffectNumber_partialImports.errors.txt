@@ -1,0 +1,24 @@
+=== Metadata ===
+Effect version: 4.1.2
+
+/.src/preferEffectNumber_partialImports.ts(12,24): warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+
+
+==== /.src/preferEffectNumber_partialImports.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import * as Num from "effect/Number"
+    
+    declare const count: number
+    declare const total: number
+    
+    // effect/Number is already imported as Num: the fix adds only
+    // `import * as Opt from "effect/Option"` and reuses Num.
+    
+    // MUST TRIGGER (divide), fix: Opt.getOrElse(Num.divide(total, count), () => 0)
+    export const average = count === 0 ? 0 : total / count
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.divide instead of a zero check before a division. It returns an Option, None for a 0 divisor; Option.getOrElse supplies the fallback. effect(preferEffectNumber)
+    
+    export const sum = Num.sum(total, count)
+    

@@ -38,6 +38,7 @@ var All = []fixable.Fixable{
 	FlatMapConditionalToFilterOrFailFix,
 	MapSomeToAsSomeFix,
 	MapConstToAsFix,
+	PreferEffectNumberFix,
 	ManualMetricTapToTrackFix,
 	FailCauseToConstructorFix,
 	SuspendFailToFailSyncFix,

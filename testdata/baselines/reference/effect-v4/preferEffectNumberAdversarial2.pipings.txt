@@ -1,0 +1,29 @@
+==== /.src/preferEffectNumberAdversarial2.ts (2 flows) ====
+
+=== Piping Flow ===
+Location: 11:27 - 11:58
+Node: maybeValues?.map((n) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: (n) => n + 1
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: maybeValues?.map
+      args: (constant)
+      outType: number[] | undefined
+
+=== Piping Flow ===
+Location: 13:20 - 13:34
+Node: Num.sum(1, 2)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.sum
+      args: [2]
+      outType: number

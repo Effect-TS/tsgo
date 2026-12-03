@@ -1,0 +1,34 @@
+=== Quick Fix Inventory ===
+
+[D1] (13:24-13:56) TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.clamp"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Replace with Num.clamp" ===
+
+--- file:///.src/preferEffectNumberAdversarial3.ts ---
+"use client"
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number";
+import { Effect } from "effect"
+
+declare const value: number
+
+// The file starts with a directive prologue ("use client"). A directive only
+// counts while it is the first statement, so the namespace import the fix adds
+// must go after it, never above it.
+// MUST TRIGGER (clamp), fix adds `import * as Num from "effect/Number"` after the directive:
+// Num.clamp(value, { minimum: 0, maximum: 10 })
+export const clamped = Num.clamp(value, { minimum: 0, maximum: 10 })
+export const program = Effect.succeed(clamped)
+

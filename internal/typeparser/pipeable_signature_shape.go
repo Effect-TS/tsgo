@@ -90,6 +90,7 @@ type signatureTypeMatcher struct {
 	extraBinder           *checker.Type
 	extraBinderTarget     *checker.Type
 	extraBinderMatchesAny bool
+	constrainedSelfBinder bool
 }
 
 func comparePipeableSignatureTypes(tp *TypeParser, dataFirst *checker.Signature, candidate *checker.Signature, subjectIndex int) bool {
@@ -173,6 +174,18 @@ func comparePipeableSignatureTypesWith(tp *TypeParser, dataFirst *checker.Signat
 	if !m.compareSubjectParameter(leftParameters[subjectIndex], returned.Parameters()[0]) {
 		return false
 	}
+	if m.matchConstrainedSelfBinder(returned.Parameters()[0]) {
+		// The returned function is generic over the subject's own type, so its
+		// result is written in terms of that binder (Array.sort returns
+		// ReadonlyArray.With<S, ReadonlyArray.Infer<S>> where the data-first
+		// overload returns Array<A>). The two results cannot be zipped; require
+		// only that the result depends on the subject. This shape is only
+		// accepted with the call site's argument and subject types.
+		if !typeMentionsBinder(c.GetReturnTypeOfSignature(returned), m.extraBinder, 0) {
+			return false
+		}
+		return m.validateBinders()
+	}
 	if !m.compareType(c.GetReturnTypeOfSignature(dataFirst), c.GetReturnTypeOfSignature(returned), 0) {
 		return false
 	}
@@ -212,6 +225,51 @@ func selfTypeIgnoringGuard(c *checker.Checker, selfType *checker.Type) *checker.
 		return c.GetFalseTypeOfConditionalType(selfType)
 	}
 	return selfType
+}
+
+func (m *signatureTypeMatcher) matchConstrainedSelfBinder(returnedSelf *ast.Symbol) bool {
+	if !m.selfDual || m.extraBinder == nil || m.extraBinderTarget == nil || returnedSelf == nil {
+		return false
+	}
+	c := m.tp.checker
+	if checker.GetNonDistributedTypeParameter(c, selfTypeIgnoringGuard(c, c.GetTypeOfSymbol(returnedSelf))) != m.extraBinder {
+		return false
+	}
+	constraint := c.GetConstraintOfTypeParameter(m.extraBinder)
+	if constraint == nil || c.GetDefaultFromTypeParameter(m.extraBinder) != nil {
+		return false
+	}
+	branch := m.clone()
+	if !branch.compareType(m.extraBinderTarget, constraint, 1) {
+		return false
+	}
+	m.commit(branch)
+	m.constrainedSelfBinder = true
+	return true
+}
+
+func typeMentionsBinder(t *checker.Type, binder *checker.Type, depth int) bool {
+	if t == nil || binder == nil || depth > pipeableShapeMaxDepth {
+		return false
+	}
+	if t == binder {
+		return true
+	}
+	if alias := t.Alias(); alias != nil {
+		for _, argument := range alias.TypeArguments() {
+			if typeMentionsBinder(argument, binder, depth+1) {
+				return true
+			}
+		}
+	}
+	if t.Flags()&(checker.TypeFlagsUnion|checker.TypeFlagsIntersection) != 0 {
+		for _, member := range t.Types() {
+			if typeMentionsBinder(member, binder, depth+1) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func symbolIsOptional(symbol *ast.Symbol) bool {
@@ -562,7 +620,7 @@ func (m *signatureTypeMatcher) validateBinders() bool {
 	if len(m.leftBinders) != len(m.rightBinders)-m.extraBinderCount() || len(m.leftToRight) != len(m.leftBinders) {
 		return false
 	}
-	if m.selfDual && !m.hasUnconstrainedExtraBinder() {
+	if m.selfDual && !m.hasUnconstrainedExtraBinder() && !m.constrainedSelfBinder {
 		return false
 	}
 	bounds := m.boundsComparer()

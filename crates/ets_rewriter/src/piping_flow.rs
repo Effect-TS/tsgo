@@ -358,7 +358,19 @@ pub(crate) fn containing_call_argument(
     (None, None, -1)
 }
 
-// go: internal/rewriter/piping_flow.go:263 pipingFlowTransformationNode e65a96579a63800e
+// go: internal/rewriter/piping_flow.go:268 PipingFlowTransformationNode e6801f9181587b56
+// PipingFlowTransformationNode returns the node that ReplacePipingFlowTransformation
+// rewrites for transformation, and that ReplacePipingFlowPrefix rewrites when
+// transformation ends a call-like prefix: the call that applies it, or the
+// operator itself for a pipe argument. Edits reprint it, so a fix that must
+// keep comments checks this node for them.
+pub fn piping_flow_transformation_node_exported(
+    transformation: &PipingFlowTransformation,
+) -> Option<P<Node>> {
+    piping_flow_transformation_node(transformation)
+}
+
+// go: internal/rewriter/piping_flow.go:272 pipingFlowTransformationNode e65a96579a63800e
 // Rust: tsrs's transformation callee is never nil; calls are returned as their nodes.
 pub(crate) fn piping_flow_transformation_node(
     transformation: &PipingFlowTransformation,
@@ -375,7 +387,7 @@ pub(crate) fn piping_flow_transformation_node(
     Some(transformation.callee())
 }
 
-// go: internal/rewriter/piping_flow.go:279 callExpressionForCallee d2506a6002f6283c
+// go: internal/rewriter/piping_flow.go:288 callExpressionForCallee d2506a6002f6283c
 // Rust: returns the call node (Go's `*ast.CallExpression`).
 pub(crate) fn call_expression_for_callee(callee: Option<P<Node>>) -> Option<P<Node>> {
     let callee = callee?;
@@ -390,7 +402,7 @@ pub(crate) fn call_expression_for_callee(callee: Option<P<Node>>) -> Option<P<No
 }
 
 impl Tracker {
-    // go: internal/rewriter/piping_flow.go:292 Tracker.RemoveTrailingPipingFlowTransformation 4be38ba26b227447
+    // go: internal/rewriter/piping_flow.go:301 Tracker.RemoveTrailingPipingFlowTransformation 4be38ba26b227447
     // RemoveTrailingPipingFlowTransformation removes the last step while retaining
     // its input and any earlier transformations. Unsupported flows produce no edits.
     pub fn remove_trailing_piping_flow_transformation(
@@ -535,7 +547,7 @@ impl Tracker {
         }
     }
 
-    // go: internal/rewriter/piping_flow.go:401 Tracker.ReplacePipingFlowTransformation 5e90f24f36b631e5
+    // go: internal/rewriter/piping_flow.go:410 Tracker.ReplacePipingFlowTransformation 5e90f24f36b631e5
     // ReplacePipingFlowTransformation replaces a transformation while preserving
     // how its input is applied in source: as a pipe argument, a data-first or
     // data-last argument, or a unary/curried application. A call with optional
@@ -660,7 +672,7 @@ impl Tracker {
         }
     }
 
-    // go: internal/rewriter/piping_flow.go:488 Tracker.pipingFlowOperator 0acac1ed78187157
+    // go: internal/rewriter/piping_flow.go:497 Tracker.pipingFlowOperator 0acac1ed78187157
     pub(crate) fn piping_flow_operator(
         &self,
         replacement: PipingFlowTransformationReplacement,
@@ -669,7 +681,7 @@ impl Tracker {
     }
 }
 
-// go: internal/rewriter/piping_flow.go:488 Tracker.pipingFlowOperator 0acac1ed78187157
+// go: internal/rewriter/piping_flow.go:497 Tracker.pipingFlowOperator 0acac1ed78187157
 // Rust: the body over the tracker's factory, so that the visitor of `collapse_piping_flow_transformations` (a
 // `'static` closure, which cannot borrow the tracker) can call it. Callers check that the callee is set, as Go's
 // do. tsrs's call expressions always have an argument list: Go's nil `Arguments` next to type arguments is an
@@ -691,7 +703,7 @@ pub(crate) fn piping_flow_operator(
     )
 }
 
-// go: internal/rewriter/piping_flow.go:501 cloneNodeListNodes 880d23782a2d3d7a
+// go: internal/rewriter/piping_flow.go:510 cloneNodeListNodes 880d23782a2d3d7a
 // Rust: takes the tracker's factory (Go: the tracker, for its embedded factory); nil and empty are one `Vec`.
 pub(crate) fn clone_node_list_nodes(f: &NodeFactory, list: Option<P<NodeList>>) -> Vec<P<Node>> {
     let Some(list) = list else {
@@ -700,13 +712,13 @@ pub(crate) fn clone_node_list_nodes(f: &NodeFactory, list: Option<P<NodeList>>) 
     clone_nodes(f, list.nodes())
 }
 
-// go: internal/rewriter/piping_flow.go:508 cloneNodes d8997d85feb57658
+// go: internal/rewriter/piping_flow.go:517 cloneNodes d8997d85feb57658
 // Rust: takes the tracker's factory (Go: the tracker, for its embedded factory).
 pub(crate) fn clone_nodes(f: &NodeFactory, list: &[P<Node>]) -> Vec<P<Node>> {
     list.iter().map(|&node| f.deep_clone_node(Some(node)).unwrap()).collect()
 }
 
-// go: internal/rewriter/piping_flow.go:516 cloneNodeListNodesFrom 5397691c927fff14
+// go: internal/rewriter/piping_flow.go:525 cloneNodeListNodesFrom 5397691c927fff14
 pub(crate) fn clone_node_list_nodes_from(
     f: &NodeFactory,
     list: Option<P<NodeList>>,
@@ -724,14 +736,14 @@ pub(crate) fn clone_node_list_nodes_from(
         .collect()
 }
 
-// go: internal/rewriter/piping_flow.go:527 cloneNodeList a65c5a709c756d5b
+// go: internal/rewriter/piping_flow.go:536 cloneNodeList a65c5a709c756d5b
 pub(crate) fn clone_node_list(f: &NodeFactory, list: Option<P<NodeList>>) -> Option<P<NodeList>> {
     let list = list?;
     Some(f.new_node_list(clone_node_list_nodes(f, Some(list))))
 }
 
 impl Tracker {
-    // go: internal/rewriter/piping_flow.go:537 Tracker.CollapsePipingFlowTransformations b224986204c116d3
+    // go: internal/rewriter/piping_flow.go:546 Tracker.CollapsePipingFlowTransformations b224986204c116d3
     // CollapsePipingFlowTransformations replaces an inclusive range of adjacent
     // steps with one operator at the last step. Nested applications are rewritten
     // together so removing an input step cannot overlap the replacement edit.
@@ -889,7 +901,7 @@ impl Tracker {
         true
     }
 
-    // go: internal/rewriter/piping_flow.go:640 Tracker.PipePipingFlowTransformations ceb9f8b60974e739
+    // go: internal/rewriter/piping_flow.go:649 Tracker.PipePipingFlowTransformations ceb9f8b60974e739
     // PipePipingFlowTransformations replaces target, the expression that
     // evaluates the flow's subject and its first count steps, with the input of
     // step start piped through the steps start to end-1, as in
@@ -1052,7 +1064,7 @@ impl Tracker {
         true
     }
 
-    // go: internal/rewriter/piping_flow.go:718 Tracker.retainPipedFlowComments bfa2624b9f55f197
+    // go: internal/rewriter/piping_flow.go:727 Tracker.retainPipedFlowComments bfa2624b9f55f197
     // retainPipedFlowComments re-attaches the comments of target to result, built
     // by PipePipingFlowTransformations from the kept nodes, whose clones are in
     // clones, and from the steps, whose source nodes are stepNodes and whose
@@ -1138,7 +1150,7 @@ impl Tracker {
         self.add_block_placeholders(result, blocks)
     }
 
-    // go: internal/rewriter/piping_flow.go:764 Tracker.retainPipingFlowComments d2af828e0fc62995
+    // go: internal/rewriter/piping_flow.go:773 Tracker.retainPipingFlowComments d2af828e0fc62995
     // retainPipingFlowComments re-attaches source comments to the synthesized
     // clone of a collapsed flow. Comments inside the removed steps move to the
     // replacement; every other comment stays with the innermost kept node that
@@ -1220,7 +1232,7 @@ impl Tracker {
         self.add_block_placeholders(result, blocks)
     }
 
-    // go: internal/rewriter/piping_flow.go:849 Tracker.placePipingFlowComment c985809dfcef1a00
+    // go: internal/rewriter/piping_flow.go:858 Tracker.placePipingFlowComment c985809dfcef1a00
     // placePipingFlowComment attaches comment, owned by owner, to the clone of the
     // nearest kept child of owner so the comment keeps its place; an owner without
     // kept children around the comment takes it itself, and an owner that is not
@@ -1303,7 +1315,7 @@ impl Tracker {
         visitor.visit_node(Some(result)).unwrap()
     }
 
-    // go: internal/rewriter/piping_flow.go:907 Tracker.addPipingFlowComment ae97aebb26b284aa
+    // go: internal/rewriter/piping_flow.go:916 Tracker.addPipingFlowComment ae97aebb26b284aa
     pub(crate) fn add_piping_flow_comment(
         &self,
         text: &str,
@@ -1336,7 +1348,7 @@ impl Tracker {
     }
 }
 
-// go: internal/rewriter/piping_flow.go:807 pairPipingFlowClones 435279f145d89f9c
+// go: internal/rewriter/piping_flow.go:816 pairPipingFlowClones 435279f145d89f9c
 // pairPipingFlowClones calls visit with each node of original and the node at
 // the same place in clone, a deep clone of it.
 pub(crate) fn pair_piping_flow_clones(
@@ -1353,7 +1365,7 @@ pub(crate) fn pair_piping_flow_clones(
     }
 }
 
-// go: internal/rewriter/piping_flow.go:817 pipingFlowChildren 24e461bb65e12dd0
+// go: internal/rewriter/piping_flow.go:826 pipingFlowChildren 24e461bb65e12dd0
 pub(crate) fn piping_flow_children(node: P<Node>) -> Vec<P<Node>> {
     let mut nodes = Vec::new();
     node.for_each_child(&mut |child| {
@@ -1363,7 +1375,7 @@ pub(crate) fn piping_flow_children(node: P<Node>) -> Vec<P<Node>> {
     nodes
 }
 
-// go: internal/rewriter/piping_flow.go:831 pipingFlowCommentOwner b5bde8abbcf1573f
+// go: internal/rewriter/piping_flow.go:840 pipingFlowCommentOwner b5bde8abbcf1573f
 // pipingFlowCommentOwner returns the innermost kept source node, a key of
 // clones, that contains comment, or nil. A kept node owns the text from its
 // first token on. Its leading trivia belongs before it in its parent: a
@@ -1391,7 +1403,7 @@ pub(crate) fn piping_flow_comment_owner(
     owner
 }
 
-// go: internal/rewriter/piping_flow.go:841 pipingFlowCommentInside 264a8fc0174f42ce
+// go: internal/rewriter/piping_flow.go:850 pipingFlowCommentInside 264a8fc0174f42ce
 pub(crate) fn piping_flow_comment_inside(
     source_file: P<SourceFile>,
     comment: &CommentRange,
@@ -1402,7 +1414,7 @@ pub(crate) fn piping_flow_comment_inside(
         && comment.end() <= node.end().expect_source(PARSED_NODE)
 }
 
-// go: internal/rewriter/piping_flow.go:884 sourceComments 0d63739be11bd7e6
+// go: internal/rewriter/piping_flow.go:893 sourceComments 0d63739be11bd7e6
 // sourceComments lists the comments between start and end in source order.
 // Tokens are skipped by their parsed extent, so comment-like text inside
 // literals, templates and regular expressions is not reported.
@@ -1444,7 +1456,7 @@ pub(crate) fn source_comments(
     comments
 }
 
-// go: internal/rewriter/piping_flow.go:922 isPipingFlowArgument e95d8061c1653ef2
+// go: internal/rewriter/piping_flow.go:931 isPipingFlowArgument e95d8061c1653ef2
 pub(crate) fn is_piping_flow_argument(kind: TransformationKind) -> bool {
     matches!(
         kind,
@@ -1455,7 +1467,7 @@ pub(crate) fn is_piping_flow_argument(kind: TransformationKind) -> bool {
     )
 }
 
-// go: internal/rewriter/piping_flow.go:930 nodeWithin baedec3b3d887301
+// go: internal/rewriter/piping_flow.go:939 nodeWithin baedec3b3d887301
 pub(crate) fn node_within(node: Option<P<Node>>, ancestor: P<Node>) -> bool {
     let mut node = node;
     while let Some(n) = node {

@@ -1,0 +1,29 @@
+==== /.src/preferEffectNumber_imports.ts (2 flows) ====
+
+=== Piping Flow ===
+Location: 27:26 - 27:59
+Node: values.toSorted((a, b) => b - a)
+Node Kind: KindCallExpression
+
+Subject: (a, b) => b - a
+Subject Type: (a: number, b: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.toSorted
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 29:23 - 29:47
+Node: Effect.succeed(clamped)
+Node Kind: KindCallExpression
+
+Subject: clamped
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
