@@ -166,8 +166,8 @@ pub(crate) struct PreparedFile {
 }
 
 /// Rust-only: Go's pointer identity of the options.
-fn options_address(options: Option<&EffectPluginOptions>) -> Option<usize> {
-    options.map(|options| std::ptr::from_ref(options) as usize)
+fn options_address(options: &EffectPluginOptions) -> usize {
+    std::ptr::from_ref(options) as usize
 }
 
 // go: etsoxlintrunner/runner.go:109 prepareFile 3b5df57a0155a93b
@@ -183,7 +183,7 @@ pub(crate) fn prepare_file(
 ) -> Arc<PreparedFile> {
     if let Some(file) = ets_typeparser::runner_file(c)
         .and_then(|file| file.downcast::<PreparedFile>().ok())
-        .filter(|file| file.sf == sf && file.options == options_address(options))
+        .filter(|file| file.sf == sf && file.options == options.map(options_address))
     {
         return file;
     }
@@ -192,10 +192,10 @@ pub(crate) fn prepare_file(
     let file = Arc::new(PreparedFile {
         file: ets_rulerunner::prepare_file(program, sf, Some(Cow::Owned(normalized))),
         sf,
-        options: options_address(options),
+        options: options.map(options_address),
         min_severity,
     });
-    ets_typeparser::set_runner_file(c, file.clone());
+    ets_typeparser::set_runner_file(c, Arc::clone(&file) as _);
     file
 }
 
