@@ -4,7 +4,7 @@
     "typescript": {
       "latest": "7.0.2",
       "beta": "7.1.0-beta",
-      "next": "7.1.0-dev.20261201.1"
+      "next": "7.1.0-dev.20261202.1"
     },
     "oxlint": {
       "latest": "1.96.0"
@@ -13,7 +13,7 @@
       "latest": "7.0.2009"
     },
     "tsrs": {
-      "latest": "7.1.0-beta.tsrs7"
+      "latest": "7.1.0-beta.tsrs8"
     }
   },
   "components": {
@@ -26,8 +26,8 @@
         "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a",
         "provider": "typescript"
       },
-      "7.1.0-dev.20261201.1": {
-        "gitHead": "a2287367ffd18bd8931e94d4d2be06414da73cc8",
+      "7.1.0-dev.20261202.1": {
+        "gitHead": "23091b541b898c22c9695f72b417bdb631261c37",
         "provider": "typescript"
       }
     },
@@ -74,8 +74,8 @@
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
         }
       },
-      "7.1.0-beta.tsrs7": {
-        "gitHead": "01c2f95b5dae841cd39be5257d92fbb9d3b3562e",
+      "7.1.0-beta.tsrs8": {
+        "gitHead": "48b14f3829b3ec723f6b35cf5cb0cb5dafb53838",
         "typescript": {
           "version": "7.1.0-beta",
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
