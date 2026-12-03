@@ -1432,15 +1432,18 @@ export declare function f(x: I["value"]): void"#,
 // checker had analyzed first.
 #[test]
 fn test_api_stability_leak_namespace_members_have_own_budget() {
+    use std::fmt::Write as _;
+
     run(|t| {
         t.parallel();
 
         let mut members =
             String::from("/** @stability experimental */\ninterface E { value: string }\n");
         for member in 0..120 {
-            members.push_str(&format!("export declare const m{member:03}: {{"));
+            // Rust: Go's `fmt.Fprintf` into a `strings.Builder`; writing to a `String` cannot fail.
+            let _ = write!(members, "export declare const m{member:03}: {{");
             for property in 0..200 {
-                members.push_str(&format!(" p{property}: string;"));
+                let _ = write!(members, " p{property}: string;");
             }
             members.push_str(" }\n");
         }
