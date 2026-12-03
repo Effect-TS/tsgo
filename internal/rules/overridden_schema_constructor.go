@@ -38,29 +38,15 @@ type OverriddenSchemaConstructorMatch struct {
 
 // AnalyzeOverriddenSchemaConstructor finds all class declarations extending Schema
 // that have an overridden constructor which is not an allowed passthrough pattern.
-//
-//ets:ast-walk finds class declarations extending Schema, which are not flow steps
 func AnalyzeOverriddenSchemaConstructor(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []OverriddenSchemaConstructorMatch {
 	var matches []OverriddenSchemaConstructorMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindClassDeclaration {
 			if m := checkOverriddenSchemaConstructor(tp, c, sf, node); m != nil {
 				matches = append(matches, *m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

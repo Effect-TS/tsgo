@@ -42,8 +42,6 @@ type SchemaUnionOfLiteralsMatch struct {
 
 // AnalyzeSchemaUnionOfLiterals finds all Schema.Union(...) calls where every argument
 // is a Schema.Literal(...) call, returning matches with captured nodes for diagnostics and fixes.
-//
-//ets:ast-walk finds variadic Schema.Union(...) calls, which never become flow steps
 func AnalyzeSchemaUnionOfLiterals(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []SchemaUnionOfLiteralsMatch {
 	// V3-only rule
 	if tp.SupportedEffectVersion() != typeparser.EffectMajorV3 {
@@ -52,24 +50,12 @@ func AnalyzeSchemaUnionOfLiterals(tp *typeparser.TypeParser, c *checker.Checker,
 
 	var matches []SchemaUnionOfLiteralsMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindCallExpression {
 			if m, ok := analyzeSchemaUnionOfLiteralsNode(tp, c, sf, node); ok {
 				matches = append(matches, m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

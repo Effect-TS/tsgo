@@ -39,7 +39,7 @@ pub struct ExtendsNativeErrorMatch {
     pub location: TextRange,
 }
 
-// go: internal/rules/extends_native_error.go:36 AnalyzeExtendsNativeError e9a6cd5fd510b2db
+// go: internal/rules/extends_native_error.go:36 AnalyzeExtendsNativeError f6872c1d25fa40ea
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub fn analyze_extends_native_error(
@@ -54,29 +54,19 @@ pub fn analyze_extends_native_error(
 
     let mut matches = Vec::new();
 
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::ClassDeclaration {
             if let Some(m) = check_extends_native_error(tp, sf, node, error_symbol) {
                 matches.push(m);
             }
         }
-
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/extends_native_error.go:69 checkExtendsNativeError 4f04f9e96066a0ac
+// go: internal/rules/extends_native_error.go:55 checkExtendsNativeError 4f04f9e96066a0ac
 pub(crate) fn check_extends_native_error(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,

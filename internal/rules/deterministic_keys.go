@@ -46,8 +46,6 @@ type DeterministicKeyMatch struct {
 
 // AnalyzeDeterministicKeys finds all class declarations where the key string literal
 // doesn't match the expected deterministic key.
-//
-//ets:ast-walk finds class declarations, which are not flow steps
 func AnalyzeDeterministicKeys(tp *typeparser.TypeParser, program checker.Program, c *checker.Checker, sf *ast.SourceFile, effectConfig *etscore.ResolvedEffectPluginOptions) []DeterministicKeyMatch {
 	if effectConfig == nil {
 		return nil
@@ -58,24 +56,12 @@ func AnalyzeDeterministicKeys(tp *typeparser.TypeParser, program checker.Program
 
 	var matches []DeterministicKeyMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindClassDeclaration && node.Name() != nil {
 			if m := checkDeterministicKeyMatch(tp, program, c, sf, node, keyPatterns, extendedKeyDetection); m != nil {
 				matches = append(matches, *m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

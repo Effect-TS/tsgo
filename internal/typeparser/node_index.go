@@ -13,6 +13,8 @@ type NodeIndex struct {
 	sf *ast.SourceFile
 	// every node in walk order
 	order []*ast.Node
+	// every node but the source file in stack walk order (see StackOrder)
+	stackOrder []*ast.Node
 	// nodes grouped by kind; the nodes of kind k are nodes[starts[k]:starts[k+1]].
 	nodes  []*ast.Node
 	starts []int32
@@ -23,21 +25,35 @@ func (i *NodeIndex) All() readonly.Slice[*ast.Node] {
 	return readonly.New(i.order)
 }
 
+// StackOrder returns every node of the file but the source file in the order
+// a walk with an explicit stack visits them: the children of the source file
+// are pushed in order, and the last pushed node is visited next and pushes
+// its own children. That is the reverse of a post-order walk.
+func (i *NodeIndex) StackOrder() readonly.Slice[*ast.Node] {
+	return readonly.New(i.stackOrder)
+}
+
 // OfKind returns the nodes of kind in walk order.
 func (i *NodeIndex) OfKind(kind ast.Kind) readonly.Slice[*ast.Node] {
 	return readonly.New(i.nodes[i.starts[kind]:i.starts[kind+1]])
 }
 
 func newNodeIndex(sf *ast.SourceFile) *NodeIndex {
-	var order []*ast.Node
+	var order, postOrder []*ast.Node
 	var collect ast.Visitor
 	collect = func(node *ast.Node) bool {
 		order = append(order, node)
 		//ets:ast-walk indexes every node of the file once for the rules that read it
 		node.ForEachChild(collect)
+		postOrder = append(postOrder, node)
 		return false
 	}
 	collect(sf.AsNode())
+	// The source file is last in post-order; the stack order leaves it out.
+	stackOrder := make([]*ast.Node, 0, len(postOrder)-1)
+	for k := len(postOrder) - 2; k >= 0; k-- {
+		stackOrder = append(stackOrder, postOrder[k])
+	}
 	kinds := int(ast.KindCount) + 1
 	starts := make([]int32, kinds+1)
 	for _, node := range order {
@@ -53,7 +69,7 @@ func newNodeIndex(sf *ast.SourceFile) *NodeIndex {
 		nodes[next[node.Kind]] = node
 		next[node.Kind]++
 	}
-	return &NodeIndex{sf: sf, order: order, nodes: nodes, starts: starts}
+	return &NodeIndex{sf: sf, order: order, stackOrder: stackOrder, nodes: nodes, starts: starts}
 }
 
 // NodeIndex returns the node index of sf. Only the index of the file the

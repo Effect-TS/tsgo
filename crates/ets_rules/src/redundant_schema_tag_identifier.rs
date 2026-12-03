@@ -51,7 +51,7 @@ pub struct RedundantSchemaTagIdentifierMatch {
     pub key_string_literal: P<Node>, // The redundant identifier string literal in the inner call
 }
 
-// go: internal/rules/redundant_schema_tag_identifier.go:46 AnalyzeRedundantSchemaTagIdentifier 8cbdb0c9ef86f401
+// go: internal/rules/redundant_schema_tag_identifier.go:44 AnalyzeRedundantSchemaTagIdentifier 619ec04d28081fe8
 // AnalyzeRedundantSchemaTagIdentifier finds all class declarations where the identifier
 // string literal equals the tag value in Schema.TaggedClass/TaggedError/TaggedRequest.
 //
@@ -62,29 +62,19 @@ pub fn analyze_redundant_schema_tag_identifier(
 ) -> Vec<RedundantSchemaTagIdentifierMatch> {
     let mut matches = Vec::new();
 
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::ClassDeclaration
             && let Some(m) = analyze_redundant_schema_tag_identifier_node(tp, sf, node)
         {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/redundant_schema_tag_identifier.go:72 analyzeRedundantSchemaTagIdentifierNode bb45fbe1a9759892
+// go: internal/rules/redundant_schema_tag_identifier.go:58 analyzeRedundantSchemaTagIdentifierNode bb45fbe1a9759892
 //
 // Rust: Go's unused checker parameter is dropped; `(match, ok)` is an `Option`.
 pub(crate) fn analyze_redundant_schema_tag_identifier_node(

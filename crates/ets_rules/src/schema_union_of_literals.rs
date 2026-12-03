@@ -45,7 +45,7 @@ pub struct SchemaUnionOfLiteralsMatch {
     pub first_literal_expression: Option<P<Node>>, // The callee expression (Schema.Literal) from the first argument
 }
 
-// go: internal/rules/schema_union_of_literals.go:47 AnalyzeSchemaUnionOfLiterals 77518c3ad298cbbe
+// go: internal/rules/schema_union_of_literals.go:45 AnalyzeSchemaUnionOfLiterals 1f6f30bf157a3587
 // AnalyzeSchemaUnionOfLiterals finds all Schema.Union(...) calls where every argument
 // is a Schema.Literal(...) call, returning matches with captured nodes for diagnostics and fixes.
 //
@@ -61,29 +61,19 @@ pub fn analyze_schema_union_of_literals(
 
     let mut matches = Vec::new();
 
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::CallExpression
             && let Some(m) = analyze_schema_union_of_literals_node(tp, sf, node)
         {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/schema_union_of_literals.go:80 analyzeSchemaUnionOfLiteralsNode 0f3e3af0c7413335
+// go: internal/rules/schema_union_of_literals.go:66 analyzeSchemaUnionOfLiteralsNode 0f3e3af0c7413335
 // analyzeSchemaUnionOfLiteralsNode checks if a call expression is Schema.Union(...)
 // where all arguments are Schema.Literal(...) calls.
 pub(crate) fn analyze_schema_union_of_literals_node(

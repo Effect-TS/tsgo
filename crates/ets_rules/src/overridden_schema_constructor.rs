@@ -39,7 +39,7 @@ pub struct OverriddenSchemaConstructorMatch {
     pub constructor_node: P<Node>, // The constructor declaration AST node
 }
 
-// go: internal/rules/overridden_schema_constructor.go:43 AnalyzeOverriddenSchemaConstructor 0f18608db61554ec
+// go: internal/rules/overridden_schema_constructor.go:41 AnalyzeOverriddenSchemaConstructor 93c5088bd9ca6620
 // AnalyzeOverriddenSchemaConstructor finds all class declarations extending Schema
 // that have an overridden constructor which is not an allowed passthrough pattern.
 //
@@ -50,29 +50,19 @@ pub fn analyze_overridden_schema_constructor(
 ) -> Vec<OverriddenSchemaConstructorMatch> {
     let mut matches = Vec::new();
 
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::ClassDeclaration
             && let Some(m) = check_overridden_schema_constructor(tp, sf, node)
         {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/overridden_schema_constructor.go:69 checkOverriddenSchemaConstructor c40d960a8da4b22a
+// go: internal/rules/overridden_schema_constructor.go:55 checkOverriddenSchemaConstructor c40d960a8da4b22a
 //
 // Rust: Go's (ignored) checker argument is dropped.
 pub(crate) fn check_overridden_schema_constructor(
@@ -121,7 +111,7 @@ pub(crate) fn check_overridden_schema_constructor(
     None
 }
 
-// go: internal/rules/overridden_schema_constructor.go:117 isAllowedConstructor d144bcab2e4795ea
+// go: internal/rules/overridden_schema_constructor.go:103 isAllowedConstructor d144bcab2e4795ea
 // isAllowedConstructor checks if a constructor is a passthrough that simply forwards
 // exactly 2 parameters to super(). This pattern is used internally by Schema and is allowed.
 pub(crate) fn is_allowed_constructor(ctor_node: P<Node>) -> bool {
