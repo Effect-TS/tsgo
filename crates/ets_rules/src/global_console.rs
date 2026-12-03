@@ -5,15 +5,14 @@ use ets_rule::{Context, Rule};
 use ets_shim::P;
 use ets_shim::ast::{Diagnostic, Kind};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::EffectContextFlags;
 
-// go: internal/rules/global_console.go:14 globalConsoleMethods a4bddd6ebd62a5dc
+// go: internal/rules/global_console.go:13 globalConsoleMethods a4bddd6ebd62a5dc
 // globalConsoleMethods lists the keys of globalConsoleMethodAlternatives. A call
 // references at most one of them, so their order does not matter.
 pub(crate) static GLOBAL_CONSOLE_METHODS: &[&str] =
     &["log", "warn", "error", "info", "debug", "trace"];
 
-// go: internal/rules/global_console.go:16 globalConsoleMethodAlternatives b980ad841c4a5976
+// go: internal/rules/global_console.go:15 globalConsoleMethodAlternatives b980ad841c4a5976
 // Rust: Go's map is a slice in Go's literal order, looked up by method name.
 pub(crate) static GLOBAL_CONSOLE_METHOD_ALTERNATIVES: &[(&str, &str)] = &[
     ("log", "Effect.log or Logger"),
@@ -24,7 +23,7 @@ pub(crate) static GLOBAL_CONSOLE_METHOD_ALTERNATIVES: &[(&str, &str)] = &[
     ("trace", "Effect.logTrace or Logger"),
 ];
 
-// go: internal/rules/global_console.go:25 GlobalConsole 5b8ccd1e25e88dd1
+// go: internal/rules/global_console.go:24 GlobalConsole 5b8ccd1e25e88dd1
 pub static GLOBAL_CONSOLE: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalConsole",
@@ -38,7 +37,7 @@ pub static GLOBAL_CONSOLE: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_console.go:37 GlobalConsoleInEffect 693a9969c5bc73a1
+// go: internal/rules/global_console.go:36 GlobalConsoleInEffect 693a9969c5bc73a1
 pub static GLOBAL_CONSOLE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalConsoleInEffect",
@@ -52,7 +51,7 @@ pub static GLOBAL_CONSOLE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_console.go:49 runGlobalConsole c1488926f16e687d
+// go: internal/rules/global_console.go:48 runGlobalConsole 7703fb864885b876
 pub(crate) fn run_global_console(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -66,10 +65,9 @@ pub(crate) fn run_global_console(
     let mut diags = Vec::new();
 
     let index = ctx.type_parser.node_index(ctx.source_file);
-    for &node in index.of_kind(Kind::CallExpression) {
-        let in_effect = ctx.type_parser.get_effect_context_flags(node)
-            & EffectContextFlags::InEffect
-            != EffectContextFlags::None;
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
         if in_effect == check_in_effect {
             let method = ctx.type_parser.global_member_referenced_by_node(
                 node.as_call_expression().expression(),

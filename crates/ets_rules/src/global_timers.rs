@@ -5,16 +5,15 @@ use ets_rule::{Context, Rule};
 use ets_shim::P;
 use ets_shim::ast::{Diagnostic, Kind, Symbol, SymbolFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::EffectContextFlags;
 
-// go: internal/rules/global_timers.go:12 globalTimerAlternative 5c0d2db2b82f6e99
+// go: internal/rules/global_timers.go:11 globalTimerAlternative 5c0d2db2b82f6e99
 #[derive(Clone, Copy)]
 pub(crate) struct GlobalTimerAlternative {
     pub(crate) name: &'static str,
     pub(crate) alternative: &'static str,
 }
 
-// go: internal/rules/global_timers.go:17 globalTimerAlternatives 4b065c0a9a9e66cc
+// go: internal/rules/global_timers.go:16 globalTimerAlternatives 4b065c0a9a9e66cc
 // Rust: Go's map is iterated in random order; each key resolves to a different global symbol, so at most one entry
 // matches a callee and the order is not observable. A slice in Go's literal order stands in for the map.
 pub(crate) static GLOBAL_TIMER_ALTERNATIVES: &[(&str, GlobalTimerAlternative)] = &[
@@ -28,7 +27,7 @@ pub(crate) static GLOBAL_TIMER_ALTERNATIVES: &[(&str, GlobalTimerAlternative)] =
     ),
 ];
 
-// go: internal/rules/global_timers.go:28 GlobalTimers d9908aa791ff5156
+// go: internal/rules/global_timers.go:27 GlobalTimers d9908aa791ff5156
 pub static GLOBAL_TIMERS: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalTimers",
@@ -42,7 +41,7 @@ pub static GLOBAL_TIMERS: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_timers.go:40 GlobalTimersInEffect db418340438a269d
+// go: internal/rules/global_timers.go:39 GlobalTimersInEffect db418340438a269d
 pub static GLOBAL_TIMERS_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalTimersInEffect",
@@ -56,7 +55,7 @@ pub static GLOBAL_TIMERS_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_timers.go:52 runGlobalTimers 3724e6f8bc148849
+// go: internal/rules/global_timers.go:51 runGlobalTimers 0736d1d3b6736f04
 pub(crate) fn run_global_timers(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -84,10 +83,9 @@ pub(crate) fn run_global_timers(
     let mut diags = Vec::new();
 
     let index = ctx.type_parser.node_index(ctx.source_file);
-    for &node in index.of_kind(Kind::CallExpression) {
-        let in_effect = ctx.type_parser.get_effect_context_flags(node)
-            & EffectContextFlags::InEffect
-            != EffectContextFlags::None;
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
         if in_effect == check_in_effect {
             let symbol =
                 ctx.type_parser.get_symbol_at_location(node.as_call_expression().expression());

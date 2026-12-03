@@ -5,9 +5,8 @@ use ets_rule::{Context, Rule};
 use ets_shim::P;
 use ets_shim::ast::{Diagnostic, Kind};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::EffectContextFlags;
 
-// go: internal/rules/global_random.go:12 GlobalRandom 195701ee59a9f2c1
+// go: internal/rules/global_random.go:11 GlobalRandom 195701ee59a9f2c1
 pub static GLOBAL_RANDOM: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalRandom",
@@ -21,7 +20,7 @@ pub static GLOBAL_RANDOM: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_random.go:24 GlobalRandomInEffect 40a9dcc9f19f82fd
+// go: internal/rules/global_random.go:23 GlobalRandomInEffect 40a9dcc9f19f82fd
 pub static GLOBAL_RANDOM_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalRandomInEffect",
@@ -35,7 +34,7 @@ pub static GLOBAL_RANDOM_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_random.go:36 runGlobalRandom 20f823b831679c7c
+// go: internal/rules/global_random.go:35 runGlobalRandom 136f762a1f4f8d37
 pub(crate) fn run_global_random(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -48,10 +47,9 @@ pub(crate) fn run_global_random(
     let mut diags = Vec::new();
 
     let index = ctx.type_parser.node_index(ctx.source_file);
-    for &node in index.of_kind(Kind::CallExpression) {
-        let in_effect = ctx.type_parser.get_effect_context_flags(node)
-            & EffectContextFlags::InEffect
-            != EffectContextFlags::None;
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
         if in_effect == check_in_effect
             && ctx.type_parser.is_node_reference_to_global_member(
                 node.as_call_expression().expression(),

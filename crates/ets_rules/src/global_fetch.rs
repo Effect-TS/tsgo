@@ -5,7 +5,7 @@ use ets_rule::{Context, Rule};
 use ets_shim::P;
 use ets_shim::ast::{Diagnostic, Kind, SymbolFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::{EffectContextFlags, EffectMajorVersion};
+use ets_typeparser::EffectMajorVersion;
 
 // go: internal/rules/global_fetch.go:12 GlobalFetch fd23c3a2f2b6b6c2
 pub static GLOBAL_FETCH: LazyLock<Rule> = LazyLock::new(|| {
@@ -35,7 +35,7 @@ pub static GLOBAL_FETCH_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_fetch.go:36 runGlobalFetch f1be2c2d0756de17
+// go: internal/rules/global_fetch.go:36 runGlobalFetch 652d51bef2ff0972
 pub(crate) fn run_global_fetch(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -60,10 +60,9 @@ pub(crate) fn run_global_fetch(
 
     // Rust: Go's recursive `walk` closure is a nested function; `env` carries what it captures.
     let index = ctx.type_parser.node_index(ctx.source_file);
-    for &node in index.of_kind(Kind::CallExpression) {
-        let in_effect = ctx.type_parser.get_effect_context_flags(node)
-            & EffectContextFlags::InEffect
-            != EffectContextFlags::None;
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
         if in_effect == check_in_effect {
             let call = node.as_call_expression();
             let symbol = ctx.type_parser.get_symbol_at_location(call.expression());

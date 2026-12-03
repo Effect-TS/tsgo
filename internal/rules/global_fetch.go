@@ -50,8 +50,10 @@ func runGlobalFetch(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
-		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+	calls := ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression)
+	callsInEffect := ctx.TypeParser.CallExpressionsInEffect(ctx.SourceFile)
+	for k, node := range calls.All() {
+		inEffect := callsInEffect.At(k)
 		if inEffect == checkInEffect {
 			call := node.AsCallExpression()
 			if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(call.Expression)) == fetchSymbol {

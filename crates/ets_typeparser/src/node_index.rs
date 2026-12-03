@@ -5,7 +5,7 @@ use ets_shim::ast::{Kind, Node, SourceFile};
 
 use crate::TypeParser;
 
-// go: internal/typeparser/node_index.go:12 NodeIndex 9c8c458337e52234
+// go: internal/typeparser/node_index.go:12 NodeIndex 99277048983747de
 // NodeIndex lists the nodes of one source file by kind, each kind in the
 // order a recursive ForEachChild walk from the source file visits them (the
 // source file first, then pre-order). A rule that walks the whole file only
@@ -20,6 +20,8 @@ pub struct NodeIndex {
     //
     // Rust: a OnceLock, since the index is shared behind an Arc (Go fills a nil slice on first use).
     non_type_order: OnceLock<Box<[P<Node>]>>,
+    // callsInEffect holds TypeParser.CallExpressionsInEffect of the file; built on first use
+    calls_in_effect: OnceLock<Arc<[bool]>>,
     // every node but the source file in stack walk order (see StackOrder)
     stack_order: Box<[P<Node>]>,
     // nodes grouped by kind; the nodes of kind k are nodes[starts[k]..starts[k+1]].
@@ -28,13 +30,13 @@ pub struct NodeIndex {
 }
 
 impl NodeIndex {
-    // go: internal/typeparser/node_index.go:28 NodeIndex.All 760099a8d02c9555
+    // go: internal/typeparser/node_index.go:30 NodeIndex.All 760099a8d02c9555
     // All returns every node of the file in walk order.
     pub fn all(&self) -> &[P<Node>] {
         &self.order
     }
 
-    // go: internal/typeparser/node_index.go:36 NodeIndex.StackOrder e79f6267dbf011b0
+    // go: internal/typeparser/node_index.go:38 NodeIndex.StackOrder e79f6267dbf011b0
     // StackOrder returns every node of the file but the source file in the order
     // a walk with an explicit stack visits them: the children of the source file
     // are pushed in order, and the last pushed node is visited next and pushes
@@ -43,7 +45,7 @@ impl NodeIndex {
         &self.stack_order
     }
 
-    // go: internal/typeparser/node_index.go:43 NodeIndex.SubtreeEnd b5c337a4741c40b9
+    // go: internal/typeparser/node_index.go:45 NodeIndex.SubtreeEnd b5c337a4741c40b9
     // SubtreeEnd returns the position in All just past the last descendant of
     // the node at position pos. A walk over All that skips the children of that
     // node continues at SubtreeEnd(pos).
@@ -51,7 +53,7 @@ impl NodeIndex {
         self.subtree_end[pos] as usize
     }
 
-    // go: internal/typeparser/node_index.go:50 NodeIndex.NonTypeOrder af6b4216fab272c5
+    // go: internal/typeparser/node_index.go:52 NodeIndex.NonTypeOrder af6b4216fab272c5
     // NonTypeOrder returns, in walk order, the nodes a recursive walk visits when
     // it does not enter type nodes, except that it walks the expression of a
     // class's extends clause: the nodes whose types and references are values.
@@ -59,7 +61,7 @@ impl NodeIndex {
         self.non_type_order.get_or_init(|| self.collect_non_type_order())
     }
 
-    // go: internal/typeparser/node_index.go:57 NodeIndex.collectNonTypeOrder 646175f73096bb18
+    // go: internal/typeparser/node_index.go:59 NodeIndex.collectNonTypeOrder 646175f73096bb18
     fn collect_non_type_order(&self) -> Box<[P<Node>]> {
         let mut nodes = Vec::with_capacity(self.order.len());
         // A class extends clause is entered only for its expression, the first
@@ -96,7 +98,7 @@ impl NodeIndex {
         }
     }
 
-    // go: internal/typeparser/node_index.go:88 NodeIndex.OfKind 3c21f6f74ba0239d
+    // go: internal/typeparser/node_index.go:90 NodeIndex.OfKind 3c21f6f74ba0239d
     // OfKind returns the nodes of kind in walk order.
     //
     // Rust: Go returns read-only views of its slices; here they are borrowed slices.
@@ -122,7 +124,7 @@ fn collect_pre_order(
     false
 }
 
-// go: internal/typeparser/node_index.go:92 newNodeIndex 60f19de332fff5f2
+// go: internal/typeparser/node_index.go:94 newNodeIndex 60f19de332fff5f2
 fn new_node_index(sf: P<SourceFile>) -> NodeIndex {
     let mut order = Vec::new();
     let mut subtree_end = Vec::new();
@@ -151,6 +153,7 @@ fn new_node_index(sf: P<SourceFile>) -> NodeIndex {
         order: order.into_boxed_slice(),
         subtree_end: subtree_end.into_boxed_slice(),
         non_type_order: OnceLock::new(),
+        calls_in_effect: OnceLock::new(),
         stack_order: post_order.into_boxed_slice(),
         nodes: nodes.into_boxed_slice(),
         starts: starts.into_boxed_slice(),
@@ -158,7 +161,7 @@ fn new_node_index(sf: P<SourceFile>) -> NodeIndex {
 }
 
 impl TypeParser<'_> {
-    // go: internal/typeparser/node_index.go:132 TypeParser.NodeIndex 821a4f2bbf8880a9
+    // go: internal/typeparser/node_index.go:134 TypeParser.NodeIndex 821a4f2bbf8880a9
     // NodeIndex returns the node index of sf. Only the index of the file the
     // rules last asked for is kept: the rules of one file run in a row.
     pub fn node_index(&self, sf: P<SourceFile>) -> Arc<NodeIndex> {
@@ -170,5 +173,27 @@ impl TypeParser<'_> {
         let index = Arc::new(new_node_index(sf));
         self.links().node_index = Some(Arc::clone(&index));
         index
+    }
+}
+
+impl TypeParser<'_> {
+    // go: internal/typeparser/node_index.go:147 TypeParser.CallExpressionsInEffect 2434d2b5a1d14069
+    // CallExpressionsInEffect reports, for each node of
+    // NodeIndex(sf).OfKind(ast.KindCallExpression) in that order, whether
+    // GetEffectContextFlags gives it EffectContextFlagInEffect. Rules that split
+    // the calls of a file by Effect context read it instead of asking per call.
+    pub fn call_expressions_in_effect(&mut self, sf: P<SourceFile>) -> Arc<[bool]> {
+        let index = self.node_index(sf);
+        if let Some(in_effect) = index.calls_in_effect.get() {
+            return Arc::clone(in_effect);
+        }
+        let in_effect: Arc<[bool]> = index
+            .of_kind(Kind::CallExpression)
+            .iter()
+            .map(|&node| {
+                self.get_effect_context_flags(node).intersects(crate::EffectContextFlags::InEffect)
+            })
+            .collect();
+        Arc::clone(index.calls_in_effect.get_or_init(|| in_effect))
     }
 }

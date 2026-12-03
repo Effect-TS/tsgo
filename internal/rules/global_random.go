@@ -3,7 +3,6 @@ package rules
 import (
 	"github.com/effect-ts/tsgo/etscore"
 	"github.com/effect-ts/tsgo/internal/rule"
-	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	tsdiag "github.com/microsoft/TypeScript/tsc/shim/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/shim/scanner"
@@ -40,8 +39,10 @@ func runGlobalRandom(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
-		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+	calls := ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression)
+	callsInEffect := ctx.TypeParser.CallExpressionsInEffect(ctx.SourceFile)
+	for k, node := range calls.All() {
+		inEffect := callsInEffect.At(k)
 		if inEffect == checkInEffect && ctx.TypeParser.IsNodeReferenceToGlobalMember(node.AsCallExpression().Expression, "Math", "random") {
 			diags = append(diags, ctx.NewDiagnostic(
 				ctx.SourceFile,

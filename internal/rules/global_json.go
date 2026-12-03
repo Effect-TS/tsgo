@@ -52,8 +52,10 @@ type globalJsonCall struct {
 // JSON.stringify whose Effect context matches checkInEffect.
 func findGlobalJsonCalls(ctx *rule.Context, checkInEffect bool) []globalJsonCall {
 	var calls []globalJsonCall
-	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
-		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
+	callNodes := ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression)
+	callsInEffect := ctx.TypeParser.CallExpressionsInEffect(ctx.SourceFile)
+	for k, node := range callNodes.All() {
+		inEffect := callsInEffect.At(k)
 		if inEffect == checkInEffect {
 			expression := node.AsCallExpression().Expression
 			if method := ctx.TypeParser.GlobalMemberReferencedByNode(expression, "JSON", globalJsonMethods); method != "" {

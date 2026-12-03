@@ -17,6 +17,8 @@ type NodeIndex struct {
 	subtreeEnd []int32
 	// nonTypeOrder lists the nodes outside type nodes in walk order (see NonTypeOrder); built on first use
 	nonTypeOrder []*ast.Node
+	// callsInEffect holds TypeParser.CallExpressionsInEffect of the file; built on first use
+	callsInEffect []bool
 	// every node but the source file in stack walk order (see StackOrder)
 	stackOrder []*ast.Node
 	// nodes grouped by kind; the nodes of kind k are nodes[starts[k]:starts[k+1]].
@@ -136,4 +138,21 @@ func (tp *TypeParser) NodeIndex(sf *ast.SourceFile) *NodeIndex {
 	index := newNodeIndex(sf)
 	tp.links.nodeIndex = index
 	return index
+}
+
+// CallExpressionsInEffect reports, for each node of
+// NodeIndex(sf).OfKind(ast.KindCallExpression) in that order, whether
+// GetEffectContextFlags gives it EffectContextFlagInEffect. Rules that split
+// the calls of a file by Effect context read it instead of asking per call.
+func (tp *TypeParser) CallExpressionsInEffect(sf *ast.SourceFile) readonly.Slice[bool] {
+	index := tp.NodeIndex(sf)
+	if index.callsInEffect == nil {
+		calls := index.OfKind(ast.KindCallExpression)
+		inEffect := make([]bool, calls.Len())
+		for k, node := range calls.All() {
+			inEffect[k] = tp.GetEffectContextFlags(node)&EffectContextFlagInEffect != 0
+		}
+		index.callsInEffect = inEffect
+	}
+	return readonly.New(index.callsInEffect)
 }
