@@ -392,19 +392,22 @@ impl TypeParser<'_> {
         let bit: ModuleDescriptorMask = 1 << desc.id.0;
         // The checked bit is set before the computation, so a recursive query for the same file and descriptor
         // answers false (Go writes through the store's pointer the same way).
-        let checked = {
+        {
+            // One lock and one lookup for the answered case (Go reads the filter once).
             let mut links = self.links();
             let filter = links.module_file_filter.entry(sf).or_default();
-            let checked = filter.checked & bit != 0;
-            if !checked {
-                filter.checked |= bit;
+            if filter.checked & bit != 0 {
+                return filter.has_declaration & bit != 0;
             }
-            checked
-        };
-        if !checked && self.source_file_matches_module(sf, desc) {
-            self.links().module_file_filter.entry(sf).or_default().has_declaration |= bit;
+            filter.checked |= bit;
         }
-        self.links().module_file_filter.entry(sf).or_default().has_declaration & bit != 0
+        let matches = self.source_file_matches_module(sf, desc);
+        let mut links = self.links();
+        let filter = links.module_file_filter.entry(sf).or_default();
+        if matches {
+            filter.has_declaration |= bit;
+        }
+        filter.has_declaration & bit != 0
     }
 
     // go: internal/typeparser/module_export_reference.go:285 TypeParser.sourceFileMatchesModule cb2f50ce455060c1
@@ -432,19 +435,22 @@ impl TypeParser<'_> {
         let bit: ModuleDescriptorMask = 1 << desc.id.0;
         // The checked bit is set before the computation, so a recursive query for the same symbol and descriptor
         // answers false (Go writes through the store's pointer the same way).
-        let checked = {
+        {
+            // One lock and one lookup for the answered case (Go reads the filter once).
             let mut links = self.links();
             let filter = links.module_export_filter.entry(sym).or_default();
-            let checked = filter.checked & bit != 0;
-            if !checked {
-                filter.checked |= bit;
+            if filter.checked & bit != 0 {
+                return filter.has_declaration & bit != 0;
             }
-            checked
-        };
-        if !checked && self.symbol_has_declaration_in_module(sym, desc) {
-            self.links().module_export_filter.entry(sym).or_default().has_declaration |= bit;
+            filter.checked |= bit;
         }
-        self.links().module_export_filter.entry(sym).or_default().has_declaration & bit != 0
+        let matches = self.symbol_has_declaration_in_module(sym, desc);
+        let mut links = self.links();
+        let filter = links.module_export_filter.entry(sym).or_default();
+        if matches {
+            filter.has_declaration |= bit;
+        }
+        filter.has_declaration & bit != 0
     }
 
     // go: internal/typeparser/module_export_reference.go:306 TypeParser.symbolHasDeclarationInModule 2d9a56ae98119695
