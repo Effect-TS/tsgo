@@ -132,7 +132,7 @@ pub(crate) struct SafelyPipeableRun {
     pub(crate) call_count: i64,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 058f44fd7aa23de3
+// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 55d4b1e2707fbe11
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub(crate) fn safely_pipeable_runs(
     tp: &mut TypeParser<'_>,
@@ -153,7 +153,7 @@ pub(crate) fn safely_pipeable_runs(
         let next = runs[i as usize + 1];
         runs[i as usize] =
             SafelyPipeableRun { length: next.length + 1, call_count: next.call_count };
-        if t.kind() == TransformationKind::Call {
+        if is_nested_call_transformation(t.kind()) {
             runs[i as usize].call_count += 1;
         }
         i -= 1;
@@ -161,7 +161,19 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:137 isOverloadedPointFreeCall 8872732f7ccbd37e
+// go: internal/rules/missed_pipeable_opportunity.go:134 isNestedCallTransformation a15ed9ee7deb7233
+// isNestedCallTransformation reports whether a step of kind is a call not
+// already in a pipe: a unary or curried call, `f(x)` or `Effect.map(f)(x)`, or
+// a dual applied to its data first or last, `Effect.map(x, f)` or
+// `Layer.effect(Tag, x)`. These are the steps the rule counts.
+pub(crate) fn is_nested_call_transformation(kind: TransformationKind) -> bool {
+    matches!(
+        kind,
+        TransformationKind::Call | TransformationKind::DataFirst | TransformationKind::DataLast
+    )
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:149 isOverloadedPointFreeCall 8872732f7ccbd37e
 // isOverloadedPointFreeCall reports whether t is a call with no arguments of
 // its own to a callee with several call signatures, as in `jsonOf(schema)`.
 // The direct call picks the overload that fits its argument, but the pipe form
@@ -184,7 +196,7 @@ pub(crate) fn is_overloaded_point_free_call(
     tp.checker().get_signatures_of_type(callee_type, SignatureKind::Call).len() > 1
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:148 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
+// go: internal/rules/missed_pipeable_opportunity.go:160 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
 // pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
 // pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
@@ -211,7 +223,7 @@ pub(crate) fn pipe_accepts_steps_at_index(
     tp.pipe_accepts_functions(out_type, step_count)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:172 transformationNarrowsInput 7263e0ae069e5685
+// go: internal/rules/missed_pipeable_opportunity.go:184 transformationNarrowsInput 7263e0ae069e5685
 // transformationNarrowsInput reports whether the step at index is a call to
 // a type predicate or assertion function on a narrowable reference, as in
 // `assert(Result.isFailure(result))`. TypeScript narrows only on that direct
@@ -242,7 +254,7 @@ pub(crate) fn transformation_narrows_input(
     tp.checker().get_type_predicate_of_signature_exported(signature).is_some()
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:189 isNarrowableReference 411bb879a6ac5f3a
+// go: internal/rules/missed_pipeable_opportunity.go:201 isNarrowableReference 411bb879a6ac5f3a
 // isNarrowableReference mirrors the binder's isNarrowableReference: the
 // expressions that control flow analysis can narrow.
 pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
@@ -268,7 +280,7 @@ pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:212 reportableTransformationCount 9db8b89b91246414
+// go: internal/rules/missed_pipeable_opportunity.go:224 reportableTransformationCount 9db8b89b91246414
 // reportableTransformationCount returns how many leading transformations of
 // the flow may be reported, and the expression they produce. Flows whose
 // output is callable are not reported; when that output comes after a
@@ -306,7 +318,7 @@ pub(crate) fn reportable_transformation_count(
     (0, None)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:236 trimmedNodeText fbfa3a4a1c8bc526
+// go: internal/rules/missed_pipeable_opportunity.go:248 trimmedNodeText fbfa3a4a1c8bc526
 // trimmedNodeText extracts the source text of a node, trimmed of leading trivia.
 pub(crate) fn trimmed_node_text(sf: Option<P<SourceFile>>, node: Option<P<Node>>) -> String {
     let (Some(node), Some(sf)) = (node, sf) else {

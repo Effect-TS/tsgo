@@ -1305,7 +1305,7 @@ static EFFECT_PLUGIN_OPTION_FIELDS: &[StructField] = &[
     StructField {
         name: "PipeableMinArgCount",
         json: "pipeableMinArgCount,omitzero",
-        schema_description: "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+        schema_description: "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
         schema_default: Some("2"),
     },
     StructField {
