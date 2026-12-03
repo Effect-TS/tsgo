@@ -1,6 +1,9 @@
 use ets_etscore::{
     AnyValue, EFFECT_PLUGIN_NAME, EffectPluginOptions, ResolvedEffectPluginOptions, Severity,
 };
+use std::borrow::Cow;
+use std::sync::Arc;
+
 use ets_shim::P;
 use ets_shim::ast::{Diagnostic, SourceFile};
 use ets_shim::checker::Checker;
@@ -10,13 +13,13 @@ use ets_shim::core::context::Context;
 use ets_shim::lsproto;
 use rustc_hash::FxHashMap;
 
-// go: etsoxlintrunner/runner.go:25 init 18d0e99d1400ca67
+// go: etsoxlintrunner/runner.go:24 init 18d0e99d1400ca67
 pub(crate) fn init() {
     // Oxlint loads this runner without the automatic checker diagnostics hooks.
     ets_effectconfigraw::register();
 }
 
-// go: etsoxlintrunner/runner.go:31 ReportedDiagnostic 3792534ff6bcf603
+// go: etsoxlintrunner/runner.go:30 ReportedDiagnostic 3792534ff6bcf603
 // ReportedDiagnostic is a runner-neutral diagnostic ready for an external integration.
 //
 // Rust: Go's `Suggestions` closure captures the checker; it is an `FnOnce` borrowing it for the report call (`'s`).
@@ -28,14 +31,14 @@ pub struct ReportedDiagnostic<'s> {
     pub suggestions: Box<dyn FnOnce() -> Vec<ReportedSuggestion> + 's>,
 }
 
-// go: etsoxlintrunner/runner.go:40 ReportedSuggestion 5e6d6f884ebc6887
+// go: etsoxlintrunner/runner.go:39 ReportedSuggestion 5e6d6f884ebc6887
 // ReportedSuggestion is an independently selectable correction for a diagnostic.
 pub struct ReportedSuggestion {
     pub description: String,
     pub edits: Vec<ReportedEdit>,
 }
 
-// go: etsoxlintrunner/runner.go:46 ReportedEdit bb9bacff5105cbbd
+// go: etsoxlintrunner/runner.go:45 ReportedEdit bb9bacff5105cbbd
 // ReportedEdit replaces Range with Text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReportedEdit {
@@ -43,7 +46,7 @@ pub struct ReportedEdit {
     pub text: String,
 }
 
-// go: etsoxlintrunner/runner.go:52 ReportedRelatedInformation 54db6ddc29cbac55
+// go: etsoxlintrunner/runner.go:51 ReportedRelatedInformation 54db6ddc29cbac55
 // ReportedRelatedInformation is a location and message related to a reported diagnostic.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReportedRelatedInformation {
@@ -55,7 +58,7 @@ pub struct ReportedRelatedInformation {
 /// Rust-only: Go's `DiagnosticAdapter.Report` callback, called once per diagnostic.
 pub type ReportFn<'a> = dyn for<'s> FnMut(ReportedDiagnostic<'s>) + 'a;
 
-// go: etsoxlintrunner/runner.go:59 DiagnosticAdapter c12a8fd817c175b8
+// go: etsoxlintrunner/runner.go:58 DiagnosticAdapter c12a8fd817c175b8
 // DiagnosticAdapter provides integration-specific message localization and reporting.
 //
 // Rust: Go's nil callbacks are `None`.
@@ -65,7 +68,7 @@ pub struct DiagnosticAdapter<'a> {
     pub report: Option<&'a mut ReportFn<'a>>,
 }
 
-// go: etsoxlintrunner/runner.go:65 RunRule 1beb6b164dc65cfb
+// go: etsoxlintrunner/runner.go:64 RunRule cfa0f4bbf7bfecec
 // RunRule executes one Effect rule with the supplied program checker.
 pub fn run_rule(
     ctx: &Context,
@@ -75,17 +78,8 @@ pub fn run_rule(
     options: Option<&EffectPluginOptions>,
     rule_name: &str,
 ) -> Result<Vec<P<Diagnostic>>, String> {
-    let normalized = normalize_options(options, rule_name);
-
-    ets_rulerunner::run(
-        ctx,
-        program,
-        c,
-        sf,
-        Some(&normalized),
-        Some(&[rule_name]),
-        ets_rulerunner::min_visible_severity(Some(&normalized)),
-    )
+    let file = prepare_file(program, c, sf, options);
+    file.file.run(ctx, c, Some(&[rule_name]), file.min_severity)
 }
 
 /// Rust-only: Go's `[]any{map[string]any{"name": etscore.EffectPluginName}}` literal, as `ParseFromPlugins` reads it.
@@ -125,13 +119,13 @@ impl AnyValue for PluginValue {
     }
 }
 
-// go: etsoxlintrunner/runner.go:78 normalizeOptions 3435d361d1df8e7d
+// go: etsoxlintrunner/runner.go:79 normalizeOptions 839958403dd02fc7
+// normalizeOptions turns on diagnostics with every Effect rule at error and
+// unusedDirective off: Oxlint configures each rule itself, and runs one rule
+// per call, so the selected rule is the one reported.
 //
 // Rust: Go dereferences the parsed options, which are never nil for the plugin name alone.
-pub(crate) fn normalize_options(
-    options: Option<&EffectPluginOptions>,
-    rule_name: &str,
-) -> EffectPluginOptions {
+pub(crate) fn normalize_options(options: Option<&EffectPluginOptions>) -> EffectPluginOptions {
     let parsed;
     let options = if let Some(options) = options {
         options
@@ -144,10 +138,13 @@ pub(crate) fn normalize_options(
 
     let mut normalized = options.clone();
     normalized.diagnostics = true;
-    normalized.diagnostic_severity = Some(FxHashMap::from_iter([
-        (rule_name.to_string(), Severity::Error),
-        ("unusedDirective".to_string(), Severity::Off),
-    ]));
+    let mut diagnostic_severity =
+        FxHashMap::with_capacity_and_hasher(ets_rules::ALL.len() + 1, rustc_hash::FxBuildHasher);
+    for rule in ets_rules::ALL.iter() {
+        diagnostic_severity.insert(rule.name.to_string(), Severity::Error);
+    }
+    diagnostic_severity.insert("unusedDirective".to_string(), Severity::Off);
+    normalized.diagnostic_severity = Some(diagnostic_severity);
     normalized.overrides = options.overrides.as_ref().filter(|o| !o.is_empty()).cloned();
     for override_ in normalized.overrides.iter_mut().flatten() {
         override_.options.diagnostic_severity = None;
@@ -155,7 +152,54 @@ pub(crate) fn normalize_options(
     normalized
 }
 
-// go: etsoxlintrunner/runner.go:97 RunRuleAndReport 632aabbe49b22003
+// go: etsoxlintrunner/runner.go:100 preparedFile 07dc0498d96a66dd
+// preparedFile is the setup that the rules of one file share: Oxlint runs
+// every rule of a file in a row on the same checker, one call per rule.
+//
+// Rust: Go embeds `*rulerunner.File`; the file owns the normalized options. `options` is the address of the
+// options the file was prepared for (Go compares the pointers).
+pub(crate) struct PreparedFile {
+    pub(crate) file: ets_rulerunner::File<'static>,
+    sf: P<SourceFile>,
+    options: Option<usize>,
+    pub(crate) min_severity: Severity,
+}
+
+/// Rust-only: Go's pointer identity of the options.
+fn options_address(options: Option<&EffectPluginOptions>) -> Option<usize> {
+    options.map(|options| std::ptr::from_ref(options) as usize)
+}
+
+// go: etsoxlintrunner/runner.go:109 prepareFile 3b5df57a0155a93b
+// prepareFile returns the setup of sf, reusing the one the previous rule
+// prepared on c for the same file and options.
+//
+// Rust: the setup is shared through an `Arc` (Go: a pointer).
+pub(crate) fn prepare_file(
+    program: &'static Program,
+    c: &mut Checker,
+    sf: P<SourceFile>,
+    options: Option<&EffectPluginOptions>,
+) -> Arc<PreparedFile> {
+    if let Some(file) = ets_typeparser::runner_file(c)
+        .and_then(|file| file.downcast::<PreparedFile>().ok())
+        .filter(|file| file.sf == sf && file.options == options_address(options))
+    {
+        return file;
+    }
+    let normalized = normalize_options(options);
+    let min_severity = ets_rulerunner::min_visible_severity(Some(&normalized));
+    let file = Arc::new(PreparedFile {
+        file: ets_rulerunner::prepare_file(program, sf, Some(Cow::Owned(normalized))),
+        sf,
+        options: options_address(options),
+        min_severity,
+    });
+    ets_typeparser::set_runner_file(c, file.clone());
+    file
+}
+
+// go: etsoxlintrunner/runner.go:125 RunRuleAndReport a372f44dd4081794
 // RunRuleAndReport executes one Effect rule and reports converted diagnostics through adapter.
 //
 // Rust: Go's program, checker and source file may be nil until the adapter is checked (its test passes nil); they
@@ -178,22 +222,8 @@ pub fn run_rule_and_report(
     let program = program.expect("program");
     let c = c.expect("checker");
     let sf = sf.expect("source file");
-    let normalized = normalize_options(options, rule_name);
-    let diagnostics = ets_rulerunner::run(
-        ctx,
-        program,
-        c,
-        sf,
-        Some(&normalized),
-        Some(&[rule_name]),
-        ets_rulerunner::min_visible_severity(Some(&normalized)),
-    )?;
-    let resolved_options = ets_pluginoptions::resolve_effect_plugin_options_for_source_file(
-        Some(&normalized),
-        sf.file_name(),
-        &program.options().config_file_path,
-        program.use_case_sensitive_file_names(),
-    );
+    let file = prepare_file(program, c, sf, options);
+    let diagnostics = file.file.run(ctx, c, Some(&[rule_name]), file.min_severity)?;
     report_diagnostics(
         ctx,
         &diagnostics,
@@ -201,13 +231,13 @@ pub fn run_rule_and_report(
         Some(program),
         Some(c),
         Some(sf),
-        resolved_options.as_ref(),
+        file.file.effective_config.as_ref(),
         adapter,
     );
     Ok(())
 }
 
-// go: etsoxlintrunner/runner.go:127 reportDiagnostics 16685beec49a81ab
+// go: etsoxlintrunner/runner.go:149 reportDiagnostics 16685beec49a81ab
 //
 // Rust: Go's program, checker and source file may be nil when no suggestion is computed (its tests pass nil).
 #[expect(clippy::too_many_arguments, reason = "Go's parameters, one for one")]
@@ -243,7 +273,7 @@ fn diagnostic_loc(diagnostic: P<Diagnostic>) -> TextRange {
     diagnostic.loc().unwrap_or_else(TextRange::synthetic)
 }
 
-// go: etsoxlintrunner/runner.go:150 reportedSuggestions 3ddf82616ddcaba9
+// go: etsoxlintrunner/runner.go:172 reportedSuggestions 3ddf82616ddcaba9
 //
 // Rust: the nil program, checker or source file Go would dereference panic here.
 pub(crate) fn reported_suggestions(
@@ -281,7 +311,7 @@ pub(crate) fn reported_suggestions(
     suggestions
 }
 
-// go: etsoxlintrunner/runner.go:179 reportedEdits 0aedd894a2a285a2
+// go: etsoxlintrunner/runner.go:201 reportedEdits 0aedd894a2a285a2
 //
 // Rust: tsrs's code actions hold their edits by value, so there is no nil edit to skip.
 pub(crate) fn reported_edits(
@@ -298,7 +328,7 @@ pub(crate) fn reported_edits(
     reported
 }
 
-// go: etsoxlintrunner/runner.go:193 diagnosticDescription b8a2c7b709a1b71c
+// go: etsoxlintrunner/runner.go:215 diagnosticDescription b8a2c7b709a1b71c
 pub(crate) fn diagnostic_description(
     diagnostic: P<Diagnostic>,
     rule_name: &str,
@@ -311,7 +341,7 @@ pub(crate) fn diagnostic_description(
     message
 }
 
-// go: etsoxlintrunner/runner.go:197 reportedRelatedInformation 622ef8b47bf1eb8a
+// go: etsoxlintrunner/runner.go:219 reportedRelatedInformation 622ef8b47bf1eb8a
 //
 // Rust: tsrs's related information holds no nil entries.
 pub(crate) fn reported_related_information(

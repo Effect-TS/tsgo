@@ -118,6 +118,10 @@ type EffectLinks struct {
 	ExpectedAndRealTypes        core.LinkStore[*ast.SourceFile, []ExpectedAndRealType]
 	PipingFlowsWithEffectFn     core.LinkStore[*ast.SourceFile, []*PipingFlow]
 	PipingFlowsWithoutEffectFn  core.LinkStore[*ast.SourceFile, []*PipingFlow]
+
+	// runnerFile is the per-file state a rule runner keeps for the file its
+	// rules last ran on (see RunnerFile).
+	runnerFile any
 }
 
 // Cached checks the store for an existing value. On miss, it calls compute,
@@ -164,6 +168,19 @@ func NewTypeParser(p checker.Program, c *checker.Checker) *TypeParser {
 		panic("typeparser.NewTypeParser: nil checker")
 	}
 	return &TypeParser{program: p, checker: c, links: effectLinksOf(c)}
+}
+
+// RunnerFile returns the per-file state that SetRunnerFile last stored on c.
+// etsoxlintrunner runs one rule per call on the same file and checker, and
+// keeps the setup the calls share here: one entry per checker, replaced by the
+// next file and freed with the checker.
+func RunnerFile(c *checker.Checker) any {
+	return effectLinksOf(c).runnerFile
+}
+
+// SetRunnerFile stores the per-file state that RunnerFile returns.
+func SetRunnerFile(c *checker.Checker, file any) {
+	effectLinksOf(c).runnerFile = file
 }
 
 func effectLinksOf(c *checker.Checker) *EffectLinks {

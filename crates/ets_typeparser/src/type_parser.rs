@@ -46,7 +46,7 @@ impl TypeParser<'_> {
 // go: internal/typeparser/type_parser.go:19 denseNodeStore e1e5b8a5ab011678
 pub type DenseNodeStore<V> = FxHashMap<P<Node>, V>;
 
-// go: internal/typeparser/type_parser.go:23 EffectLinks 80d2bbf571dff99e
+// go: internal/typeparser/type_parser.go:23 EffectLinks 235daa81a258f355
 // EffectLinks holds per-checker cached type-parser results.
 // One instance is lazily created per Checker and cached on TypeParser.
 //
@@ -157,9 +157,13 @@ pub struct EffectLinks {
     pub expected_and_real_types: FxHashMap<P<SourceFile>, Option<Arc<[ExpectedAndRealType]>>>,
     pub piping_flows_with_effect_fn: FxHashMap<P<SourceFile>, Option<Arc<[PipingFlow]>>>,
     pub piping_flows_without_effect_fn: FxHashMap<P<SourceFile>, Option<Arc<[PipingFlow]>>>,
+
+    // runnerFile is the per-file state a rule runner keeps for the file its
+    // rules last ran on (see RunnerFile).
+    pub(crate) runner_file: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 
-// go: internal/typeparser/type_parser.go:126 Cached 339f99f5b2ea156b
+// go: internal/typeparser/type_parser.go:130 Cached 339f99f5b2ea156b
 // Cached checks the store for an existing value. On miss, it calls compute,
 // stores the result, and returns it. This correctly caches zero/nil values
 // as valid negative results.
@@ -181,7 +185,7 @@ pub fn cached<'c, K: Eq + Hash + Clone, V: Clone>(
     value
 }
 
-// go: internal/typeparser/type_parser.go:136 CachedNode f8f675926244c05c
+// go: internal/typeparser/type_parser.go:140 CachedNode f8f675926244c05c
 // CachedNode is Cached for node-keyed stores.
 pub fn cached_node<'c, V: Clone>(
     tp: &mut TypeParser<'c>,
@@ -198,7 +202,7 @@ pub fn cached_node<'c, V: Clone>(
 }
 
 impl TypeParser<'_> {
-    // go: internal/typeparser/type_parser.go:148 TypeParser.BarrelReader b7513305f1eeb712
+    // go: internal/typeparser/type_parser.go:152 TypeParser.BarrelReader b7513305f1eeb712
     // BarrelReader returns the checker's barrel cache, or nil when the program
     // cannot read files.
     //
@@ -215,7 +219,7 @@ impl TypeParser<'_> {
     }
 }
 
-// go: internal/typeparser/type_parser.go:159 NewTypeParser 7421461a4460266a
+// go: internal/typeparser/type_parser.go:163 NewTypeParser 7421461a4460266a
 // NewTypeParser builds a checker-backed TypeParser.
 //
 // Rust: Go panics on a nil program or checker; references cannot be nil.
@@ -224,7 +228,24 @@ pub fn new_type_parser<'c>(p: &'static Program, c: &'c mut Checker) -> TypeParse
     TypeParser { program: p, checker: c, links }
 }
 
-// go: internal/typeparser/type_parser.go:169 effectLinksOf ff790a45f5eff8f9
+// go: internal/typeparser/type_parser.go:177 RunnerFile 89c81da283779f97
+// RunnerFile returns the per-file state that SetRunnerFile last stored on c.
+// etsoxlintrunner runs one rule per call on the same file and checker, and
+// keeps the setup the calls share here: one entry per checker, replaced by the
+// next file and freed with the checker.
+//
+// Rust: Go's nil `any` is `None`.
+pub fn runner_file(c: &mut Checker) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+    effect_links_ref(c).lock().runner_file.clone()
+}
+
+// go: internal/typeparser/type_parser.go:182 SetRunnerFile 0105a66e1380f0c1
+// SetRunnerFile stores the per-file state that RunnerFile returns.
+pub fn set_runner_file(c: &mut Checker, file: Arc<dyn std::any::Any + Send + Sync>) {
+    effect_links_ref(c).lock().runner_file = Some(file);
+}
+
+// go: internal/typeparser/type_parser.go:186 effectLinksOf ff790a45f5eff8f9
 // Rust: `c.effect_links` is effect-tsgo's TypeScript patch 023 (`_patches/tsrs/023-checker-effect-links.patch`). It
 // holds the links behind an `Arc` (Go's `*EffectLinks`) that the parser shares while it borrows the checker, and
 // they are freed with the checker. The mutex is the checker's own (Go: none, one goroutine per checker).
