@@ -1,0 +1,71 @@
+==== /.src/pipingFlows_constrainedSelfDuals.ts (5 flows) ====
+
+=== Piping Flow ===
+Location: 47:25 - 47:50
+Node: sortBy(values, byNumber)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: sortBy
+      args: [byNumber]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 49:23 - 49:48
+Node: sortBy(byNumber)(values)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: call
+      callee: sortBy
+      args: [byNumber]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 51:31 - 51:58
+Node: sortBy(nonEmpty, byNumber)
+Node Kind: KindCallExpression
+
+Subject: nonEmpty
+Subject Type: [number, ...number[]]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: sortBy
+      args: [byNumber]
+      outType: [number, ...number[]]
+
+=== Piping Flow ===
+Location: 53:25 - 53:53
+Node: Arr.sort(values, Num.Order)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [Num.Order]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 54:33 - 54:63
+Node: Arr.sort(nonEmpty, Num.Order)
+Node Kind: KindCallExpression
+
+Subject: nonEmpty
+Subject Type: [number, ...number[]]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.sort
+      args: [Num.Order]
+      outType: [number, ...number[]]

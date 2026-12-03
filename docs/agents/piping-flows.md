@@ -24,7 +24,7 @@ Each step has a `Kind()`, a `Callee()`, `Args()` (empty for a bare operator) and
 | `Effect.fn(() => ..., Effect.map(f))` | the whole `Effect.fn(...)` call | `effectFn` `Effect.map` [`f`] |
 | `Effect.fnUntraced(function*() {...}, Effect.map(f))` | the whole call | `effectFnUntraced` `Effect.map` [`f`] |
 
-A dual is recognized when its data-first and pipeable overloads have the same types up to binder renaming. When the subject parameter and the returned function's parameter are both named `self`, the pipeable overload may also declare one extra unconstrained element binder and a conditional `self` type, as Effect v4's `forEach` does, so `Effect.forEach(xs, f)` is a `dataFirst` step and `Effect.forEach(f)(xs)` a `call` step with `Args()` `[f]`; this looser match is only used with the call site's argument types.
+A dual is recognized when its data-first and pipeable overloads have the same types up to binder renaming. When the subject parameter and the returned function's parameter are both named `self`, the pipeable overload may also declare one extra unconstrained element binder and a conditional `self` type, as Effect v4's `forEach` does, so `Effect.forEach(xs, f)` is a `dataFirst` step and `Effect.forEach(f)(xs)` a `call` step with `Args()` `[f]`; this looser match is only used with the call site's argument types. The extra binder may also be the returned function's whole `self` type when its constraint matches the data-first `self` type, as in Effect's `Array.sort` (`<B>(O) => <A extends B, S extends Iterable<A>>(self: S) => ReadonlyArray.With<S, …>`); the result is then only required to depend on that binder, again only with the call site's types. When overload resolution picks a data-first overload that pairs with no pipeable overload (`Array.sort`'s non-empty overload, chosen for a call that does not type-check), the other data-first overloads of the same dual with a `self`-named subject are tried. A dual typed as an intersection of function types, as Effect v4 declares `Ref.update`, is matched like one with overloads: `Ref.update(ref, f)` is a `dataFirst` step.
 
 Flattening joins nested and chained forms into one flow:
 
@@ -98,6 +98,7 @@ Record new ones here once the user agrees they belong in the parser or rewriter.
 - `TransformationInputNode` has no node for `pipe`/`pipeable` steps after index 0 (above). A fix that needs that input as an expression can build one with `PipingFlowPrefixExpression`.
 - A data-last factory called with two or more arguments and not applied in place (`Effect.flatMap(Effect.forEach(f, { discard: true }))`) is not a step.
 - A step does not record instantiation type arguments or optional-chain (`?.`) calls.
+- The curried application of an intersection-typed dual (`Ref.update(f)(ref)`) keeps the factory call as the callee of a `call` step; only its data-first form is decomposed.
 - The rewriter's lookup of a step's enclosing pipe call is not exported.
 - A step's call expression is not exposed. `missedPipeableOpportunity` finds it by walking up from the step's `TransformationInputNode` to resolve its signature.
 - Edits other than `CollapsePipingFlowTransformations` and `PipePipingFlowTransformations` may drop comments, and every edit may re-indent the nodes it moves.

@@ -106,7 +106,7 @@ pub(crate) fn cached_pipeable_signature_comparison(
     )
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:79 signatureTypeMatcher f15e25b6413e0e20
+// go: internal/typeparser/pipeable_signature_shape.go:79 signatureTypeMatcher a2522ceec63e2a8c
 // signatureTypeMatcher zips existing, uninstantiated compiler type graphs. It
 // never asks the checker to relate two signatures and never creates a mapper.
 // Generic binders are paired by structural occurrence rather than declaration
@@ -127,9 +127,10 @@ pub(crate) struct SignatureTypeMatcher {
     extra_binder: Option<P<Type>>,
     extra_binder_target: Option<P<Type>>,
     extra_binder_matches_any: bool,
+    constrained_self_binder: bool,
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:95 comparePipeableSignatureTypes a6347c8b1d3986d0
+// go: internal/typeparser/pipeable_signature_shape.go:96 comparePipeableSignatureTypes a6347c8b1d3986d0
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "Go calls it from the data-first signature tests only")
@@ -143,7 +144,7 @@ pub(crate) fn compare_pipeable_signature_types(
     compare_pipeable_signature_types_with(tp, data_first, candidate, subject_index, false)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:99 comparePipeableSignatureTypesWith b1b3ec15a7716182
+// go: internal/typeparser/pipeable_signature_shape.go:100 comparePipeableSignatureTypesWith 64b631ea4913f60b
 pub(crate) fn compare_pipeable_signature_types_with(
     tp: &mut TypeParser<'_>,
     data_first: Option<P<Signature>>,
@@ -195,6 +196,7 @@ pub(crate) fn compare_pipeable_signature_types_with(
         extra_binder: None,
         extra_binder_target: None,
         extra_binder_matches_any: false,
+        constrained_self_binder: false,
     };
     m.register_binders(data_first.type_parameters(), true);
     m.register_binders(candidate.type_parameters(), false);
@@ -231,6 +233,19 @@ pub(crate) fn compare_pipeable_signature_types_with(
     ) {
         return false;
     }
+    if m.match_constrained_self_binder(tp, Some(returned.parameters()[0])) {
+        // The returned function is generic over the subject's own type, so its
+        // result is written in terms of that binder (Array.sort returns
+        // ReadonlyArray.With<S, ReadonlyArray.Infer<S>> where the data-first
+        // overload returns Array<A>). The two results cannot be zipped; require
+        // only that the result depends on the subject. This shape is only
+        // accepted with the call site's argument and subject types.
+        let returned_return = tp.checker.get_return_type_of_signature_exported(returned);
+        if !type_mentions_binder(Some(returned_return), m.extra_binder, 0) {
+            return false;
+        }
+        return m.validate_binders(tp);
+    }
     let left_return = tp.checker.get_return_type_of_signature_exported(data_first);
     let right_return = tp.checker.get_return_type_of_signature_exported(returned);
     if !m.compare_type(tp, Some(left_return), Some(right_return), 0) {
@@ -240,7 +255,7 @@ pub(crate) fn compare_pipeable_signature_types_with(
 }
 
 impl SignatureTypeMatcher {
-    // go: internal/typeparser/pipeable_signature_shape.go:182 signatureTypeMatcher.registerBinders c8c70191e2866b64
+    // go: internal/typeparser/pipeable_signature_shape.go:195 signatureTypeMatcher.registerBinders c8c70191e2866b64
     pub(crate) fn register_binders(&mut self, types: &[P<Type>], left: bool) {
         for &t in types {
             if !t.flags().intersects(TypeFlags::TypeParameter) {
@@ -254,7 +269,7 @@ impl SignatureTypeMatcher {
         }
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:195 signatureTypeMatcher.compareParameter 23dc484ee23042a5
+    // go: internal/typeparser/pipeable_signature_shape.go:208 signatureTypeMatcher.compareParameter 23dc484ee23042a5
     pub(crate) fn compare_parameter(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -277,7 +292,7 @@ impl SignatureTypeMatcher {
         self.compare_type(tp, Some(left_type), Some(right_type), depth + 1)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:202 signatureTypeMatcher.compareSubjectParameter 216d9cbbcfeb2aed
+    // go: internal/typeparser/pipeable_signature_shape.go:215 signatureTypeMatcher.compareSubjectParameter 216d9cbbcfeb2aed
     // Rust: Go evaluates `selfTypeIgnoringGuard(...)` before the left type (an argument of `compareType`), so the
     // right type is read first.
     pub(crate) fn compare_subject_parameter(
@@ -299,7 +314,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:210 selfTypeIgnoringGuard e4cc521728bca72c
+// go: internal/typeparser/pipeable_signature_shape.go:223 selfTypeIgnoringGuard e4cc521728bca72c
 pub(crate) fn self_type_ignoring_guard(
     c: &mut Checker,
     self_type: Option<P<Type>>,
@@ -313,13 +328,82 @@ pub(crate) fn self_type_ignoring_guard(
     self_type
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:217 symbolIsOptional 43bfa655f3c6ce02
+impl SignatureTypeMatcher {
+    // go: internal/typeparser/pipeable_signature_shape.go:230 signatureTypeMatcher.matchConstrainedSelfBinder a817e5f077aca90c
+    pub(crate) fn match_constrained_self_binder(
+        &mut self,
+        tp: &mut TypeParser<'_>,
+        returned_self: Option<P<Symbol>>,
+    ) -> bool {
+        let (true, Some(extra_binder), Some(extra_binder_target), Some(returned_self)) =
+            (self.self_dual, self.extra_binder, self.extra_binder_target, returned_self)
+        else {
+            return false;
+        };
+        let returned_self_type = tp.checker.get_type_of_symbol_exported(returned_self);
+        if get_non_distributed_type_parameter(self_type_ignoring_guard(
+            tp.checker,
+            Some(returned_self_type),
+        )) != Some(extra_binder)
+        {
+            return false;
+        }
+        let constraint = tp.checker.get_constraint_of_type_parameter_exported(extra_binder);
+        let Some(constraint) = constraint else {
+            return false;
+        };
+        if tp.checker.get_default_from_type_parameter_exported(extra_binder).is_some() {
+            return false;
+        }
+        let mut branch = self.clone();
+        if !branch.compare_type(tp, Some(extra_binder_target), Some(constraint), 1) {
+            return false;
+        }
+        self.commit(branch);
+        self.constrained_self_binder = true;
+        true
+    }
+}
+
+// go: internal/typeparser/pipeable_signature_shape.go:251 typeMentionsBinder bce2e742fea0be1e
+pub(crate) fn type_mentions_binder(
+    t: Option<P<Type>>,
+    binder: Option<P<Type>>,
+    depth: i64,
+) -> bool {
+    let (Some(t), Some(binder)) = (t, binder) else {
+        return false;
+    };
+    if depth > PIPEABLE_SHAPE_MAX_DEPTH {
+        return false;
+    }
+    if t == binder {
+        return true;
+    }
+    if let Some(alias) = t.alias() {
+        for &argument in alias.type_arguments() {
+            if type_mentions_binder(Some(argument), Some(binder), depth + 1) {
+                return true;
+            }
+        }
+    }
+    if t.flags().intersects(TypeFlags::Union | TypeFlags::Intersection) {
+        for &member in t.types() {
+            if type_mentions_binder(Some(member), Some(binder), depth + 1) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+// go: internal/typeparser/pipeable_signature_shape.go:275 symbolIsOptional 43bfa655f3c6ce02
 pub(crate) fn symbol_is_optional(symbol: Option<P<Symbol>>) -> bool {
     symbol.is_some_and(|symbol| symbol.flags().intersects(SymbolFlags::Optional))
 }
 
 impl SignatureTypeMatcher {
-    // go: internal/typeparser/pipeable_signature_shape.go:221 signatureTypeMatcher.compareType 7c20ece5d808328e
+    // go: internal/typeparser/pipeable_signature_shape.go:279 signatureTypeMatcher.compareType 7c20ece5d808328e
     pub(crate) fn compare_type(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -494,7 +578,7 @@ impl SignatureTypeMatcher {
         }
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:312 signatureTypeMatcher.compareExtraBinder 55484082ba95c0f5
+    // go: internal/typeparser/pipeable_signature_shape.go:370 signatureTypeMatcher.compareExtraBinder 55484082ba95c0f5
     // Rust: Go's `(matched, handled)` is `Option<matched>`, `None` when not handled.
     pub(crate) fn compare_extra_binder(&mut self, left: P<Type>, right: P<Type>) -> Option<bool> {
         if !self.self_dual
@@ -521,7 +605,7 @@ impl SignatureTypeMatcher {
         Some(true)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:332 signatureTypeMatcher.compareTypeParameter 8f2df0c18cec81a8
+    // go: internal/typeparser/pipeable_signature_shape.go:390 signatureTypeMatcher.compareTypeParameter 8f2df0c18cec81a8
     pub(crate) fn compare_type_parameter(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -550,7 +634,7 @@ impl SignatureTypeMatcher {
         left == right || same_symbol_reference(tp.checker, left.symbol(), right.symbol())
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:355 signatureTypeMatcher.compareObject 03324aa11b07c530
+    // go: internal/typeparser/pipeable_signature_shape.go:413 signatureTypeMatcher.compareObject 03324aa11b07c530
     pub(crate) fn compare_object(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -607,7 +691,7 @@ impl SignatureTypeMatcher {
         self.compare_anonymous_object(tp, left, right, depth + 1)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:387 signatureTypeMatcher.compareMappedType bf32692ed1114380
+    // go: internal/typeparser/pipeable_signature_shape.go:445 signatureTypeMatcher.compareMappedType bf32692ed1114380
     pub(crate) fn compare_mapped_type(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -642,7 +726,7 @@ impl SignatureTypeMatcher {
             }
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:413 signatureTypeMatcher.compareAnonymousObject 2af1a88d532311a1
+    // go: internal/typeparser/pipeable_signature_shape.go:471 signatureTypeMatcher.compareAnonymousObject 2af1a88d532311a1
     pub(crate) fn compare_anonymous_object(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -728,7 +812,7 @@ impl SignatureTypeMatcher {
         true
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:467 signatureTypeMatcher.compareSignature ca0fe42b4aa7b47a
+    // go: internal/typeparser/pipeable_signature_shape.go:525 signatureTypeMatcher.compareSignature ca0fe42b4aa7b47a
     pub(crate) fn compare_signature(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -784,7 +868,7 @@ impl SignatureTypeMatcher {
         self.compare_type(tp, Some(left_return), Some(right_return), depth + 1)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:497 signatureTypeMatcher.compareTypeList 8c063421b7a47227
+    // go: internal/typeparser/pipeable_signature_shape.go:555 signatureTypeMatcher.compareTypeList 8c063421b7a47227
     pub(crate) fn compare_type_list(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -803,7 +887,7 @@ impl SignatureTypeMatcher {
         true
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:509 signatureTypeMatcher.compareUnion e7bf39568966648c
+    // go: internal/typeparser/pipeable_signature_shape.go:567 signatureTypeMatcher.compareUnion e7bf39568966648c
     pub(crate) fn compare_union(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -817,7 +901,7 @@ impl SignatureTypeMatcher {
         self.compare_union_at(tp, left, right, &vec![false; right.len()], 0, depth + 1)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:516 signatureTypeMatcher.compareUnionAt 327181aeb877706a
+    // go: internal/typeparser/pipeable_signature_shape.go:574 signatureTypeMatcher.compareUnionAt 327181aeb877706a
     pub(crate) fn compare_union_at(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -853,7 +937,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:542 signatureTypeMatcher.clone 6142736005478c4a
+// go: internal/typeparser/pipeable_signature_shape.go:600 signatureTypeMatcher.clone 6142736005478c4a
 // Rust: Go copies the struct (its `*int` counters stay shared) and clones each map.
 impl Clone for SignatureTypeMatcher {
     fn clone(&self) -> Self {
@@ -869,12 +953,13 @@ impl Clone for SignatureTypeMatcher {
             extra_binder: self.extra_binder,
             extra_binder_target: self.extra_binder_target,
             extra_binder_matches_any: self.extra_binder_matches_any,
+            constrained_self_binder: self.constrained_self_binder,
         }
     }
 }
 
 impl SignatureTypeMatcher {
-    // go: internal/typeparser/pipeable_signature_shape.go:552 signatureTypeMatcher.commit 0de2fa7d8be0308d
+    // go: internal/typeparser/pipeable_signature_shape.go:610 signatureTypeMatcher.commit 0de2fa7d8be0308d
     pub(crate) fn commit(&mut self, branch: SignatureTypeMatcher) {
         self.left_to_right = branch.left_to_right;
         self.right_to_left = branch.right_to_left;
@@ -884,7 +969,7 @@ impl SignatureTypeMatcher {
         self.extra_binder_target = branch.extra_binder_target;
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:561 signatureTypeMatcher.validateBinders cb9f7de94f876263
+    // go: internal/typeparser/pipeable_signature_shape.go:619 signatureTypeMatcher.validateBinders ce2945db684267ac
     // Rust: the binder pairs are compared through `bounds`, which owns its state (see `bounds_comparer`); `self`
     // is not read again after the pairs are listed.
     pub(crate) fn validate_binders(&self, tp: &mut TypeParser<'_>) -> bool {
@@ -894,7 +979,10 @@ impl SignatureTypeMatcher {
         {
             return false;
         }
-        if self.self_dual && !self.has_unconstrained_extra_binder(tp) {
+        if self.self_dual
+            && !self.has_unconstrained_extra_binder(tp)
+            && !self.constrained_self_binder
+        {
             return false;
         }
         let mut bounds = self.bounds_comparer();
@@ -926,7 +1014,7 @@ impl SignatureTypeMatcher {
         true
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:588 signatureTypeMatcher.extraBinderCount aabc71f5c341f2b9
+    // go: internal/typeparser/pipeable_signature_shape.go:646 signatureTypeMatcher.extraBinderCount aabc71f5c341f2b9
     pub(crate) fn extra_binder_count(&self) -> i64 {
         if self.extra_binder.is_none() {
             return 0;
@@ -934,7 +1022,7 @@ impl SignatureTypeMatcher {
         1
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:595 signatureTypeMatcher.hasUnconstrainedExtraBinder 4bb3b280dea5b2f9
+    // go: internal/typeparser/pipeable_signature_shape.go:653 signatureTypeMatcher.hasUnconstrainedExtraBinder 4bb3b280dea5b2f9
     pub(crate) fn has_unconstrained_extra_binder(&self, tp: &mut TypeParser<'_>) -> bool {
         let Some(extra_binder) = self.extra_binder else {
             return false;
@@ -943,7 +1031,7 @@ impl SignatureTypeMatcher {
             && tp.checker.get_default_from_type_parameter_exported(extra_binder).is_none()
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:601 signatureTypeMatcher.boundsComparer 35078ee1d7fe27b1
+    // go: internal/typeparser/pipeable_signature_shape.go:659 signatureTypeMatcher.boundsComparer 35078ee1d7fe27b1
     // Rust: Go's struct copy shares the binder maps with `m` until a union branch commits; `validateBinders` reads
     // `m` only for the binder pairs, listed before any comparison, so a clone (whose counters stay shared) behaves
     // the same.
@@ -954,7 +1042,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:607 defaultOrConstraint dc11c47a632ac7fb
+// go: internal/typeparser/pipeable_signature_shape.go:665 defaultOrConstraint dc11c47a632ac7fb
 pub(crate) fn default_or_constraint(
     default_type: Option<P<Type>>,
     constraint: Option<P<Type>>,
@@ -966,7 +1054,7 @@ pub(crate) fn default_or_constraint(
 }
 
 impl SignatureTypeMatcher {
-    // go: internal/typeparser/pipeable_signature_shape.go:614 signatureTypeMatcher.compareOptionalType 49b35c450d67e6f5
+    // go: internal/typeparser/pipeable_signature_shape.go:672 signatureTypeMatcher.compareOptionalType 49b35c450d67e6f5
     pub(crate) fn compare_optional_type(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -976,7 +1064,7 @@ impl SignatureTypeMatcher {
         self.compare_optional_type_at(tp, left, right, 0)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:618 signatureTypeMatcher.compareOptionalTypeAt 1629d1827c0d2487
+    // go: internal/typeparser/pipeable_signature_shape.go:676 signatureTypeMatcher.compareOptionalTypeAt 1629d1827c0d2487
     pub(crate) fn compare_optional_type_at(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -991,7 +1079,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:625 sameOptionalSymbol 3c934e5c82765a47
+// go: internal/typeparser/pipeable_signature_shape.go:683 sameOptionalSymbol 3c934e5c82765a47
 // Rust: Go's checker argument is `tp.checker`.
 pub(crate) fn same_optional_symbol(
     tp: &mut TypeParser<'_>,
@@ -1004,7 +1092,7 @@ pub(crate) fn same_optional_symbol(
     same_symbol_reference(tp.checker, left, right)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:632 noInferBaseType 7a5798d14505ea63
+// go: internal/typeparser/pipeable_signature_shape.go:690 noInferBaseType 7a5798d14505ea63
 pub(crate) fn no_infer_base_type(tp: &mut TypeParser<'_>, t: Option<P<Type>>) -> Option<P<Type>> {
     let t = t?;
     if is_no_infer_type(t) {
@@ -1023,7 +1111,7 @@ pub(crate) fn no_infer_base_type(tp: &mut TypeParser<'_>, t: Option<P<Type>>) ->
     None
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:654 isNoInferAliasDeclaration 306c6a0200eb9781
+// go: internal/typeparser/pipeable_signature_shape.go:712 isNoInferAliasDeclaration 306c6a0200eb9781
 // Effect supported NoInfer before it became a TypeScript intrinsic with the
 // standard tuple/indexed-access encoding. Recognize only those two exact
 // declarations so an unrelated alias named NoInfer is not made transparent.
@@ -1074,7 +1162,7 @@ pub(crate) fn is_no_infer_alias_declaration(
         && is_type_parameter_type_node(tp, Some(conditional.check_type), binder)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:687 isTypeParameterTypeNode f3c297dd656e5b8d
+// go: internal/typeparser/pipeable_signature_shape.go:745 isTypeParameterTypeNode f3c297dd656e5b8d
 pub(crate) fn is_type_parameter_type_node(
     tp: &mut TypeParser<'_>,
     node: Option<P<Node>>,
@@ -1094,7 +1182,7 @@ pub(crate) fn is_type_parameter_type_node(
     same_symbol_reference(tp.checker, symbol, binder)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:695 isNumericLiteralTypeNode 824dc65cf8141862
+// go: internal/typeparser/pipeable_signature_shape.go:753 isNumericLiteralTypeNode 824dc65cf8141862
 pub(crate) fn is_numeric_literal_type_node(node: Option<P<Node>>, value: &str) -> bool {
     let Some(node) = node else {
         return false;

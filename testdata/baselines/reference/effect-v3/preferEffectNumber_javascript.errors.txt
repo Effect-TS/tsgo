@@ -1,0 +1,70 @@
+=== Metadata ===
+Effect version: 3.19.19
+
+/.src/invalid.js(12,35): warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+/.src/invalid.js(14,39): warning TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)
+/.src/invalid.js(16,41): warning TS377230: Consider effect/Number.decrement instead of a callback that subtracts 1. Same result for numbers. effect(preferEffectNumber)
+/.src/invalid.js(18,24): warning TS377230: Consider effect/Number.between instead of a range check. A NaN minimum counts as satisfied, while a comparison with NaN is false. effect(preferEffectNumber)
+
+
+==== /.src/tsconfig.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "allowJs": true,
+        "checkJs": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "plugins": [
+          {
+            "name": "@effect/language-service",
+            "ignoreEffectErrorsInTscExitCode": true,
+            "skipDisabledOptimization": true,
+            "diagnosticSeverity": {
+              "experimentalApiUsage": "off",
+              "unstableApiUsage": "off",
+              "apiStabilityLeak": "off"
+            }
+          }
+        ]
+      }
+    }
+    
+
+==== /.src/invalid.js (4 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import * as Num from "effect/Number"
+    
+    // In JavaScript, untyped parameters may be numeric strings, which subtraction and
+    // comparison coerce, or bigints: every rewrite here is a suggestion only, never a fix.
+    const values = [3, 1, 2]
+    const score = 50
+    
+    // MUST TRIGGER (order), suggestion only: values.sort(Num.Order)
+    export const sorted = values.sort((a, b) => a - b)
+                                      ~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+    // MUST TRIGGER (increment), suggestion only: values.map(Num.increment)
+    export const incremented = values.map((n) => n + 1)
+                                          ~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)
+    // MUST TRIGGER (decrement), suggestion only: [2n, 1n].map(Num.decrement)
+    export const decremented = [2n, 1n].map((n) => --n)
+                                            ~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.decrement instead of a callback that subtracts 1. Same result for numbers. effect(preferEffectNumber)
+    // MUST TRIGGER (between), suggestion only: Num.between(score, { minimum: 0, maximum: 100 })
+    export const inRange = score >= 0 && score <= 100
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377230: Consider effect/Number.between instead of a range check. A NaN minimum counts as satisfied, while a comparison with NaN is false. effect(preferEffectNumber)
+    
+
+==== /.src/valid.js (0 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferEffectNumber:warning
+    import * as Num from "effect/Number"
+    
+    // MUST NOT TRIGGER: already Effect
+    export const total = Num.sum(1, 2)
+    

@@ -1,0 +1,58 @@
+==== /.src/invalid.js (3 flows) ====
+
+=== Piping Flow ===
+Location: 11:22 - 11:51
+Node: values.sort((a, b) => a - b)
+Node Kind: KindCallExpression
+
+Subject: (a, b) => a - b
+Subject Type: (a: number, b: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.sort
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 13:27 - 13:52
+Node: values.map((n) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: (n) => n + 1
+Subject Type: (n: number) => number
+
+Transformations (1):
+  [0] kind: call
+      callee: values.map
+      args: (constant)
+      outType: number[]
+
+=== Piping Flow ===
+Location: 15:27 - 15:52
+Node: [2n, 1n].map((n) => --n)
+Node Kind: KindCallExpression
+
+Subject: (n) => --n
+Subject Type: (n: bigint) => bigint
+
+Transformations (1):
+  [0] kind: call
+      callee: [2n, 1n].map
+      args: (constant)
+      outType: bigint[]
+==== /.src/valid.js (1 flows) ====
+
+=== Piping Flow ===
+Location: 6:21 - 6:35
+Node: Num.sum(1, 2)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Num.sum
+      args: [2]
+      outType: number

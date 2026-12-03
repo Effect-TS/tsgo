@@ -1,0 +1,32 @@
+=== Quick Fix Inventory ===
+
+[D1] (11:45-11:57) TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.increment"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Replace with Num.increment" ===
+
+--- file:///.src/preferEffectNumberAdversarial2.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+declare const maybeValues: Array<number> | undefined
+
+// MUST TRIGGER (increment) on an optional call
+// fix: maybeValues?.map(Num.increment)
+// (the call must stay optional: `(maybeValues?.map)(Num.increment)` throws when
+// maybeValues is undefined and does not type-check)
+export const optionalMap = maybeValues?.map(Num.increment)
+
+export const keep = Num.sum(1, 2)
+

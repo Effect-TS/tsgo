@@ -260,6 +260,15 @@ func containingCallArgument(node *ast.Node) (*ast.Node, *ast.CallExpression, int
 	return nil, nil, -1
 }
 
+// PipingFlowTransformationNode returns the node that ReplacePipingFlowTransformation
+// rewrites for transformation, and that ReplacePipingFlowPrefix rewrites when
+// transformation ends a call-like prefix: the call that applies it, or the
+// operator itself for a pipe argument. Edits reprint it, so a fix that must
+// keep comments checks this node for them.
+func PipingFlowTransformationNode(transformation typeparser.PipingFlowTransformation) *ast.Node {
+	return pipingFlowTransformationNode(transformation)
+}
+
 func pipingFlowTransformationNode(transformation typeparser.PipingFlowTransformation) *ast.Node {
 	if transformation.Callee() == nil {
 		return nil

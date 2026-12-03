@@ -1,0 +1,71 @@
+==== /.src/pipingFlows_intersectionDuals.ts (5 flows) ====
+
+=== Piping Flow ===
+Location: 17:25 - 17:51
+Node: modify(box, (n) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: box
+Subject Type: Box<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: modify
+      args: [(n) => n + 1]
+      outType: Box<number>
+
+=== Piping Flow ===
+Location: 20:23 - 20:57
+Node: modify((n: number) => n + 1)(box)
+Node Kind: KindCallExpression
+
+Subject: box
+Subject Type: Box<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: modify((n: number) => n + 1)
+      args: (constant)
+      outType: Box<number>
+
+=== Piping Flow ===
+Location: 22:25 - 22:59
+Node: Ref.update(counter, (n) => n + 1)
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Ref.update
+      args: [(n) => n + 1]
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 24:25 - 24:90
+Node: Ref.modify(counter, (n): [string, number] => [String(n), n + 1])
+Node Kind: KindCallExpression
+
+Subject: counter
+Subject Type: Ref<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Ref.modify
+      args: [(n): [string, number] => [String(n), n + 1]]
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 24:72 - 24:81
+Node: String(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string

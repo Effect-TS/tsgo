@@ -1,0 +1,2 @@
+==== /.src/invalid.js (0 layer exports) ====
+==== /.src/valid.js (0 layer exports) ====

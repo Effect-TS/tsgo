@@ -710,5 +710,9 @@
     "The sql tagged template only asserts its row type {0} and does not validate it at runtime; use SqlSchema (findAll, findOne, findOneOption, findNonEmpty, void) with a Schema for Result to decode rows. effect(sqlTaggedRowTypeToSqlSchema)": {
         "category": "Warning",
         "code": 377224
+    },
+    "Consider {0} instead of {1}. {2} effect(preferEffectNumber)": {
+        "category": "Warning",
+        "code": 377230
     }
 }

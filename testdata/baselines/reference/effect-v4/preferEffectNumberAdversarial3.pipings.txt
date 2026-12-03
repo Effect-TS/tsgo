@@ -1,0 +1,15 @@
+==== /.src/preferEffectNumberAdversarial3.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 14:23 - 14:47
+Node: Effect.succeed(clamped)
+Node Kind: KindCallExpression
+
+Subject: clamped
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>

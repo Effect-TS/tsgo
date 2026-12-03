@@ -43,12 +43,15 @@ const (
 	moduleDescriptorEither
 	moduleDescriptorExit
 	moduleDescriptorSqlStatement
+	moduleDescriptorNumber
+	moduleDescriptorArray
+	moduleDescriptorOrder
 	moduleDescriptorCount
 )
 
-type moduleDescriptorMask uint32
+type moduleDescriptorMask uint64
 
-const maxModuleDescriptors = 32
+const maxModuleDescriptors = 64
 
 type moduleExportFilter struct {
 	checked        moduleDescriptorMask

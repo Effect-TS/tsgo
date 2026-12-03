@@ -1,0 +1,134 @@
+=== Quick Fix Inventory ===
+
+[D1] (3:13-3:16) TS6133: 'Num' is declared but its value is never read.
+  (no quick fixes)
+
+[D2] (11:35-11:50) TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.flip for descending order. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.Order (may change behavior: the operands may not be numbers)"
+
+[D3] (13:39-13:51) TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.increment (may change behavior: the operands may not be numbers)"
+
+[D4] (15:41-15:51) TS377230: Consider effect/Number.decrement instead of a callback that subtracts 1. Same result for numbers. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.decrement (may change behavior: the operands may not be numbers)"
+
+[D5] (17:24-17:50) TS377230: Consider effect/Number.between instead of a range check. A NaN minimum counts as satisfied, while a comparison with NaN is false. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.between (may change behavior: the operands may not be numbers)"
+
+=== Quick Fix Application Results ===
+
+=== [D2] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D2] Fix 2: "Replace with Num.Order (may change behavior: the operands may not be numbers)" ===
+
+--- file:///.src/invalid.js ---
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+// In JavaScript, untyped parameters may be numeric strings, which subtraction and
+// comparison coerce, or bigints: every rewrite here is a suggestion only, never a fix.
+const values = [3, 1, 2]
+const score = 50
+
+// MUST TRIGGER (order), suggestion only: values.sort(Num.Order)
+export const sorted = values.sort(Num.Order)
+// MUST TRIGGER (increment), suggestion only: values.map(Num.increment)
+export const incremented = values.map((n) => n + 1)
+// MUST TRIGGER (decrement), suggestion only: [2n, 1n].map(Num.decrement)
+export const decremented = [2n, 1n].map((n) => --n)
+// MUST TRIGGER (between), suggestion only: Num.between(score, { minimum: 0, maximum: 100 })
+export const inRange = score >= 0 && score <= 100
+
+=== [D3] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D3] Fix 2: "Replace with Num.increment (may change behavior: the operands may not be numbers)" ===
+
+--- file:///.src/invalid.js ---
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+// In JavaScript, untyped parameters may be numeric strings, which subtraction and
+// comparison coerce, or bigints: every rewrite here is a suggestion only, never a fix.
+const values = [3, 1, 2]
+const score = 50
+
+// MUST TRIGGER (order), suggestion only: values.sort(Num.Order)
+export const sorted = values.sort((a, b) => a - b)
+// MUST TRIGGER (increment), suggestion only: values.map(Num.increment)
+export const incremented = values.map(Num.increment)
+// MUST TRIGGER (decrement), suggestion only: [2n, 1n].map(Num.decrement)
+export const decremented = [2n, 1n].map((n) => --n)
+// MUST TRIGGER (between), suggestion only: Num.between(score, { minimum: 0, maximum: 100 })
+export const inRange = score >= 0 && score <= 100
+
+=== [D4] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D4] Fix 2: "Replace with Num.decrement (may change behavior: the operands may not be numbers)" ===
+
+--- file:///.src/invalid.js ---
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+// In JavaScript, untyped parameters may be numeric strings, which subtraction and
+// comparison coerce, or bigints: every rewrite here is a suggestion only, never a fix.
+const values = [3, 1, 2]
+const score = 50
+
+// MUST TRIGGER (order), suggestion only: values.sort(Num.Order)
+export const sorted = values.sort((a, b) => a - b)
+// MUST TRIGGER (increment), suggestion only: values.map(Num.increment)
+export const incremented = values.map((n) => n + 1)
+// MUST TRIGGER (decrement), suggestion only: [2n, 1n].map(Num.decrement)
+export const decremented = [2n, 1n].map(Num.decrement)
+// MUST TRIGGER (between), suggestion only: Num.between(score, { minimum: 0, maximum: 100 })
+export const inRange = score >= 0 && score <= 100
+
+=== [D5] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D5] Fix 2: "Replace with Num.between (may change behavior: the operands may not be numbers)" ===
+
+--- file:///.src/invalid.js ---
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import * as Num from "effect/Number"
+
+// In JavaScript, untyped parameters may be numeric strings, which subtraction and
+// comparison coerce, or bigints: every rewrite here is a suggestion only, never a fix.
+const values = [3, 1, 2]
+const score = 50
+
+// MUST TRIGGER (order), suggestion only: values.sort(Num.Order)
+export const sorted = values.sort((a, b) => a - b)
+// MUST TRIGGER (increment), suggestion only: values.map(Num.increment)
+export const incremented = values.map((n) => n + 1)
+// MUST TRIGGER (decrement), suggestion only: [2n, 1n].map(Num.decrement)
+export const decremented = [2n, 1n].map((n) => --n)
+// MUST TRIGGER (between), suggestion only: Num.between(score, { minimum: 0, maximum: 100 })
+export const inRange = Num.between(score, { minimum: 0, maximum: 100 })

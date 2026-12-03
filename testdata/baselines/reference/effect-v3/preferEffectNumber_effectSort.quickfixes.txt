@@ -1,0 +1,213 @@
+=== Quick Fix Inventory ===
+
+[D1] (18:41-18:86) TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(left: number, right: number) => number' is not assignable to parameter of type 'Order<number>'.
+      Type 'number' is not assignable to type '-1 | 0 | 1'.
+  (no quick fixes)
+
+[D2] (18:41-18:86) TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.Order"
+
+[D3] (20:43-20:74) TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(a: number, b: number) => number' is not assignable to parameter of type 'Order<number>'.
+      Type 'number' is not assignable to type '-1 | 0 | 1'.
+  (no quick fixes)
+
+[D4] (20:43-20:74) TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.Order"
+
+[D5] (22:44-22:75) TS2345: Argument of type '(a: number, b: number) => number' is not assignable to parameter of type 'Order<number>'.
+  Type 'number' is not assignable to type '-1 | 0 | 1'.
+  (no quick fixes)
+
+[D6] (22:44-22:75) TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.Order"
+
+[D7] (24:54-24:85) TS2345: Argument of type '(a: number, b: number) => number' is not assignable to parameter of type 'Order<number>'.
+  Type 'number' is not assignable to type '-1 | 0 | 1'.
+  (no quick fixes)
+
+[D8] (24:54-24:85) TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.reverse for descending order. effect(preferEffectNumber)
+  Fix 0: "Disable preferEffectNumber for this line"
+  Fix 1: "Disable preferEffectNumber for entire file"
+  Fix 2: "Replace with Num.Order"
+
+[D9] (30:41-30:86) TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(a: string, b: string) => number' is not assignable to parameter of type 'Order<string>'.
+      Type 'number' is not assignable to type '-1 | 0 | 1'.
+  (no quick fixes)
+
+=== Quick Fix Application Results ===
+
+=== [D2] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D2] Fix 2: "Replace with Num.Order" ===
+
+--- file:///.src/preferEffectNumber_effectSort.ts ---
+// @effect-v3
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import { pipe } from "effect"
+import * as Arr from "effect/Array"
+import * as Num from "effect/Number"
+import * as Order from "effect/Order"
+import type { Pipeable } from "effect/Pipeable"
+
+// Effect's Order must return -1 | 0 | 1, so a subtraction comparator passed to
+// Arr.sort is a type error (TS2769) today: the fix is what makes it compile.
+// Effect v3 has no Order.flip: a descending comparator becomes Order.reverse(Num.Order).
+declare const values: Array<number>
+declare const pipeableValues: Array<number> & Pipeable
+declare const words: Array<string>
+
+// MUST TRIGGER (order), fix: Arr.sort(values, Order.reverse(Num.Order))
+export const flipped = Arr.sort(values, Order.reverse(Num.Order))
+// MUST TRIGGER (order), fix: Arr.sort(values, Num.Order)
+export const ascending = Arr.sort(values, (a: number, b: number) => a - b)
+// MUST TRIGGER (order), fix: pipe(values, Arr.sort(Num.Order))
+export const piped = pipe(values, Arr.sort((a: number, b: number) => a - b))
+// MUST TRIGGER (order), fix: pipeableValues.pipe(Arr.sort(Num.Order))
+export const pipeable = pipeableValues.pipe(Arr.sort((a: number, b: number) => a - b))
+
+// MUST NOT TRIGGER: already an Order
+export const already = Arr.sort(values, Num.Order)
+export const alreadyReversed = Arr.sort(values, Order.reverse(Num.Order))
+// MUST NOT TRIGGER: the comparator does not subtract the elements themselves
+export const byLength = Arr.sort(words, (a: string, b: string) => a.length - b.length)
+
+
+=== [D4] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D4] Fix 2: "Replace with Num.Order" ===
+
+--- file:///.src/preferEffectNumber_effectSort.ts ---
+// @effect-v3
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import { pipe } from "effect"
+import * as Arr from "effect/Array"
+import * as Num from "effect/Number"
+import * as Order from "effect/Order"
+import type { Pipeable } from "effect/Pipeable"
+
+// Effect's Order must return -1 | 0 | 1, so a subtraction comparator passed to
+// Arr.sort is a type error (TS2769) today: the fix is what makes it compile.
+// Effect v3 has no Order.flip: a descending comparator becomes Order.reverse(Num.Order).
+declare const values: Array<number>
+declare const pipeableValues: Array<number> & Pipeable
+declare const words: Array<string>
+
+// MUST TRIGGER (order), fix: Arr.sort(values, Order.reverse(Num.Order))
+export const flipped = Arr.sort(values, (left: number, right: number) => right - left)
+// MUST TRIGGER (order), fix: Arr.sort(values, Num.Order)
+export const ascending = Arr.sort(values, Num.Order)
+// MUST TRIGGER (order), fix: pipe(values, Arr.sort(Num.Order))
+export const piped = pipe(values, Arr.sort((a: number, b: number) => a - b))
+// MUST TRIGGER (order), fix: pipeableValues.pipe(Arr.sort(Num.Order))
+export const pipeable = pipeableValues.pipe(Arr.sort((a: number, b: number) => a - b))
+
+// MUST NOT TRIGGER: already an Order
+export const already = Arr.sort(values, Num.Order)
+export const alreadyReversed = Arr.sort(values, Order.reverse(Num.Order))
+// MUST NOT TRIGGER: the comparator does not subtract the elements themselves
+export const byLength = Arr.sort(words, (a: string, b: string) => a.length - b.length)
+
+
+=== [D6] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D6] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D6] Fix 2: "Replace with Num.Order" ===
+
+--- file:///.src/preferEffectNumber_effectSort.ts ---
+// @effect-v3
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import { pipe } from "effect"
+import * as Arr from "effect/Array"
+import * as Num from "effect/Number"
+import * as Order from "effect/Order"
+import type { Pipeable } from "effect/Pipeable"
+
+// Effect's Order must return -1 | 0 | 1, so a subtraction comparator passed to
+// Arr.sort is a type error (TS2769) today: the fix is what makes it compile.
+// Effect v3 has no Order.flip: a descending comparator becomes Order.reverse(Num.Order).
+declare const values: Array<number>
+declare const pipeableValues: Array<number> & Pipeable
+declare const words: Array<string>
+
+// MUST TRIGGER (order), fix: Arr.sort(values, Order.reverse(Num.Order))
+export const flipped = Arr.sort(values, (left: number, right: number) => right - left)
+// MUST TRIGGER (order), fix: Arr.sort(values, Num.Order)
+export const ascending = Arr.sort(values, (a: number, b: number) => a - b)
+// MUST TRIGGER (order), fix: pipe(values, Arr.sort(Num.Order))
+export const piped = pipe(values, Arr.sort(Num.Order))
+// MUST TRIGGER (order), fix: pipeableValues.pipe(Arr.sort(Num.Order))
+export const pipeable = pipeableValues.pipe(Arr.sort((a: number, b: number) => a - b))
+
+// MUST NOT TRIGGER: already an Order
+export const already = Arr.sort(values, Num.Order)
+export const alreadyReversed = Arr.sort(values, Order.reverse(Num.Order))
+// MUST NOT TRIGGER: the comparator does not subtract the elements themselves
+export const byLength = Arr.sort(words, (a: string, b: string) => a.length - b.length)
+
+
+=== [D8] Fix 0: "Disable preferEffectNumber for this line" ===
+skipped by default
+
+=== [D8] Fix 1: "Disable preferEffectNumber for entire file" ===
+skipped by default
+
+=== [D8] Fix 2: "Replace with Num.Order" ===
+
+--- file:///.src/preferEffectNumber_effectSort.ts ---
+// @effect-v3
+// @effect-diagnostics *:off
+// @effect-diagnostics preferEffectNumber:warning
+import { pipe } from "effect"
+import * as Arr from "effect/Array"
+import * as Num from "effect/Number"
+import * as Order from "effect/Order"
+import type { Pipeable } from "effect/Pipeable"
+
+// Effect's Order must return -1 | 0 | 1, so a subtraction comparator passed to
+// Arr.sort is a type error (TS2769) today: the fix is what makes it compile.
+// Effect v3 has no Order.flip: a descending comparator becomes Order.reverse(Num.Order).
+declare const values: Array<number>
+declare const pipeableValues: Array<number> & Pipeable
+declare const words: Array<string>
+
+// MUST TRIGGER (order), fix: Arr.sort(values, Order.reverse(Num.Order))
+export const flipped = Arr.sort(values, (left: number, right: number) => right - left)
+// MUST TRIGGER (order), fix: Arr.sort(values, Num.Order)
+export const ascending = Arr.sort(values, (a: number, b: number) => a - b)
+// MUST TRIGGER (order), fix: pipe(values, Arr.sort(Num.Order))
+export const piped = pipe(values, Arr.sort((a: number, b: number) => a - b))
+// MUST TRIGGER (order), fix: pipeableValues.pipe(Arr.sort(Num.Order))
+export const pipeable = pipeableValues.pipe(Arr.sort(Num.Order))
+
+// MUST NOT TRIGGER: already an Order
+export const already = Arr.sort(values, Num.Order)
+export const alreadyReversed = Arr.sort(values, Order.reverse(Num.Order))
+// MUST NOT TRIGGER: the comparator does not subtract the elements themselves
+export const byLength = Arr.sort(words, (a: string, b: string) => a.length - b.length)
+
