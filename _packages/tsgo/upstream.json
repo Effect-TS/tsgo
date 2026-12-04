@@ -13,7 +13,7 @@
       "latest": "7.0.2009"
     },
     "tsrs": {
-      "latest": "7.1.0-beta.tsrs8"
+      "latest": "7.1.0-beta.tsrs9"
     }
   },
   "components": {
@@ -32,12 +32,6 @@
       }
     },
     "oxlint-tsgolint": {
-      "7.0.2006": {
-        "gitHead": "420f4f134c4802af98780e3dc413f3452d53fe45",
-        "dependencies": {
-          "typescript": "7.0.2"
-        }
-      },
       "7.0.2009": {
         "gitHead": "dd617d51d187882176a4e8cc7b9efdcd2a0d9e5e",
         "dependencies": {
@@ -46,9 +40,6 @@
       }
     },
     "oxlint": {
-      "1.93.0": {
-        "gitHead": "7d8e1f4953a694e9705117f674933925142ed457"
-      },
       "1.94.0": {
         "gitHead": "229b69bf10a9c876f84287123fdf9d5e0747c96b"
       },
@@ -74,8 +65,15 @@
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
         }
       },
-      "7.1.0-beta.tsrs8": {
-        "gitHead": "48b14f3829b3ec723f6b35cf5cb0cb5dafb53838",
+      "7.1.0-beta.tsrs7": {
+        "gitHead": "01c2f95b5dae841cd39be5257d92fbb9d3b3562e",
+        "typescript": {
+          "version": "7.1.0-beta",
+          "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
+        }
+      },
+      "7.1.0-beta.tsrs9": {
+        "gitHead": "982472047384ee68363d543cdfdb4a3b9c407f95",
         "typescript": {
           "version": "7.1.0-beta",
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
@@ -86,10 +84,10 @@
   "profiles": [
     {
       "name": "vite-plus",
-      "description": "Vite+ 1.8.0 compatibility runtime",
+      "description": "Vite+ 1.9.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.94.0",
-        "tsrs": "7.1.0-beta.tsrs4"
+        "oxlint": "1.96.0",
+        "tsrs": "7.1.0-beta.tsrs7"
       }
     },
     {
@@ -117,6 +115,14 @@
       }
     },
     {
+      "name": "vite-plus@1.9.0",
+      "description": "Vite+ 1.9.0 compatibility runtime",
+      "dependencies": {
+        "oxlint": "1.96.0",
+        "tsrs": "7.1.0-beta.tsrs7"
+      }
+    },
+    {
       "name": "vite-plus@1.8.0",
       "description": "Vite+ 1.8.0 compatibility runtime",
       "dependencies": {
@@ -130,14 +136,6 @@
       "dependencies": {
         "oxlint": "1.94.0",
         "tsrs": "7.1.0-beta.tsrs2"
-      }
-    },
-    {
-      "name": "vite-plus@1.6.0",
-      "description": "Vite+ 1.6.0 compatibility runtime",
-      "dependencies": {
-        "oxlint": "1.93.0",
-        "oxlint-tsgolint": "7.0.2006"
       }
     }
   ]
