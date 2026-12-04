@@ -15,7 +15,7 @@ jobs:
   update:
     name: Update upstream metadata
     if: github.repository_owner == 'Effect-TS'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     timeout-minutes: 30
     permissions:
       checks: write
