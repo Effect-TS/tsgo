@@ -72,7 +72,7 @@ pub struct FloatingEffectMatch {
     pub(crate) expr_type: P<Type>,
 }
 
-// go: internal/rules/floating_effect.go:61 AnalyzeFloatingEffect 97a7824d85703284
+// go: internal/rules/floating_effect.go:61 AnalyzeFloatingEffect 392a521d9ad42d3f
 // AnalyzeFloatingEffect finds Effect values used as standalone expression statements.
 //
 // Rust: Go's checker argument is the parser's checker; its callee ignores it, so it is dropped.
@@ -81,13 +81,9 @@ pub fn analyze_floating_effect(
     sf: P<SourceFile>,
 ) -> Vec<FloatingEffectMatch> {
     let mut matches = Vec::new();
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<FloatingEffectMatch>,
-    ) -> bool {
+    // detectFloatingEffect only accepts expression statements.
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::ExpressionStatement) {
         if let Some(result) = detect_floating_effect(tp, Some(node)) {
             let expression = node.as_expression_statement().expression();
             matches.push(FloatingEffectMatch {
@@ -98,15 +94,11 @@ pub fn analyze_floating_effect(
                 expr_type: result.expr_type,
             });
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/floating_effect.go:91 detectFloatingEffect 44a80d935048c27f
+// go: internal/rules/floating_effect.go:83 detectFloatingEffect 44a80d935048c27f
 // detectFloatingEffect checks if a node is an expression statement containing an Effect type
 // that is neither yielded nor assigned. Returns nil if the node should not be reported,
 // or a result with type info for selecting the appropriate diagnostic message.
@@ -159,7 +151,7 @@ pub(crate) fn detect_floating_effect(
     Some(FloatingEffectResult { is_strict, expr_type: t })
 }
 
-// go: internal/rules/floating_effect.go:143 isAssignmentExpression ad3ba8d34dd2ba22
+// go: internal/rules/floating_effect.go:135 isAssignmentExpression ad3ba8d34dd2ba22
 // isAssignmentExpression checks if an expression is an assignment (=, ??=, &&=, ||=).
 pub(crate) fn is_assignment_expression(node: Option<P<Node>>) -> bool {
     let Some(node) = node else {

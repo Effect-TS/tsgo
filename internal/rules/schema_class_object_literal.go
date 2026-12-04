@@ -46,37 +46,30 @@ var SchemaClassObjectLiteral = rule.Rule{
 		}
 
 		var diagnostics []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node.Kind == ast.KindObjectLiteralExpression {
-				contextualType := ctx.TypeParser.CachedObjectLiteralContextualType(node)
-				var className string
-				for _, member := range ctx.TypeParser.UnrollUnionMembers(contextualType) {
-					if member.Flags()&(checker.TypeFlagsNull|checker.TypeFlagsUndefined) != 0 {
-						continue
-					}
-					if !isSchemaClassInstance(member) {
-						className = ""
-						break
-					}
-					if className == "" {
-						className = ast.TSGetSymbolName(member.Symbol())
-					}
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindObjectLiteralExpression).All() {
+			contextualType := ctx.TypeParser.CachedObjectLiteralContextualType(node)
+			var className string
+			for _, member := range ctx.TypeParser.UnrollUnionMembers(contextualType) {
+				if member.Flags()&(checker.TypeFlagsNull|checker.TypeFlagsUndefined) != 0 {
+					continue
 				}
-				if className != "" && !schemaClassObjectLiteralInV4Constructor(ctx, node) {
-					diagnostics = append(diagnostics, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						ctx.GetErrorRange(node),
-						tsdiag.This_object_literal_is_checked_as_an_instance_of_Schema_class_0_but_has_no_class_prototype_instanceof_checks_methods_and_Schema_encoding_can_fail_Use_0_make_or_new_0_instead_effect_schemaClassObjectLiteral,
-						nil, className,
-					))
+				if !isSchemaClassInstance(member) {
+					className = ""
+					break
+				}
+				if className == "" {
+					className = ast.TSGetSymbolName(member.Symbol())
 				}
 			}
-			//ets:ast-walk finds object literals contextually typed as a Schema class instance
-			node.ForEachChild(walk)
-			return false
+			if className != "" && !schemaClassObjectLiteralInV4Constructor(ctx, node) {
+				diagnostics = append(diagnostics, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					ctx.GetErrorRange(node),
+					tsdiag.This_object_literal_is_checked_as_an_instance_of_Schema_class_0_but_has_no_class_prototype_instanceof_checks_methods_and_Schema_encoding_can_fail_Use_0_make_or_new_0_instead_effect_schemaClassObjectLiteral,
+					nil, className,
+				))
+			}
 		}
-		walk(ctx.SourceFile.AsNode())
 		return diagnostics
 	},
 }

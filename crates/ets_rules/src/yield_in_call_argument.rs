@@ -45,7 +45,7 @@ pub struct YieldInCallArgumentMatch {
     pub argument: P<Node>,
 }
 
-// go: internal/rules/yield_in_call_argument.go:50 AnalyzeYieldInCallArgument 0dd31bdd2a66fc04
+// go: internal/rules/yield_in_call_argument.go:50 AnalyzeYieldInCallArgument 99029c661217f608
 pub fn analyze_yield_in_call_argument(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -54,39 +54,25 @@ pub fn analyze_yield_in_call_argument(
 
     // Rust: Go's recursive `walk` closure is a nested function; Go's `node == nil` check drops (children are
     // never nil).
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<YieldInCallArgumentMatch>,
-    ) -> bool {
-        if node.kind() == Kind::YieldExpression {
-            let yield_expr = node.as_yield_expression();
-            if yield_expr.asterisk_token().is_some() && yield_expr.expression().is_some() {
-                if let Some(arg) = yield_in_call_argument_argument(node)
-                    && tp
-                        .get_effect_context_flags(node)
-                        .intersects(EffectContextFlags::CanYieldEffect)
-                {
-                    matches.push(YieldInCallArgumentMatch {
-                        location: scanner::get_error_range_for_node(sf, node),
-                        yield_: node,
-                        argument: arg,
-                    });
-                }
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::YieldExpression) {
+        let yield_expr = node.as_yield_expression();
+        if yield_expr.asterisk_token().is_some() && yield_expr.expression().is_some() {
+            if let Some(arg) = yield_in_call_argument_argument(node)
+                && tp.get_effect_context_flags(node).intersects(EffectContextFlags::CanYieldEffect)
+            {
+                matches.push(YieldInCallArgumentMatch {
+                    location: scanner::get_error_range_for_node(sf, node),
+                    yield_: node,
+                    argument: arg,
+                });
             }
         }
-
-        // ets:ast-walk finds yield* call arguments; new expressions and multi-argument calls to a non-dual callee produce no flow step
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/yield_in_call_argument.go:83 yieldInCallArgumentArgument fec4d96a7bdb2e37
+// go: internal/rules/yield_in_call_argument.go:70 yieldInCallArgumentArgument fec4d96a7bdb2e37
 // yieldInCallArgumentArgument returns the argument of a call or new expression
 // that is node, or node in parentheses, or nil when node is not an argument.
 pub(crate) fn yield_in_call_argument_argument(node: P<Node>) -> Option<P<Node>> {

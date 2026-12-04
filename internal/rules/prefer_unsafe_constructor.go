@@ -56,24 +56,11 @@ type PreferUnsafeConstructorMatch struct {
 func AnalyzePreferUnsafeConstructor(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []PreferUnsafeConstructorMatch {
 	var matches []PreferUnsafeConstructorMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		if m, ok := analyzePreferUnsafeConstructorNode(tp, c, sf, n); ok {
+			matches = append(matches, m)
 		}
-
-		if n.Kind == ast.KindCallExpression {
-			if m, ok := analyzePreferUnsafeConstructorNode(tp, c, sf, n); ok {
-				matches = append(matches, m)
-			}
-		}
-
-		//ets:ast-walk finds Effect.runSync calls whose argument is a direct constructor call
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

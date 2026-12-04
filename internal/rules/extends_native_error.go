@@ -41,26 +41,12 @@ func AnalyzeExtendsNativeError(tp *typeparser.TypeParser, c *checker.Checker, sf
 
 	var matches []ExtendsNativeErrorMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	//ets:ast-walk finds class declarations that may extend the native Error, not flow steps
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindClassDeclaration {
 			if m := checkExtendsNativeError(tp, c, sf, node, errorSymbol); m != nil {
 				matches = append(matches, *m)
 			}
 		}
-
-		//ets:ast-walk finds class declarations that may extend the native Error, not flow steps
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

@@ -71,24 +71,11 @@ func AnalyzeOutdatedApi(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.S
 
 	var matches []OutdatedApiMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindPropertyAccessExpression).All() {
+		if m := checkOutdatedApiPropertyAccess(tp, c, sf, n); m != nil {
+			matches = append(matches, *m)
 		}
-
-		if n.Kind == ast.KindPropertyAccessExpression {
-			if m := checkOutdatedApiPropertyAccess(tp, c, sf, n); m != nil {
-				matches = append(matches, *m)
-			}
-		}
-
-		//ets:ast-walk finds property accesses to v3-only APIs, called or not
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 
 	return matches
 }

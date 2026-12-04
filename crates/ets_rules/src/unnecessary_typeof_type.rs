@@ -49,7 +49,7 @@ pub struct UnnecessaryTypeofTypeMatch {
     pub replacement_text: String,
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:41 AnalyzeUnnecessaryTypeofType 26ce5e28ce6c909d
+// go: internal/rules/unnecessary_typeof_type.go:41 AnalyzeUnnecessaryTypeofType acda8375d8b7cab7
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub fn analyze_unnecessary_typeof_type(
@@ -58,28 +58,16 @@ pub fn analyze_unnecessary_typeof_type(
 ) -> Vec<UnnecessaryTypeofTypeMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<UnnecessaryTypeofTypeMatch>,
-    ) -> bool {
-        if node.kind() == Kind::TypeQuery
-            && let Some(m) = analyze_unnecessary_typeof_type_node(tp, sf, node)
-        {
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::TypeQuery) {
+        if let Some(m) = analyze_unnecessary_typeof_type_node(tp, sf, node) {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:65 analyzeUnnecessaryTypeofTypeNode e79d813fc024055f
+// go: internal/rules/unnecessary_typeof_type.go:52 analyzeUnnecessaryTypeofTypeNode e79d813fc024055f
 pub(crate) fn analyze_unnecessary_typeof_type_node(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -128,7 +116,7 @@ pub(crate) fn analyze_unnecessary_typeof_type_node(
     })
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:115 resolveEntityNameAsType c7c78cb4795a2556
+// go: internal/rules/unnecessary_typeof_type.go:102 resolveEntityNameAsType c7c78cb4795a2556
 //
 // Rust: Go's nil checker never reaches here (the rule always has one).
 pub(crate) fn resolve_entity_name_as_type(
@@ -170,7 +158,7 @@ pub(crate) fn resolve_entity_name_as_type(
     }
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:145 resolveQualifiedTypeMember e6834ee4b00d9847
+// go: internal/rules/unnecessary_typeof_type.go:132 resolveQualifiedTypeMember e6834ee4b00d9847
 pub(crate) fn resolve_qualified_type_member(
     c: &mut Checker,
     location: Option<P<Node>>,
@@ -204,7 +192,7 @@ pub(crate) fn resolve_qualified_type_member(
     None
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:171 resolvedSymbolType e7c8347a0c017a9f
+// go: internal/rules/unnecessary_typeof_type.go:158 resolvedSymbolType e7c8347a0c017a9f
 pub(crate) fn resolved_symbol_type(
     c: &mut Checker,
     symbol: Option<P<Symbol>>,
@@ -221,7 +209,7 @@ pub(crate) fn resolved_symbol_type(
     c.get_type_of_symbol_at_location(symbol, Some(location))
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:185 resolveAliasSymbol c1da45ce5b1f7678
+// go: internal/rules/unnecessary_typeof_type.go:172 resolveAliasSymbol c1da45ce5b1f7678
 pub(crate) fn resolve_alias_symbol(
     c: &mut Checker,
     mut symbol: Option<P<Symbol>>,
@@ -234,7 +222,7 @@ pub(crate) fn resolve_alias_symbol(
     symbol
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:195 isSelfReferentialTypeReference d4e9007482959db5
+// go: internal/rules/unnecessary_typeof_type.go:182 isSelfReferentialTypeReference d4e9007482959db5
 /// Reports whether `location` sits where the named type cannot reference itself: inside its own
 /// type alias declaration, or in a heritage clause of its own interface declaration (an interface
 /// cannot extend itself).

@@ -44,29 +44,16 @@ type UnnecessaryPipeMatch struct {
 func AnalyzeUnnecessaryPipe(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []UnnecessaryPipeMatch {
 	var matches []UnnecessaryPipeMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
-		if n.Kind == ast.KindCallExpression {
-			if result := tp.ParsePipeCall(n); result != nil {
-				if result.Args().Len() == 0 {
-					matches = append(matches, UnnecessaryPipeMatch{
-						SourceFile: sf,
-						Location:   scanner.GetErrorRangeForNode(sf, result.Node().AsNode()),
-						Result:     result,
-					})
-				}
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		if result := tp.ParsePipeCall(n); result != nil {
+			if result.Args().Len() == 0 {
+				matches = append(matches, UnnecessaryPipeMatch{
+					SourceFile: sf,
+					Location:   scanner.GetErrorRangeForNode(sf, result.Node().AsNode()),
+					Result:     result,
+				})
 			}
 		}
-
-		//ets:ast-walk finds empty pipe()/.pipe() calls, which add no flow step
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }

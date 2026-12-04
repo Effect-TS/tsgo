@@ -3,13 +3,17 @@ use std::sync::LazyLock;
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node};
+use ets_shim::ast::{Diagnostic, Kind};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::EffectContextFlags;
 
-// go: internal/rules/global_console.go:12 globalConsoleMethodAlternatives b980ad841c4a5976
-// Rust: Go's map is iterated in random order; at most one method can match a callee (each names a different member
-// of `console`), so the order is not observable and a slice in Go's literal order stands in for it.
+// go: internal/rules/global_console.go:13 globalConsoleMethods a4bddd6ebd62a5dc
+// globalConsoleMethods lists the keys of globalConsoleMethodAlternatives. A call
+// references at most one of them, so their order does not matter.
+pub(crate) static GLOBAL_CONSOLE_METHODS: &[&str] =
+    &["log", "warn", "error", "info", "debug", "trace"];
+
+// go: internal/rules/global_console.go:15 globalConsoleMethodAlternatives b980ad841c4a5976
+// Rust: Go's map is a slice in Go's literal order, looked up by method name.
 pub(crate) static GLOBAL_CONSOLE_METHOD_ALTERNATIVES: &[(&str, &str)] = &[
     ("log", "Effect.log or Logger"),
     ("warn", "Effect.logWarning or Logger"),
@@ -19,7 +23,7 @@ pub(crate) static GLOBAL_CONSOLE_METHOD_ALTERNATIVES: &[(&str, &str)] = &[
     ("trace", "Effect.logTrace or Logger"),
 ];
 
-// go: internal/rules/global_console.go:21 GlobalConsole 5b8ccd1e25e88dd1
+// go: internal/rules/global_console.go:24 GlobalConsole 5b8ccd1e25e88dd1
 pub static GLOBAL_CONSOLE: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalConsole",
@@ -33,7 +37,7 @@ pub static GLOBAL_CONSOLE: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_console.go:33 GlobalConsoleInEffect 693a9969c5bc73a1
+// go: internal/rules/global_console.go:36 GlobalConsoleInEffect 693a9969c5bc73a1
 pub static GLOBAL_CONSOLE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
     Rule {
     name: "globalConsoleInEffect",
@@ -47,7 +51,7 @@ pub static GLOBAL_CONSOLE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_console.go:45 runGlobalConsole 813c191c677a1412
+// go: internal/rules/global_console.go:48 runGlobalConsole 7703fb864885b876
 pub(crate) fn run_global_console(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -60,44 +64,32 @@ pub(crate) fn run_global_console(
 
     let mut diags = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        ctx: &mut Context<'_, '_>,
-        check_in_effect: bool,
-        message: &'static Message,
-        node: P<Node>,
-        diags: &mut Vec<P<Diagnostic>>,
-    ) -> bool {
-        if node.kind() == Kind::CallExpression {
-            let in_effect = ctx.type_parser.get_effect_context_flags(node)
-                & EffectContextFlags::InEffect
-                != EffectContextFlags::None;
-            if in_effect == check_in_effect {
-                for &(method, alternative) in GLOBAL_CONSOLE_METHOD_ALTERNATIVES {
-                    if !ctx.type_parser.is_node_reference_to_global_member(
-                        node.as_call_expression().expression(),
-                        "console",
-                        method,
-                    ) {
-                        continue;
-                    }
-                    diags.push(ctx.new_diagnostic(
-                        ctx.source_file,
-                        ets_shim::scanner::get_error_range_for_node(ctx.source_file, node),
-                        message,
-                        &[],
-                        &[alternative, method],
-                    ));
-                    break;
-                }
+    let index = ctx.type_parser.node_index(ctx.source_file);
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
+        if in_effect == check_in_effect {
+            let method = ctx.type_parser.global_member_referenced_by_node(
+                node.as_call_expression().expression(),
+                "console",
+                GLOBAL_CONSOLE_METHODS,
+            );
+            if !method.is_empty() {
+                // Rust: Go's map lookup.
+                let alternative = GLOBAL_CONSOLE_METHOD_ALTERNATIVES
+                    .iter()
+                    .find(|&&(name, _)| name == method)
+                    .map_or("", |&(_, alternative)| alternative);
+                diags.push(ctx.new_diagnostic(
+                    ctx.source_file,
+                    ets_shim::scanner::get_error_range_for_node(ctx.source_file, node),
+                    message,
+                    &[],
+                    &[alternative, method],
+                ));
             }
         }
-
-        node.for_each_child(&mut |child| walk(ctx, check_in_effect, message, child, diags));
-        false
     }
-
-    walk(ctx, check_in_effect, message, ctx.source_file.as_node(), &mut diags);
 
     diags
 }

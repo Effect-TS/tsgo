@@ -48,7 +48,7 @@ pub struct AcquireReleaseDisposableMatch {
     pub acquire: P<Node>,
 }
 
-// go: internal/rules/acquire_release_disposable.go:53 AnalyzeAcquireReleaseDisposable 4558be472bbd56a4
+// go: internal/rules/acquire_release_disposable.go:53 AnalyzeAcquireReleaseDisposable 9094173ec1a43012
 // AnalyzeAcquireReleaseDisposable finds Effect.acquireRelease calls whose
 // resulting success type is disposable and whose release callback consists
 // solely of invoking that resource's disposal protocol.
@@ -72,30 +72,19 @@ pub fn analyze_acquire_release_disposable(
     };
 
     let mut matches = Vec::new();
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        disposable: P<Type>,
-        global_symbol: P<Symbol>,
-        matches: &mut Vec<AcquireReleaseDisposableMatch>,
-    ) -> bool {
+    // analyzeAcquireReleaseDisposableCall only accepts call expressions.
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::CallExpression) {
         if let Some(m) =
             analyze_acquire_release_disposable_call(tp, sf, node, disposable, global_symbol)
         {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, disposable, global_symbol, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), disposable, global_symbol, &mut matches);
     matches
 }
 
-// go: internal/rules/acquire_release_disposable.go:84 globalDisposableUnion cd019e3fc2ce5ad8
+// go: internal/rules/acquire_release_disposable.go:75 globalDisposableUnion cd019e3fc2ce5ad8
 // Rust: Go's checker argument is the parser's checker. `GetDeclaredTypeOfSymbol` never returns nil in tsrs.
 pub(crate) fn global_disposable_union(tp: &mut TypeParser<'_>) -> Option<P<Type>> {
     let c = tp.checker();
@@ -115,7 +104,7 @@ pub(crate) fn global_disposable_union(tp: &mut TypeParser<'_>) -> Option<P<Type>
     Some(c.get_union_type_ex_exported(&types, UnionReduction::None))
 }
 
-// go: internal/rules/acquire_release_disposable.go:104 analyzeAcquireReleaseDisposableCall 4455d5416a878f54
+// go: internal/rules/acquire_release_disposable.go:95 analyzeAcquireReleaseDisposableCall 4455d5416a878f54
 pub(crate) fn analyze_acquire_release_disposable_call(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -153,7 +142,7 @@ pub(crate) fn analyze_acquire_release_disposable_call(
     })
 }
 
-// go: internal/rules/acquire_release_disposable.go:138 isDefinitelyDisposable 006cbf7992fb77dd
+// go: internal/rules/acquire_release_disposable.go:129 isDefinitelyDisposable 006cbf7992fb77dd
 pub(crate) fn is_definitely_disposable(
     tp: &mut TypeParser<'_>,
     success: Option<P<Type>>,
@@ -170,7 +159,7 @@ pub(crate) fn is_definitely_disposable(
     tp.checker().is_type_assignable_to_exported(success, disposable)
 }
 
-// go: internal/rules/acquire_release_disposable.go:150 isDisposalRelease 26c1df50e6b05355
+// go: internal/rules/acquire_release_disposable.go:141 isDisposalRelease 26c1df50e6b05355
 pub(crate) fn is_disposal_release(
     tp: &mut TypeParser<'_>,
     node: P<Node>,
@@ -232,13 +221,13 @@ pub(crate) fn is_disposal_release(
         || protocol == "asyncDispose" && wrapper_name == "promise")
 }
 
-// go: internal/rules/acquire_release_disposable.go:201 isPlainIdentifierParameter f85b42c5e0c3e161
+// go: internal/rules/acquire_release_disposable.go:192 isPlainIdentifierParameter f85b42c5e0c3e161
 pub(crate) fn is_plain_identifier_parameter(node: Option<P<Node>>) -> bool {
     ets_typeparser::is_plain_identifier_parameter(node)
         && node.is_some_and(|node| node.as_parameter_declaration().question_token().is_none())
 }
 
-// go: internal/rules/acquire_release_disposable.go:205 disposalProtocolCall 770e22371150945d
+// go: internal/rules/acquire_release_disposable.go:196 disposalProtocolCall 770e22371150945d
 pub(crate) fn disposal_protocol_call(
     tp: &mut TypeParser<'_>,
     node: Option<P<Node>>,

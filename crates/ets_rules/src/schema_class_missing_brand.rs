@@ -13,7 +13,7 @@ use crate::*;
 static MESSAGE: &Message =
     &tsdiag::ADD_READONLY_BRAND_COLON_UNIQUE_SYMBOL_AS_THE_SECOND_TYPE_ARGUMENT_WITHOUT_A_BRAND_TYPE_SCRIPT_MAY_ACCEPT_STRUCTURALLY_COMPATIBLE_VALUES_WHERE_THIS_CLASS_INSTANCE_TYPE_IS_EXPECTED_EFFECT_SCHEMA_CLASS_MISSING_BRAND;
 
-// go: internal/rules/schema_class_missing_brand.go:11 SchemaClassMissingBrand 83382200ce722c7d
+// go: internal/rules/schema_class_missing_brand.go:11 SchemaClassMissingBrand 3bb4e19e59135e2f
 pub static SCHEMA_CLASS_MISSING_BRAND: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "schemaClassMissingBrand",
     group: "correctness",
@@ -31,12 +31,8 @@ pub static SCHEMA_CLASS_MISSING_BRAND: LazyLock<Rule> = LazyLock::new(|| Rule {
         }
         let mut diagnostics = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(
-            ctx: &mut Context<'_, '_>,
-            node: P<Node>,
-            diagnostics: &mut Vec<P<Diagnostic>>,
-        ) -> bool {
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.all() {
             if (node.kind() == Kind::ClassDeclaration || node.kind() == Kind::ClassExpression)
                 && let Some(self_) =
                     schema_class_missing_brand_self(ctx.type_parser, ctx.options, node)
@@ -49,17 +45,12 @@ pub static SCHEMA_CLASS_MISSING_BRAND: LazyLock<Rule> = LazyLock::new(|| Rule {
                     &[],
                 ));
             }
-            node.for_each_child(&mut |child| walk(ctx, child, diagnostics));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, &mut diagnostics);
         diagnostics
     },
 });
 
-// go: internal/rules/schema_class_missing_brand.go:47 schemaClassMissingBrandSelf edf5dda71032b452
+// go: internal/rules/schema_class_missing_brand.go:42 schemaClassMissingBrandSelf edf5dda71032b452
 pub(crate) fn schema_class_missing_brand_self(
     tp: &mut TypeParser<'_>,
     options: Option<&ResolvedEffectPluginOptions>,

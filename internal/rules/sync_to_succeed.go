@@ -50,34 +50,21 @@ type SyncToSucceedMatch struct {
 // when the Effect is constructed.
 func AnalyzeSyncToSucceed(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []SyncToSucceedMatch {
 	var matches []SyncToSucceedMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
-		if node.Kind == ast.KindCallExpression {
-			call := node.AsCallExpression()
-			if call != nil && call.Expression != nil &&
-				call.Arguments != nil && len(call.Arguments.Nodes) == 1 && tp.IsNodeReferenceToEffectModuleApi(call.Expression, "sync") {
-				lazy := typeparser.ParseLazyExpression(call.Arguments.Nodes[0], typeparser.LazyExpressionThunk)
-				if lazy != nil && tp.IsExpressionValueStableAtLocation(lazy.Expression(), node) {
-					matches = append(matches, SyncToSucceedMatch{
-						SourceFile:    sf,
-						Location:      scanner.GetErrorRangeForNode(sf, call.Expression),
-						Callee:        call.Expression,
-						Thunk:         lazy.Node(),
-						ConstantValue: lazy.Expression(),
-					})
-				}
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		call := node.AsCallExpression()
+		if call != nil && call.Expression != nil &&
+			call.Arguments != nil && len(call.Arguments.Nodes) == 1 && tp.IsNodeReferenceToEffectModuleApi(call.Expression, "sync") {
+			lazy := typeparser.ParseLazyExpression(call.Arguments.Nodes[0], typeparser.LazyExpressionThunk)
+			if lazy != nil && tp.IsExpressionValueStableAtLocation(lazy.Expression(), node) {
+				matches = append(matches, SyncToSucceedMatch{
+					SourceFile:    sf,
+					Location:      scanner.GetErrorRangeForNode(sf, call.Expression),
+					Callee:        call.Expression,
+					Thunk:         lazy.Node(),
+					ConstantValue: lazy.Expression(),
+				})
 			}
 		}
-
-		//ets:ast-walk finds Effect.sync(thunk) calls whose thunk result is stable
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }

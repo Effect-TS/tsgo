@@ -154,11 +154,48 @@ func (tp *TypeParser) IsNodeReferenceToGlobalMember(node *ast.Node, globalName s
 		return false
 	}
 	member := tp.checker.GetPropertyOfType(globalType, memberName)
+	actual := tp.globalMemberReferenceSymbol(node)
+	return member != nil && actual != nil && checker.Checker_getSymbolIfSameReference(tp.checker, member, actual) != nil
+}
+
+// GlobalMemberReferencedByNode returns the first of memberNames for which
+// IsNodeReferenceToGlobalMember(node, globalName, name) holds, or "" when none
+// does. It resolves the global, its type at node and the symbol node references
+// once, not once per name.
+func (tp *TypeParser) GlobalMemberReferencedByNode(node *ast.Node, globalName string, memberNames []string) string {
+	if tp == nil || tp.checker == nil || node == nil {
+		return ""
+	}
+	global := tp.checker.ResolveName(globalName, nil, ast.SymbolFlagsValue, false)
+	if global == nil {
+		return ""
+	}
+	globalType := tp.checker.GetTypeOfSymbolAtLocation(global, node)
+	if globalType == nil {
+		return ""
+	}
+	var actual *ast.Symbol
+	for i, memberName := range memberNames {
+		member := tp.checker.GetPropertyOfType(globalType, memberName)
+		if i == 0 {
+			actual = tp.globalMemberReferenceSymbol(node)
+		}
+		if member != nil && actual != nil && checker.Checker_getSymbolIfSameReference(tp.checker, member, actual) != nil {
+			return memberName
+		}
+	}
+	return ""
+}
+
+// globalMemberReferenceSymbol is the symbol IsNodeReferenceToGlobalMember
+// compares with the global's member: the reference symbol of node, or of the
+// literal key of an element access that has none.
+func (tp *TypeParser) globalMemberReferenceSymbol(node *ast.Node) *ast.Symbol {
 	actual := tp.ReferenceSymbolAtNode(node)
 	if actual == nil && ast.IsElementAccessExpression(node) {
 		if key := node.AsElementAccessExpression().ArgumentExpression; key != nil && ast.IsStringOrNumericLiteralLike(key) {
 			actual = tp.ReferenceSymbolAtNode(key)
 		}
 	}
-	return member != nil && actual != nil && checker.Checker_getSymbolIfSameReference(tp.checker, member, actual) != nil
+	return actual
 }

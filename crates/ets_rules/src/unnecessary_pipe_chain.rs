@@ -48,7 +48,7 @@ pub struct UnnecessaryPipeChainMatch {
     pub inner: Arc<ParsedPipeCallResult>, // The inner pipe call parse result (subject of outer)
 }
 
-// go: internal/rules/unnecessary_pipe_chain.go:47 AnalyzeUnnecessaryPipeChain 744269412225e424
+// go: internal/rules/unnecessary_pipe_chain.go:47 AnalyzeUnnecessaryPipeChain 816e3f9a81efdfbd
 // AnalyzeUnnecessaryPipeChain finds all chained pipe() and .pipe() calls
 // (outer pipe whose subject is also a pipe call), returning matches with
 // the diagnostic and both parsed results.
@@ -60,15 +60,9 @@ pub fn analyze_unnecessary_pipe_chain(
 ) -> Vec<UnnecessaryPipeChainMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<UnnecessaryPipeChainMatch>,
-    ) -> bool {
-        if n.kind() == Kind::CallExpression
-            && let Some(result) = tp.parse_pipe_call(n)
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::CallExpression) {
+        if let Some(result) = tp.parse_pipe_call(n)
             && let Some(inner) = tp.parse_pipe_call(result.subject())
             && pipe_merge_supports_arity(tp, &inner, &result)
         {
@@ -79,16 +73,11 @@ pub fn analyze_unnecessary_pipe_chain(
                 inner,
             });
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/unnecessary_pipe_chain.go:80 pipeMergeSupportsArity 0023d1a6e90284be
+// go: internal/rules/unnecessary_pipe_chain.go:67 pipeMergeSupportsArity 0023d1a6e90284be
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`). Go passes a nil callee type on to
 // `GetSignaturesOfType`; here a callee without a type has no signatures.
@@ -121,7 +110,7 @@ pub(crate) fn pipe_merge_supports_arity(
     false
 }
 
-// go: internal/rules/unnecessary_pipe_chain.go:102 containsSpreadArgument c5c90d34d2885f12
+// go: internal/rules/unnecessary_pipe_chain.go:89 containsSpreadArgument c5c90d34d2885f12
 pub(crate) fn contains_spread_argument(args: Slice<'_, P<Node>>) -> bool {
     for (_, arg) in args.all() {
         if arg.kind() == Kind::SpreadElement {

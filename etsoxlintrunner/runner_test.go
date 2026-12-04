@@ -31,7 +31,7 @@ func TestRunRuleAndReportRequiresAdapterCallbacks(t *testing.T) {
 func TestNormalizeOptionsUsesPluginDefaults(t *testing.T) {
 	t.Parallel()
 
-	options := normalizeOptions(nil, "floatingEffect")
+	options := normalizeOptions(nil)
 	if !options.Refactors || !options.Diagnostics || !options.IncludeSuggestionsInTsc ||
 		!options.Quickinfo || !options.Completions || !options.Goto || !options.Renames ||
 		!options.IgnoreEffectSuggestionsInTscExitCode {
@@ -55,7 +55,7 @@ func TestNormalizeOptionsDoesNotMutateInput(t *testing.T) {
 			"unusedDirective": etscore.SeverityWarning,
 		},
 	}
-	options := normalizeOptions(input, "floatingEffect")
+	options := normalizeOptions(input)
 
 	if options.PipeableMinArgCount != 4 {
 		t.Fatalf("unexpected pipeable minimum: %d", options.PipeableMinArgCount)

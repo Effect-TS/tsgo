@@ -68,14 +68,7 @@ var stringMethodNames = func() map[string]bool {
 
 func runPreferEffectString(ctx *rule.Context) []*ast.Diagnostic {
 	var diagnostics []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if ast.IsTypeNode(node) {
-			if ast.IsExpressionWithTypeArgumentsInClassExtendsClause(node) {
-				walk(node.Expression())
-			}
-			return false
-		}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).NonTypeOrder().All() {
 		var name, receiver *ast.Node
 		switch node.Kind {
 		case ast.KindPropertyAccessExpression:
@@ -106,10 +99,6 @@ func runPreferEffectString(ctx *rule.Context) []*ast.Diagnostic {
 				}
 			}
 		}
-		//ets:ast-walk finds native String method accesses used as callees, including zero-argument calls
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(ctx.SourceFile.AsNode())
 	return diagnostics
 }

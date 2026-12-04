@@ -46,24 +46,11 @@ var SchemaSyncInEffect = rule.Rule{
 
 		var diags []*ast.Diagnostic
 
-		var walk ast.Visitor
-		walk = func(n *ast.Node) bool {
-			if n == nil {
-				return false
+		for _, n := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+			if d := checkSchemaSyncInEffect(ctx, n, syncToEffectMethod); d != nil {
+				diags = append(diags, d)
 			}
-
-			if n.Kind == ast.KindCallExpression {
-				if d := checkSchemaSyncInEffect(ctx, n, syncToEffectMethod); d != nil {
-					diags = append(diags, d)
-				}
-			}
-
-			//ets:ast-walk finds Schema sync method calls made inside Effect generators
-			n.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

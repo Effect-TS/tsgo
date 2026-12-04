@@ -44,7 +44,7 @@ pub struct ReturnEffectInGenMatch {
     pub return_node: P<Node>,       // The return statement AST node
 }
 
-// go: internal/rules/return_effect_in_gen.go:43 AnalyzeReturnEffectInGen 581f3266d705d9d7
+// go: internal/rules/return_effect_in_gen.go:43 AnalyzeReturnEffectInGen 18c29b398685f4ee
 // AnalyzeReturnEffectInGen finds all return statements inside Effect generators
 // that return an Effect-able type, returning matches with both the diagnostic and the return node.
 //
@@ -55,30 +55,20 @@ pub fn analyze_return_effect_in_gen(
 ) -> Vec<ReturnEffectInGenMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<ReturnEffectInGenMatch>,
-    ) -> bool {
-        if n.kind() == Kind::ReturnStatement && check_return_effect_in_gen_scope(tp, n) {
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::ReturnStatement) {
+        if check_return_effect_in_gen_scope(tp, n) {
             matches.push(ReturnEffectInGenMatch {
                 source_file: sf,
                 location: ets_shim::scanner::get_error_range_for_node(sf, n),
                 return_node: n,
             });
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/return_effect_in_gen.go:73 checkReturnEffectInGenScope 769da6b29c82c1c6
+// go: internal/rules/return_effect_in_gen.go:60 checkReturnEffectInGenScope 769da6b29c82c1c6
 // checkReturnEffectInGenScope checks if a return statement inside an Effect generator
 // is returning an Effect-able type (which would cause nested Effect<Effect<...>>).
 //

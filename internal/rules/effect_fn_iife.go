@@ -3,9 +3,9 @@ package rules
 
 import (
 	"github.com/effect-ts/tsgo/etscore"
+	"github.com/effect-ts/tsgo/internal/readonly"
 	"github.com/effect-ts/tsgo/internal/rule"
 	"github.com/effect-ts/tsgo/internal/typeparser"
-	"github.com/effect-ts/tsgo/internal/readonly"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/microsoft/TypeScript/tsc/shim/core"
@@ -64,11 +64,8 @@ type EffectFnIifeResult struct {
 func AnalyzeEffectFnIife(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []EffectFnIifeMatch {
 	var matches []EffectFnIifeMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
+	// parseEffectFnIIFE only accepts call expressions.
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
 
 		if result := parseEffectFnIife(tp, n); result != nil {
 			matches = append(matches, EffectFnIifeMatch{
@@ -77,13 +74,7 @@ func AnalyzeEffectFnIife(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.
 				Result:     result,
 			})
 		}
-
-		//ets:ast-walk finds immediately invoked Effect.fn(...)(...) calls; Effect.fn is overloaded
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 
 	return matches
 }

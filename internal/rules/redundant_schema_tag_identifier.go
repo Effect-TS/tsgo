@@ -41,29 +41,15 @@ type RedundantSchemaTagIdentifierMatch struct {
 
 // AnalyzeRedundantSchemaTagIdentifier finds all class declarations where the identifier
 // string literal equals the tag value in Schema.TaggedClass/TaggedError/TaggedRequest.
-//
-//ets:ast-walk finds class declarations extending Schema tagged classes
 func AnalyzeRedundantSchemaTagIdentifier(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []RedundantSchemaTagIdentifierMatch {
 	var matches []RedundantSchemaTagIdentifierMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindClassDeclaration {
 			if m, ok := analyzeRedundantSchemaTagIdentifierNode(tp, c, sf, node); ok {
 				matches = append(matches, m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

@@ -51,18 +51,7 @@ func AnalyzeLayerMergeAllWithDependencies(tp *typeparser.TypeParser, c *checker.
 	var matches []LayerMergeAllWithDependenciesMatch
 
 	// Stack-based traversal
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	//ets:ast-walk finds Layer.mergeAll calls, whose rest parameter keeps them out of flow steps
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindCallExpression {
 			if result := analyzeLayerMergeAllCall(tp, c, sf, node); len(result) > 0 {
 				matches = append(matches, result...)
@@ -70,8 +59,6 @@ func AnalyzeLayerMergeAllWithDependencies(tp *typeparser.TypeParser, c *checker.
 		}
 
 		// Enqueue children
-		//ets:ast-walk finds Layer.mergeAll calls, whose rest parameter keeps them out of flow steps
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

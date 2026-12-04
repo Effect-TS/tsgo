@@ -45,12 +45,7 @@ func runProcessEnv(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 		if processNode := processEnvRoot(node); processNode != nil {
 			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
 			if inEffect == checkInEffect {
@@ -64,13 +59,7 @@ func runProcessEnv(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 				}
 			}
 		}
-
-		//ets:ast-walk finds process.env property accesses
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

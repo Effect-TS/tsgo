@@ -45,40 +45,27 @@ type UnnecessaryFailYieldableErrorMatch struct {
 func AnalyzeUnnecessaryFailYieldableError(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []UnnecessaryFailYieldableErrorMatch {
 	var matches []UnnecessaryFailYieldableErrorMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
-		if n.Kind == ast.KindYieldExpression {
-			yield := n.AsYieldExpression()
-			// Must be yield* (not plain yield)
-			if yield.AsteriskToken != nil && yield.Expression != nil && yield.Expression.Kind == ast.KindCallExpression {
-				call := yield.Expression.AsCallExpression()
-				if call.Arguments != nil && len(call.Arguments.Nodes) >= 1 {
-					if call.Expression != nil && tp.IsNodeReferenceToEffectModuleApi(call.Expression, "fail") {
-						arg := call.Arguments.Nodes[0]
-						argType := tp.GetTypeAtLocation(arg)
-						if tp.YieldableErrorType(argType) != nil {
-							matches = append(matches, UnnecessaryFailYieldableErrorMatch{
-								SourceFile:   sf,
-								Location:     scanner.GetErrorRangeForNode(sf, n),
-								YieldNode:    n,
-								CallNode:     yield.Expression,
-								FailArgument: arg,
-							})
-						}
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindYieldExpression).All() {
+		yield := n.AsYieldExpression()
+		// Must be yield* (not plain yield)
+		if yield.AsteriskToken != nil && yield.Expression != nil && yield.Expression.Kind == ast.KindCallExpression {
+			call := yield.Expression.AsCallExpression()
+			if call.Arguments != nil && len(call.Arguments.Nodes) >= 1 {
+				if call.Expression != nil && tp.IsNodeReferenceToEffectModuleApi(call.Expression, "fail") {
+					arg := call.Arguments.Nodes[0]
+					argType := tp.GetTypeAtLocation(arg)
+					if tp.YieldableErrorType(argType) != nil {
+						matches = append(matches, UnnecessaryFailYieldableErrorMatch{
+							SourceFile:   sf,
+							Location:     scanner.GetErrorRangeForNode(sf, n),
+							YieldNode:    n,
+							CallNode:     yield.Expression,
+							FailArgument: arg,
+						})
 					}
 				}
 			}
 		}
-
-		//ets:ast-walk finds yield* expressions whose operand is Effect.fail(...)
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }

@@ -34,8 +34,7 @@ type ErrorPayloadShadowsNameMatch struct {
 
 func AnalyzeErrorPayloadShadowsName(tp *typeparser.TypeParser, sf *ast.SourceFile) []ErrorPayloadShadowsNameMatch {
 	var matches []ErrorPayloadShadowsNameMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
+	for _, node := range tp.NodeIndex(sf).All().All() {
 		if node.Kind == ast.KindClassDeclaration || node.Kind == ast.KindClassExpression {
 			fields, errorName := errorPayloadFields(tp, node)
 			var members []*ast.Node
@@ -61,11 +60,7 @@ func AnalyzeErrorPayloadShadowsName(tp *typeparser.TypeParser, sf *ast.SourceFil
 				}
 			}
 		}
-		//ets:ast-walk finds error class declarations and their payload fields, which are not flow steps
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(sf.AsNode())
 	return matches
 }
 

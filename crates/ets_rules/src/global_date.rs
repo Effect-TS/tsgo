@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node, Symbol, SymbolFlags};
+use ets_shim::ast::{Diagnostic, Kind, SymbolFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_typeparser::EffectContextFlags;
 
@@ -41,7 +41,7 @@ pub static GLOBAL_DATE_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_date.go:42 runGlobalDate 30a212f18977400f
+// go: internal/rules/global_date.go:42 runGlobalDate 23e23906c02e8d2b
 pub(crate) fn run_global_date(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -54,17 +54,10 @@ pub(crate) fn run_global_date(
 
     let mut diags = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        ctx: &mut Context<'_, '_>,
-        check_in_effect: bool,
-        date_symbol: P<Symbol>,
-        node: P<Node>,
-        diags: &mut Vec<P<Diagnostic>>,
-    ) -> bool {
+    let index = ctx.type_parser.node_index(ctx.source_file);
+    for &node in index.all() {
         if node.kind() != Kind::CallExpression && node.kind() != Kind::NewExpression {
-            node.for_each_child(&mut |child| walk(ctx, check_in_effect, date_symbol, child, diags));
-            return false;
+            continue;
         }
         let in_effect = ctx.type_parser.get_effect_context_flags(node)
             & EffectContextFlags::InEffect
@@ -109,12 +102,7 @@ pub(crate) fn run_global_date(
                 ));
             }
         }
-
-        node.for_each_child(&mut |child| walk(ctx, check_in_effect, date_symbol, child, diags));
-        false
     }
-
-    walk(ctx, check_in_effect, date_symbol, ctx.source_file.as_node(), &mut diags);
 
     diags
 }

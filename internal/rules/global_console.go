@@ -3,11 +3,14 @@ package rules
 import (
 	"github.com/effect-ts/tsgo/etscore"
 	"github.com/effect-ts/tsgo/internal/rule"
-	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	tsdiag "github.com/microsoft/TypeScript/tsc/shim/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/shim/scanner"
 )
+
+// globalConsoleMethods lists the keys of globalConsoleMethodAlternatives. A call
+// references at most one of them, so their order does not matter.
+var globalConsoleMethods = []string{"log", "warn", "error", "info", "debug", "trace"}
 
 var globalConsoleMethodAlternatives = map[string]string{
 	"log":   "Effect.log or Logger",
@@ -49,37 +52,23 @@ func runGlobalConsole(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindCallExpression {
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect {
-				for method, alternative := range globalConsoleMethodAlternatives {
-					if !ctx.TypeParser.IsNodeReferenceToGlobalMember(node.AsCallExpression().Expression, "console", method) {
-						continue
-					}
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						scanner.GetErrorRangeForNode(ctx.SourceFile, node),
-						message,
-						nil,
-						alternative,
-						method,
-					))
-					break
-				}
+	calls := ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression)
+	callsInEffect := ctx.TypeParser.CallExpressionsInEffect(ctx.SourceFile)
+	for k, node := range calls.All() {
+		inEffect := callsInEffect.At(k)
+		if inEffect == checkInEffect {
+			if method := ctx.TypeParser.GlobalMemberReferencedByNode(node.AsCallExpression().Expression, "console", globalConsoleMethods); method != "" {
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
+					message,
+					nil,
+					globalConsoleMethodAlternatives[method],
+					method,
+				))
 			}
 		}
-
-		//ets:ast-walk finds console.* calls, whose rest parameter keeps them out of flow steps
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

@@ -69,7 +69,7 @@ jobs:
     name: Build ${{ matrix.name }} ${{ matrix.side }} (${{ matrix.version }})
     needs: matrix
     if: github.repository_owner == 'Effect-TS'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     timeout-minutes: 90
     permissions:
       contents: read

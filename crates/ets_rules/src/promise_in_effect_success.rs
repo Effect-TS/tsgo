@@ -15,7 +15,7 @@ use rustc_hash::FxHashMap;
 static MESSAGE: &Message =
     &tsdiag::THE_EFFECT_SUCCESS_CHANNEL_CONTAINS_A_PROMISE_THAT_IS_NOT_AWAITED_USE_EFFECT_PROMISE_OR_EFFECT_TRY_PROMISE_TO_REPRESENT_ASYNC_WORK_EFFECT_PROMISE_IN_EFFECT_SUCCESS;
 
-// go: internal/rules/promise_in_effect_success.go:12 PromiseInEffectSuccess e24bef6bc72f142a
+// go: internal/rules/promise_in_effect_success.go:12 PromiseInEffectSuccess bccaba7ca00b0de6
 pub static PROMISE_IN_EFFECT_SUCCESS: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "promiseInEffectSuccess",
     group: "correctness",
@@ -26,32 +26,12 @@ pub static PROMISE_IN_EFFECT_SUCCESS: LazyLock<Rule> = LazyLock::new(|| Rule {
     replaced_by: vec![],
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
-        struct StackEntry {
-            node: P<Node>,
-            visited: bool,
-        }
-
-        let mut stack = vec![StackEntry { node: ctx.source_file.as_node(), visited: false }];
         let mut matched: FxHashMap<P<Node>, bool> = FxHashMap::default();
-
-        while let Some(entry) = stack.pop() {
-            let node = entry.node;
-
-            if !entry.visited {
-                if ast::is_type_node(node) {
-                    if ast::is_expression_with_type_arguments_in_class_extends_clause(node) {
-                        stack.push(StackEntry { node: node.expression().unwrap(), visited: false });
-                    }
-                    continue;
-                }
-                stack.push(StackEntry { node, visited: true });
-                node.for_each_child(&mut |child| {
-                    stack.push(StackEntry { node: child, visited: false });
-                    false
-                });
-                continue;
-            }
-
+        // Children before parents, so a match suppresses its ancestors: the
+        // reverse of the walk order outside type nodes is a post-order walk
+        // that visits the children of a node from last to first.
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.non_type_order().iter().rev() {
             if matched.get(&node).copied().unwrap_or(false) {
                 if let Some(parent) = node.parent()
                     && !ast::is_function_like(node)
@@ -117,7 +97,7 @@ pub static PROMISE_IN_EFFECT_SUCCESS: LazyLock<Rule> = LazyLock::new(|| Rule {
     },
 });
 
-// go: internal/rules/promise_in_effect_success.go:115 hasExplicitPromiseEffectContext 3816de2a9530cc76
+// go: internal/rules/promise_in_effect_success.go:90 hasExplicitPromiseEffectContext 3816de2a9530cc76
 //
 // Rust: the checker is the parser's.
 pub(crate) fn has_explicit_promise_effect_context(tp: &mut TypeParser<'_>, node: P<Node>) -> bool {
@@ -155,7 +135,7 @@ pub(crate) fn has_explicit_promise_effect_context(tp: &mut TypeParser<'_>, node:
     false
 }
 
-// go: internal/rules/promise_in_effect_success.go:137 isExplicitPromiseEffectType 28990f96dbea0633
+// go: internal/rules/promise_in_effect_success.go:112 isExplicitPromiseEffectType 28990f96dbea0633
 pub(crate) fn is_explicit_promise_effect_type(
     tp: &mut TypeParser<'_>,
     type_node: Option<P<Node>>,
@@ -164,7 +144,7 @@ pub(crate) fn is_explicit_promise_effect_type(
     effect.is_some_and(|effect| type_contains_promise(tp, Some(effect.a())))
 }
 
-// go: internal/rules/promise_in_effect_success.go:142 hasExplicitPromiseEffectReturn 1a2183f2ad0ee1bb
+// go: internal/rules/promise_in_effect_success.go:117 hasExplicitPromiseEffectReturn 1a2183f2ad0ee1bb
 //
 // Rust: the checker is the parser's.
 pub(crate) fn has_explicit_promise_effect_return(
@@ -202,7 +182,7 @@ pub(crate) fn has_explicit_promise_effect_return(
     false
 }
 
-// go: internal/rules/promise_in_effect_success.go:169 typeContainsPromise 2d88b981425a9e66
+// go: internal/rules/promise_in_effect_success.go:144 typeContainsPromise 2d88b981425a9e66
 pub(crate) fn type_contains_promise(tp: &mut TypeParser<'_>, t: Option<P<Type>>) -> bool {
     for member in tp.unroll_union_members(t).unwrap_or_default() {
         if tp.promise_type(member).is_some() {
@@ -212,12 +192,12 @@ pub(crate) fn type_contains_promise(tp: &mut TypeParser<'_>, t: Option<P<Type>>)
     false
 }
 
-// go: internal/rules/promise_in_effect_success.go:180 explicitPromiseSuccessApis b5ecd7089891d36e
+// go: internal/rules/promise_in_effect_success.go:155 explicitPromiseSuccessApis b5ecd7089891d36e
 // explicitPromiseSuccessApis lists the Effect APIs whose explicit type
 // arguments annotate the success channel directly.
 pub(crate) static EXPLICIT_PROMISE_SUCCESS_APIS: &[&str] = &["succeed", "as", "map", "zipWith"];
 
-// go: internal/rules/promise_in_effect_success.go:189 hasExplicitPromiseSuccessTypeArguments 8547e54866ab2dd0
+// go: internal/rules/promise_in_effect_success.go:164 hasExplicitPromiseSuccessTypeArguments 8547e54866ab2dd0
 // hasExplicitPromiseSuccessTypeArguments reports whether the promise in the
 // success channel was written explicitly through type arguments on the node
 // itself or on a transformation of the piping flow rooted at the node.
@@ -250,7 +230,7 @@ pub(crate) fn has_explicit_promise_success_type_arguments(
     false
 }
 
-// go: internal/rules/promise_in_effect_success.go:211 isExplicitPromiseSuccessTransformation 81a09532d280412e
+// go: internal/rules/promise_in_effect_success.go:186 isExplicitPromiseSuccessTransformation 81a09532d280412e
 // isExplicitPromiseSuccessTransformation reports whether a piping transformation
 // applies one of the explicit promise-success APIs with explicit type arguments.
 // Callees may be wrapped in parentheses or curried (e.g. Effect.as<...>(value)).
@@ -271,7 +251,7 @@ pub(crate) fn is_explicit_promise_success_transformation(
     is_explicit_promise_success_api(tp, callee)
 }
 
-// go: internal/rules/promise_in_effect_success.go:225 isExplicitPromiseSuccessApi 2ac1458b0d2b40f9
+// go: internal/rules/promise_in_effect_success.go:200 isExplicitPromiseSuccessApi 2ac1458b0d2b40f9
 pub(crate) fn is_explicit_promise_success_api(tp: &mut TypeParser<'_>, node: P<Node>) -> bool {
     for name in EXPLICIT_PROMISE_SUCCESS_APIS {
         if tp.is_node_reference_to_effect_module_api(node, name) {
@@ -281,7 +261,7 @@ pub(crate) fn is_explicit_promise_success_api(tp: &mut TypeParser<'_>, node: P<N
     false
 }
 
-// go: internal/rules/promise_in_effect_success.go:234 isEffectSyncCall bc7201984377b1f2
+// go: internal/rules/promise_in_effect_success.go:209 isEffectSyncCall bc7201984377b1f2
 pub(crate) fn is_effect_sync_call(tp: &mut TypeParser<'_>, node: Option<P<Node>>) -> bool {
     let Some(node) = node else {
         return false;

@@ -18,7 +18,7 @@ jobs:
   validate:
     name: Validate the Rust port (tsrs)
     if: github.repository_owner == 'Effect-TS'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     # A cold Rust build of tsrs and the workspace; the rust-cache of the setup action covers warm runs.
     timeout-minutes: 60
     permissions:

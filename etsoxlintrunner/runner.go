@@ -5,15 +5,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/microsoft/TypeScript/tsc/shim/tspath"
 	"strings"
 
 	"github.com/effect-ts/tsgo/etscore"
 	"github.com/effect-ts/tsgo/internal/effectconfigraw"
 	"github.com/effect-ts/tsgo/internal/fixable"
 	"github.com/effect-ts/tsgo/internal/fixables"
-	"github.com/effect-ts/tsgo/internal/pluginoptions"
 	"github.com/effect-ts/tsgo/internal/rulerunner"
+	"github.com/effect-ts/tsgo/internal/rules"
 	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/microsoft/TypeScript/tsc/shim/checker"
@@ -70,27 +69,58 @@ func RunRule(
 	options *etscore.EffectPluginOptions,
 	ruleName string,
 ) ([]*ast.Diagnostic, error) {
-	normalized := normalizeOptions(options, ruleName)
-
-	return rulerunner.Run(ctx, program, c, sf, &normalized, []string{ruleName}, rulerunner.MinVisibleSeverity(&normalized))
+	file := prepareFile(program, c, sf, options)
+	return file.Run(ctx, c, []string{ruleName}, file.minSeverity)
 }
 
-func normalizeOptions(options *etscore.EffectPluginOptions, ruleName string) etscore.EffectPluginOptions {
+// normalizeOptions turns on diagnostics with every Effect rule at error and
+// unusedDirective off: Oxlint configures each rule itself, and runs one rule
+// per call, so the selected rule is the one reported.
+func normalizeOptions(options *etscore.EffectPluginOptions) etscore.EffectPluginOptions {
 	if options == nil {
 		options = etscore.ParseFromPlugins([]any{map[string]any{"name": etscore.EffectPluginName}})
 	}
 
 	normalized := *options
 	normalized.Diagnostics = true
-	normalized.DiagnosticSeverity = map[string]etscore.Severity{
-		ruleName:          etscore.SeverityError,
-		"unusedDirective": etscore.SeverityOff,
+	normalized.DiagnosticSeverity = make(map[string]etscore.Severity, len(rules.All)+1)
+	for i := range rules.All {
+		normalized.DiagnosticSeverity[rules.All[i].Name] = etscore.SeverityError
 	}
+	normalized.DiagnosticSeverity["unusedDirective"] = etscore.SeverityOff
 	normalized.Overrides = append([]etscore.Override(nil), options.Overrides...)
 	for i := range normalized.Overrides {
 		normalized.Overrides[i].Options.DiagnosticSeverity = nil
 	}
 	return normalized
+}
+
+// preparedFile is the setup that the rules of one file share: Oxlint runs
+// every rule of a file in a row on the same checker, one call per rule.
+type preparedFile struct {
+	*rulerunner.File
+	sf          *ast.SourceFile
+	options     *etscore.EffectPluginOptions
+	minSeverity etscore.Severity
+}
+
+// prepareFile returns the setup of sf, reusing the one the previous rule
+// prepared on c for the same file and options.
+func prepareFile(program *compiler.Program, c *checker.Checker, sf *ast.SourceFile, options *etscore.EffectPluginOptions) *preparedFile {
+	if file, ok := typeparser.RunnerFile(c).(*preparedFile); ok && file.sf == sf && file.options == options {
+		return file
+	}
+	normalized := normalizeOptions(options)
+	file := &preparedFile{
+		File:        rulerunner.PrepareFile(program, sf, &normalized),
+		sf:          sf,
+		options:     options,
+		minSeverity: rulerunner.MinVisibleSeverity(&normalized),
+	}
+	// The rules of the previous file are done with its results.
+	typeparser.ReleaseFileStores(c)
+	typeparser.SetRunnerFile(c, file)
+	return file
 }
 
 // RunRuleAndReport executes one Effect rule and reports converted diagnostics through adapter.
@@ -109,18 +139,12 @@ func RunRuleAndReport(
 	if adapter.Report == nil {
 		return errors.New("diagnostic adapter Report callback is required")
 	}
-	normalized := normalizeOptions(options, ruleName)
-	diagnostics, err := rulerunner.Run(ctx, program, c, sf, &normalized, []string{ruleName}, rulerunner.MinVisibleSeverity(&normalized))
+	file := prepareFile(program, c, sf, options)
+	diagnostics, err := file.Run(ctx, c, []string{ruleName}, file.minSeverity)
 	if err != nil {
 		return err
 	}
-	resolvedOptions := pluginoptions.ResolveEffectPluginOptionsForSourceFile(
-		&normalized,
-		sf.FileName(),
-		program.Options().ConfigFilePath,
-		tspath.UseCaseSensitiveFileNames(program),
-	)
-	reportDiagnostics(ctx, diagnostics, ruleName, program, c, sf, resolvedOptions, adapter)
+	reportDiagnostics(ctx, diagnostics, ruleName, program, c, sf, file.EffectiveConfig, adapter)
 	return nil
 }
 

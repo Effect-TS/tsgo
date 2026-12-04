@@ -50,31 +50,18 @@ type YieldInCallArgumentMatch struct {
 func AnalyzeYieldInCallArgument(tp *typeparser.TypeParser, sf *ast.SourceFile) []YieldInCallArgumentMatch {
 	var matches []YieldInCallArgumentMatch
 
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
-		if node.Kind == ast.KindYieldExpression {
-			yieldExpr := node.AsYieldExpression()
-			if yieldExpr.AsteriskToken != nil && yieldExpr.Expression != nil {
-				if arg := yieldInCallArgumentArgument(node); arg != nil && tp.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
-					matches = append(matches, YieldInCallArgumentMatch{
-						Location: scanner.GetErrorRangeForNode(sf, node),
-						Yield:    node,
-						Argument: arg,
-					})
-				}
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindYieldExpression).All() {
+		yieldExpr := node.AsYieldExpression()
+		if yieldExpr.AsteriskToken != nil && yieldExpr.Expression != nil {
+			if arg := yieldInCallArgumentArgument(node); arg != nil && tp.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
+				matches = append(matches, YieldInCallArgumentMatch{
+					Location: scanner.GetErrorRangeForNode(sf, node),
+					Yield:    node,
+					Argument: arg,
+				})
 			}
 		}
-
-		//ets:ast-walk finds yield* call arguments; new expressions and multi-argument calls to a non-dual callee produce no flow step
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

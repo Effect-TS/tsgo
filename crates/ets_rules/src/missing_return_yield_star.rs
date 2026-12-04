@@ -44,7 +44,7 @@ pub struct MissingReturnYieldStarMatch {
     pub expr_stmt_node: P<Node>,    // The expression statement node (for quickfix replacement)
 }
 
-// go: internal/rules/missing_return_yield_star.go:44 AnalyzeMissingReturnYieldStar 6bf6baf010e5642f
+// go: internal/rules/missing_return_yield_star.go:44 AnalyzeMissingReturnYieldStar bba7a3e050875c2d
 // AnalyzeMissingReturnYieldStar finds all yield* expressions inside Effect generators
 // where the yielded Effect never succeeds, suggesting "return yield*" instead.
 //
@@ -55,47 +55,35 @@ pub fn analyze_missing_return_yield_star(
 ) -> Vec<MissingReturnYieldStarMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<MissingReturnYieldStarMatch>,
-    ) -> bool {
-        if n.kind() == Kind::ExpressionStatement {
-            let expr = n.expression().unwrap();
-            let unwrapped = ast::skip_outer_expressions(expr, OuterExpressionKinds::All);
-            if unwrapped.kind() == Kind::YieldExpression {
-                let yield_ = unwrapped.as_yield_expression();
-                if yield_.asterisk_token.is_some()
-                    && let Some(yield_expression) = yield_.expression
-                    && should_report_missing_return_yield_star(
-                        tp,
-                        Some(n),
-                        Some(unwrapped),
-                        Some(yield_expression),
-                    )
-                {
-                    matches.push(MissingReturnYieldStarMatch {
-                        source_file: sf,
-                        location: ets_shim::scanner::get_error_range_for_node(sf, unwrapped),
-                        yield_node: unwrapped,
-                        expr_stmt_node: n,
-                    });
-                }
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::ExpressionStatement) {
+        let expr = n.expression().unwrap();
+        let unwrapped = ast::skip_outer_expressions(expr, OuterExpressionKinds::All);
+        if unwrapped.kind() == Kind::YieldExpression {
+            let yield_ = unwrapped.as_yield_expression();
+            if yield_.asterisk_token.is_some()
+                && let Some(yield_expression) = yield_.expression
+                && should_report_missing_return_yield_star(
+                    tp,
+                    Some(n),
+                    Some(unwrapped),
+                    Some(yield_expression),
+                )
+            {
+                matches.push(MissingReturnYieldStarMatch {
+                    source_file: sf,
+                    location: ets_shim::scanner::get_error_range_for_node(sf, unwrapped),
+                    yield_node: unwrapped,
+                    expr_stmt_node: n,
+                });
             }
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
 
     matches
 }
 
-// go: internal/rules/missing_return_yield_star.go:81 shouldReportMissingReturnYieldStar b66b87094ce39c34
+// go: internal/rules/missing_return_yield_star.go:68 shouldReportMissingReturnYieldStar b66b87094ce39c34
 //
 // Rust: Go's checker argument is the parser's checker (never nil), so it is dropped.
 pub(crate) fn should_report_missing_return_yield_star(

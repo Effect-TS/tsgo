@@ -41,24 +41,11 @@ type UnnecessaryTypeofTypeMatch struct {
 func AnalyzeUnnecessaryTypeofType(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []UnnecessaryTypeofTypeMatch {
 	var matches []UnnecessaryTypeofTypeMatch
 
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindTypeQuery).All() {
+		if match := analyzeUnnecessaryTypeofTypeNode(tp, c, sf, node); match != nil {
+			matches = append(matches, *match)
 		}
-
-		if node.Kind == ast.KindTypeQuery {
-			if match := analyzeUnnecessaryTypeofTypeNode(tp, c, sf, node); match != nil {
-				matches = append(matches, *match)
-			}
-		}
-
-		//ets:ast-walk finds typeof type queries, which are type nodes
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

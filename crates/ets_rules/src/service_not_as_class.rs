@@ -49,7 +49,7 @@ pub struct ServiceNotAsClassMatch {
     pub service_module: &'static str, // Service namespace identifier (e.g. "ServiceMap" or "Context")
 }
 
-// go: internal/rules/service_not_as_class.go:48 AnalyzeServiceNotAsClass bd8ddf45a6da5d9e
+// go: internal/rules/service_not_as_class.go:46 AnalyzeServiceNotAsClass d9bf0fcd5226582a
 // AnalyzeServiceNotAsClass finds all const variable declarations using the v4 service constructor
 // that should be class declarations instead. V4-only rule.
 //
@@ -64,29 +64,19 @@ pub fn analyze_service_not_as_class(
 
     let mut matches = Vec::new();
 
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::VariableDeclaration
             && let Some(m) = check_service_not_as_class(tp, sf, node)
         {
             matches.push(m);
         }
-
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/service_not_as_class.go:78 checkServiceNotAsClass e946f6e0b8307b63
+// go: internal/rules/service_not_as_class.go:64 checkServiceNotAsClass e946f6e0b8307b63
 pub(crate) fn check_service_not_as_class(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -162,7 +152,7 @@ pub(crate) fn check_service_not_as_class(
     })
 }
 
-// go: internal/rules/service_not_as_class.go:152 extractNodeText 6c972669ed450689
+// go: internal/rules/service_not_as_class.go:138 extractNodeText 6c972669ed450689
 // extractNodeText gets the source text of a node, skipping leading trivia.
 pub(crate) fn extract_node_text(sf: P<SourceFile>, text: &str, node: Option<P<Node>>) -> String {
     let Some(node) = node else {

@@ -80,7 +80,7 @@ pub struct EffectFnIifeResult {
     pub trace_expression: Option<P<Node>>,
 }
 
-// go: internal/rules/effect_fn_iife.go:64 AnalyzeEffectFnIife c6d632b543e0af96
+// go: internal/rules/effect_fn_iife.go:64 AnalyzeEffectFnIife 3ea5dea8bb661408
 // AnalyzeEffectFnIife finds all Effect.fn or Effect.fnUntraced calls that are
 // immediately invoked (IIFE pattern) in the given source file.
 //
@@ -91,13 +91,9 @@ pub fn analyze_effect_fn_iife(
 ) -> Vec<EffectFnIifeMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<EffectFnIifeMatch>,
-    ) -> bool {
+    // parseEffectFnIIFE only accepts call expressions.
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::CallExpression) {
         if let Some(result) = parse_effect_fn_iife(tp, n) {
             matches.push(EffectFnIifeMatch {
                 source_file: sf,
@@ -105,17 +101,12 @@ pub fn analyze_effect_fn_iife(
                 result,
             });
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
 
     matches
 }
 
-// go: internal/rules/effect_fn_iife.go:91 parseEffectFnIife 80958b783b6fa31d
+// go: internal/rules/effect_fn_iife.go:82 parseEffectFnIife 80958b783b6fa31d
 pub(crate) fn parse_effect_fn_iife(
     tp: &mut TypeParser<'_>,
     node: P<Node>,

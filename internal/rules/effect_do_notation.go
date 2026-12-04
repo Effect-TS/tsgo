@@ -45,27 +45,21 @@ type EffectDoNotationMatch struct {
 // AnalyzeEffectDoNotation finds all references to Effect.Do-style helpers.
 func AnalyzeEffectDoNotation(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []EffectDoNotationMatch {
 	var matches []EffectDoNotationMatch
-
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
+	// Walk order over the node index; the subtree of a match is skipped.
+	index := tp.NodeIndex(sf)
+	nodes := index.All()
+	for pos := 0; pos < nodes.Len(); {
+		n := nodes.At(pos)
 		if tp.IsNodeReferenceToEffectModuleApi(n, "Do") {
 			matches = append(matches, EffectDoNotationMatch{
 				SourceFile: sf,
 				Location:   scanner.GetErrorRangeForNode(sf, n),
 				Node:       n,
 			})
-		} else {
-			//ets:ast-walk finds Effect.Do references, which are property accesses rather than calls
-			n.ForEachChild(walk)
+			pos = index.SubtreeEnd(pos)
+			continue
 		}
-
-		return false
+		pos++
 	}
-
-	walk(sf.AsNode())
 	return matches
 }

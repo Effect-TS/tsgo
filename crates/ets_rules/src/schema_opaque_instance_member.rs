@@ -9,7 +9,7 @@ use ets_shim::diagnostics::{self as tsdiag, Message};
 /// Rust-only: the rule's message (Go spells it out at each use).
 static MESSAGE: &Message = &tsdiag::CLASSES_EXTENDING_SCHEMA_OPAQUE_MUST_NOT_DECLARE_INSTANCE_MEMBERS_EFFECT_SCHEMA_OPAQUE_INSTANCE_MEMBER;
 
-// go: internal/rules/schema_opaque_instance_member.go:10 SchemaOpaqueInstanceMember 5f6b8f6fa17e4de8
+// go: internal/rules/schema_opaque_instance_member.go:10 SchemaOpaqueInstanceMember 7c673983ee15f348
 pub static SCHEMA_OPAQUE_INSTANCE_MEMBER: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "schemaOpaqueInstanceMember",
     group: "correctness",
@@ -21,12 +21,8 @@ pub static SCHEMA_OPAQUE_INSTANCE_MEMBER: LazyLock<Rule> = LazyLock::new(|| Rule
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diagnostics = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(
-            ctx: &mut Context<'_, '_>,
-            node: P<Node>,
-            diagnostics: &mut Vec<P<Diagnostic>>,
-        ) -> bool {
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.all() {
             if (node.kind() == Kind::ClassDeclaration || node.kind() == Kind::ClassExpression)
                 && ctx.type_parser.extends_schema_opaque(node).is_some()
             {
@@ -42,17 +38,12 @@ pub static SCHEMA_OPAQUE_INSTANCE_MEMBER: LazyLock<Rule> = LazyLock::new(|| Rule
                     }
                 }
             }
-            node.for_each_child(&mut |child| walk(ctx, child, diagnostics));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, &mut diagnostics);
         diagnostics
     },
 });
 
-// go: internal/rules/schema_opaque_instance_member.go:42 isSchemaOpaqueInstanceMember 83df32041fef1e93
+// go: internal/rules/schema_opaque_instance_member.go:37 isSchemaOpaqueInstanceMember 83df32041fef1e93
 pub(crate) fn is_schema_opaque_instance_member(node: Option<P<Node>>) -> bool {
     let Some(node) = node else {
         return false;

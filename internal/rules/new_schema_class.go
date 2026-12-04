@@ -52,36 +52,23 @@ func AnalyzeNewSchemaClass(tp *typeparser.TypeParser, c *checker.Checker, sf *as
 
 	var matches []NewSchemaClassMatch
 
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
-		if node.Kind == ast.KindNewExpression {
-			newExpr := node.AsNewExpression()
-			if newExpr != nil && newExpr.Expression != nil && isV4SchemaClassExpression(tp, c, newExpr.Expression) {
-				var args []*ast.Node
-				if newExpr.Arguments != nil {
-					args = newExpr.Arguments.Nodes
-				}
-				matches = append(matches, NewSchemaClassMatch{
-					SourceFile: sf,
-					Location:   scanner.GetErrorRangeForNode(sf, newExpr.Expression),
-					NewNode:    node,
-					ClassExpr:  newExpr.Expression,
-					ClassText:  scanner.GetSourceTextOfNodeFromSourceFile(sf, newExpr.Expression, false),
-					Arguments:  args,
-				})
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindNewExpression).All() {
+		newExpr := node.AsNewExpression()
+		if newExpr != nil && newExpr.Expression != nil && isV4SchemaClassExpression(tp, c, newExpr.Expression) {
+			var args []*ast.Node
+			if newExpr.Arguments != nil {
+				args = newExpr.Arguments.Nodes
 			}
+			matches = append(matches, NewSchemaClassMatch{
+				SourceFile: sf,
+				Location:   scanner.GetErrorRangeForNode(sf, newExpr.Expression),
+				NewNode:    node,
+				ClassExpr:  newExpr.Expression,
+				ClassText:  scanner.GetSourceTextOfNodeFromSourceFile(sf, newExpr.Expression, false),
+				Arguments:  args,
+			})
 		}
-
-		//ets:ast-walk finds new expressions that construct v4 Schema classes
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

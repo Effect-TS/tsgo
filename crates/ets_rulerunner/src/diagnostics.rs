@@ -1,4 +1,5 @@
 use std::any::Any;
+use std::borrow::Cow;
 
 use ets_directives::{Directive, DirectiveSet};
 use ets_etscore::{EffectPluginOptions, ResolvedEffectPluginOptions, Severity};
@@ -47,7 +48,7 @@ pub fn compiler_program(program: &'static dyn Program) -> &'static ets_shim::com
         .expect("the Effect rules run on a compiler program")
 }
 
-// go: internal/rulerunner/diagnostics.go:44 Run 36f7546dabd33e16
+// go: internal/rulerunner/diagnostics.go:44 Run 9cba941dabe8f8a5
 // Run executes Effect diagnostics for a source file and returns diagnostics without emitting them.
 // minSeverity is the least visible severity the caller can surface (see
 // MinVisibleSeverity); rules whose configured severity is below it are skipped
@@ -64,77 +65,139 @@ pub fn run(
     rule_names: Option<&[&str]>,
     min_severity: Severity,
 ) -> Result<Vec<P<Diagnostic>>, String> {
-    if sf.is_declaration_file() || program.is_source_file_from_external_library(sf) {
-        return Ok(Vec::new());
-    }
-
-    let Some(effect_config) = effect_config else {
-        return Ok(Vec::new());
-    };
-
-    let effective_config = ets_pluginoptions::resolve_effect_plugin_options_for_source_file(
-        Some(effect_config),
-        sf.file_name(),
-        &program.options().config_file_path,
-        program.use_case_sensitive_file_names(),
-    );
-
-    let resolved_severity = ets_pluginoptions::resolve_diagnostic_severity_for_file(
-        Some(effect_config),
-        sf.file_name(),
-        &program.options().config_file_path,
-        program.use_case_sensitive_file_names(),
-    );
-
-    if !ets_etscore::diagnostics_enabled(Some(effect_config)) || resolved_severity.is_none() {
-        return Ok(Vec::new());
-    }
-    let resolved_severity = resolved_severity.as_deref();
-
-    let selected_rules = select_rules(rule_names)?;
-    if selected_rules.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    let mut tp = ets_typeparser::new_type_parser(compiler_program(program), c);
-    let source_text = sf.text();
-    let effect_directives = ets_directives::collect_effect_directives(source_text);
-    let mut directive_set = ets_directives::build_directive_set(&effect_directives);
-
-    if directive_set.is_skip_file("*") {
-        return Ok(Vec::new());
-    }
-
-    let all_diagnostics = collect_diagnostics(
+    prepare_file(program, sf, effect_config.map(Cow::Borrowed)).run(
         ctx,
-        program,
-        &mut tp,
-        sf,
-        effect_config,
-        effective_config.as_ref(),
-        resolved_severity,
-        &directive_set,
-        &selected_rules,
+        c,
+        rule_names,
         min_severity,
-    );
-    let mut final_diagnostics = transform_diagnostics(
-        &all_diagnostics,
-        sf,
-        &mut directive_set,
-        resolved_severity,
-        min_severity,
-    );
-    final_diagnostics.extend(unused_directive_diagnostics(
-        sf,
-        &effect_directives,
-        &directive_set,
-        resolved_severity,
-    ));
-
-    Ok(final_diagnostics)
+    )
 }
 
-// go: internal/rulerunner/diagnostics.go:95 selectRules 2647b4b7be45ca4b
+// go: internal/rulerunner/diagnostics.go:52 File af1da209cc959671
+// File is the part of Run that depends on the source file and the
+// configuration but not on the selected rules. A caller that runs the rules of
+// one file in several calls (etsoxlintrunner, one call per rule) prepares it
+// once.
+//
+// Rust: the configuration is borrowed or owned (etsoxlintrunner keeps the file with the options it normalized), and
+// the resolved severities are owned (Go may share the configuration's map).
+pub struct File<'a> {
+    program: &'static dyn Program,
+    sf: P<SourceFile>,
+    effect_config: Option<Cow<'a, EffectPluginOptions>>,
+    enabled: bool,
+    pub effective_config: Option<ResolvedEffectPluginOptions>,
+    resolved_severity: Option<FxHashMap<String, Severity>>,
+    effect_directives: Vec<Directive>,
+}
+
+// go: internal/rulerunner/diagnostics.go:63 PrepareFile d60d0647cf82bf2e
+// PrepareFile resolves the configuration of sf and collects its directives.
+pub fn prepare_file<'a>(
+    program: &'static dyn Program,
+    sf: P<SourceFile>,
+    effect_config: Option<Cow<'a, EffectPluginOptions>>,
+) -> File<'a> {
+    let mut file = File {
+        program,
+        sf,
+        effect_config,
+        enabled: false,
+        effective_config: None,
+        resolved_severity: None,
+        effect_directives: Vec::new(),
+    };
+    if sf.is_declaration_file() || program.is_source_file_from_external_library(sf) {
+        return file;
+    }
+
+    let Some(effect_config) = file.effect_config.as_deref() else {
+        return file;
+    };
+
+    file.effective_config = ets_pluginoptions::resolve_effect_plugin_options_for_source_file(
+        Some(effect_config),
+        sf.file_name(),
+        &program.options().config_file_path,
+        program.use_case_sensitive_file_names(),
+    );
+
+    file.resolved_severity = ets_pluginoptions::resolve_diagnostic_severity_for_file(
+        Some(effect_config),
+        sf.file_name(),
+        &program.options().config_file_path,
+        program.use_case_sensitive_file_names(),
+    )
+    .map(Cow::into_owned);
+
+    if !ets_etscore::diagnostics_enabled(Some(effect_config)) || file.resolved_severity.is_none() {
+        return file;
+    }
+    file.enabled = true;
+    file.effect_directives = ets_directives::collect_effect_directives(sf.text());
+    file
+}
+
+impl File<'_> {
+    // go: internal/rulerunner/diagnostics.go:96 File.Run 6285c8e46174a362
+    // Run executes the selected rules on the prepared file (see the package-level Run).
+    pub fn run(
+        &self,
+        ctx: &Context,
+        c: &mut Checker,
+        rule_names: Option<&[&str]>,
+        min_severity: Severity,
+    ) -> Result<Vec<P<Diagnostic>>, String> {
+        if !self.enabled {
+            return Ok(Vec::new());
+        }
+        let effect_config =
+            self.effect_config.as_deref().expect("an enabled file has a configuration");
+        let resolved_severity = self.resolved_severity.as_ref();
+
+        let selected_rules = select_rules(rule_names)?;
+        if selected_rules.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut tp = ets_typeparser::new_type_parser(compiler_program(self.program), c);
+        let mut directive_set = ets_directives::build_directive_set(&self.effect_directives);
+
+        if directive_set.is_skip_file("*") {
+            return Ok(Vec::new());
+        }
+
+        let all_diagnostics = collect_diagnostics(
+            ctx,
+            self.program,
+            &mut tp,
+            self.sf,
+            effect_config,
+            self.effective_config.as_ref(),
+            resolved_severity,
+            &directive_set,
+            &selected_rules,
+            min_severity,
+        );
+        let mut final_diagnostics = transform_diagnostics(
+            &all_diagnostics,
+            self.sf,
+            &mut directive_set,
+            resolved_severity,
+            min_severity,
+        );
+        final_diagnostics.extend(unused_directive_diagnostics(
+            self.sf,
+            &self.effect_directives,
+            &directive_set,
+            resolved_severity,
+        ));
+
+        Ok(final_diagnostics)
+    }
+}
+
+// go: internal/rulerunner/diagnostics.go:123 selectRules 2647b4b7be45ca4b
 pub(crate) fn select_rules(rule_names: Option<&[&str]>) -> Result<Vec<&'static Rule>, String> {
     if rule_names.is_some_and(<[&str]>::is_empty) {
         return Ok(Vec::new());
@@ -158,7 +221,7 @@ pub(crate) fn select_rules(rule_names: Option<&[&str]>) -> Result<Vec<&'static R
     Ok(selected)
 }
 
-// go: internal/rulerunner/diagnostics.go:120 collectDiagnostics 91b77e601db2fc7a
+// go: internal/rulerunner/diagnostics.go:148 collectDiagnostics 91b77e601db2fc7a
 // collectDiagnostics runs all enabled rules and collects their diagnostics.
 //
 // Rust: the checker comes with the type parser (`ets_rule::Context`).
@@ -214,7 +277,7 @@ pub(crate) fn collect_diagnostics(
     results
 }
 
-// go: internal/rulerunner/diagnostics.go:172 transformDiagnostics d330a8de7e60455d
+// go: internal/rulerunner/diagnostics.go:200 transformDiagnostics d330a8de7e60455d
 pub(crate) fn transform_diagnostics(
     diags: &[RuleDiagnostic],
     sf: P<SourceFile>,
@@ -264,7 +327,7 @@ pub(crate) fn transform_diagnostics(
     results
 }
 
-// go: internal/rulerunner/diagnostics.go:216 createTransformedDiagnostic 1042efdbd2f60035
+// go: internal/rulerunner/diagnostics.go:244 createTransformedDiagnostic 1042efdbd2f60035
 pub(crate) fn create_transformed_diagnostic(
     original: P<Diagnostic>,
     new_category: tsdiag::Category,
@@ -284,7 +347,7 @@ pub(crate) fn create_transformed_diagnostic(
     )
 }
 
-// go: internal/rulerunner/diagnostics.go:232 unusedDirectiveDiagnostics 945b3e23738a66c9
+// go: internal/rulerunner/diagnostics.go:260 unusedDirectiveDiagnostics 945b3e23738a66c9
 pub(crate) fn unused_directive_diagnostics(
     sf: P<SourceFile>,
     all_directives: &[Directive],
@@ -323,7 +386,7 @@ pub(crate) fn unused_directive_diagnostics(
     diags
 }
 
-// go: internal/rulerunner/diagnostics.go:265 severityFromMap b435bbdbd4dd8cdc
+// go: internal/rulerunner/diagnostics.go:293 severityFromMap b435bbdbd4dd8cdc
 pub(crate) fn severity_from_map(
     resolved: Option<&FxHashMap<String, Severity>>,
     rule_name: &str,
