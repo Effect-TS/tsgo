@@ -74,7 +74,7 @@ export const buildReleasePlan = (upstream: typeof Upstream.Type): ReadonlyArray<
     (Object.keys(tsrsBuildTargets) as Array<TsrsBuildTarget>).map((target) =>
       artifactPlan("tsrs", version, target, tsrsBuildTargets[target].runner, {
         optimize: tsrsBuildTargets[target].optimization,
-        timeoutMinutes: target.startsWith("win32-") ? 180 : 120
+        timeoutMinutes: target.startsWith("win32-") || target === "darwin-x64" ? 180 : 120
       })))
 ]
 

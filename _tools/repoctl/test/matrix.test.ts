@@ -188,7 +188,7 @@ test("builds the tsrs binary once per tsrs version and tsrs platform, natively",
       `${version} ${target} ${runner} ${optimize} ${timeoutMinutes}`),
     versions.flatMap((version) => [
       `${version} darwin-arm64 macos-latest pgo 120`,
-      `${version} darwin-x64 macos-26-intel pgo 120`,
+      `${version} darwin-x64 macos-26-intel pgo 180`,
       `${version} linux-x64 ubuntu-22.04 pgo-bolt 120`,
       `${version} linux-arm64 ubuntu-22.04-arm pgo-bolt 120`,
       `${version} win32-x64 windows-latest pgo 180`,
@@ -249,10 +249,10 @@ test("orders the release matrix in rounds so every cache is filled once before i
   // Round 1: the first job of each cache, the longer tsrs builds first: the Rust build of each tsrs target, the Go
   // caches of both TypeScripts, the Rust build of each oxlint target (shared by its versions).
   assert.deepEqual(release.slice(0, 14).map(label), [
+    "tsrs 0.20.0-ts7.1.0-dev darwin-x64",
     "tsrs 0.20.0-ts7.1.0-dev win32-x64",
     "tsrs 0.20.0-ts7.1.0-dev win32-arm64",
     "tsrs 0.20.0-ts7.1.0-dev darwin-arm64",
-    "tsrs 0.20.0-ts7.1.0-dev darwin-x64",
     "tsrs 0.20.0-ts7.1.0-dev linux-x64",
     "tsrs 0.20.0-ts7.1.0-dev linux-arm64",
     "typescript 7.0.2 darwin-arm64",
