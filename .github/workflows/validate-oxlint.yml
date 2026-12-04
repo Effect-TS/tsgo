@@ -28,7 +28,7 @@ jobs:
     name: Build ${{ matrix.name }}
     needs: matrix
     if: github.repository_owner == 'Effect-TS'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     # A cold release build of tsrs or of an Oxlint binding.
     timeout-minutes: 60
     permissions:
