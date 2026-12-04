@@ -15,7 +15,8 @@ jobs:
   update:
     name: Update upstream metadata
     if: github.repository_owner == 'Effect-TS'
-    runs-on: namespace-profile-linux-default
+    # The Go tests (internal/effecttest peaks near 8GB) need more memory than namespace-profile-linux-default (4x8).
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       checks: write

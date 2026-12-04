@@ -114,7 +114,7 @@ jobs:
     needs: [matrix, build]
     # A failed build fails only its own channel's download below.
     if: always() && github.repository_owner == 'Effect-TS' && needs.matrix.result == 'success' && needs.build.result != 'cancelled'
-    runs-on: namespace-profile-linux-default
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
