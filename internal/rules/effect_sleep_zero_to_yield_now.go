@@ -63,9 +63,8 @@ func AnalyzeEffectSleepZeroToYieldNow(tp *typeparser.TypeParser, _ *checker.Chec
 	}
 
 	var matches []EffectSleepZeroToYieldNowMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node.Kind == ast.KindCallExpression && isOrdinarySingleArgumentCall(node) {
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		if isOrdinarySingleArgumentCall(node) {
 			call := node.AsCallExpression()
 			callee := UnwrapZeroDurationExpression(call.Expression)
 			if callee.Flags&ast.NodeFlagsOptionalChain == 0 &&
@@ -79,11 +78,7 @@ func AnalyzeEffectSleepZeroToYieldNow(tp *typeparser.TypeParser, _ *checker.Chec
 				})
 			}
 		}
-		//ets:ast-walk finds Effect.sleep calls whose argument is a zero duration
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(sf.AsNode())
 	return matches
 }
 

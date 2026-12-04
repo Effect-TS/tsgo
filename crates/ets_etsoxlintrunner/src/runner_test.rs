@@ -46,10 +46,10 @@ fn test_run_rule_and_report_requires_adapter_callbacks() {
     );
 }
 
-// go test: etsoxlintrunner/runner_test.go:31 TestNormalizeOptionsUsesPluginDefaults 7af3ff1ac9996e29
+// go test: etsoxlintrunner/runner_test.go:31 TestNormalizeOptionsUsesPluginDefaults 34c14da584b956e7
 #[test]
 fn test_normalize_options_uses_plugin_defaults() {
-    let options = normalize_options(None, "floatingEffect");
+    let options = normalize_options(None);
     assert!(
         options.refactors
             && options.diagnostics
@@ -74,7 +74,7 @@ fn test_normalize_options_uses_plugin_defaults() {
     );
 }
 
-// go test: etsoxlintrunner/runner_test.go:48 TestNormalizeOptionsDoesNotMutateInput 0a90d55abbb5242a
+// go test: etsoxlintrunner/runner_test.go:48 TestNormalizeOptionsDoesNotMutateInput eea9030b05f8142f
 #[test]
 fn test_normalize_options_does_not_mutate_input() {
     let input = EffectPluginOptions {
@@ -85,7 +85,7 @@ fn test_normalize_options_does_not_mutate_input() {
         ])),
         ..Default::default()
     };
-    let options = normalize_options(Some(&input), "floatingEffect");
+    let options = normalize_options(Some(&input));
 
     assert!(
         options.pipeable_min_arg_count == 4,

@@ -44,24 +44,11 @@ type UnnecessaryEffectGenMatch struct {
 func AnalyzeUnnecessaryEffectGen(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []UnnecessaryEffectGenMatch {
 	var matches []UnnecessaryEffectGenMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindCallExpression).All() {
+		if m := analyzeUnnecessaryEffectGenNode(tp, c, sf, n); m != nil {
+			matches = append(matches, *m)
 		}
-
-		if n.Kind == ast.KindCallExpression {
-			if m := analyzeUnnecessaryEffectGenNode(tp, c, sf, n); m != nil {
-				matches = append(matches, *m)
-			}
-		}
-
-		//ets:ast-walk finds Effect.gen calls, which are overloaded and never become flow steps
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

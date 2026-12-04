@@ -49,7 +49,7 @@ pub struct NewSchemaClassMatch {
     pub arguments: Vec<P<Node>>,
 }
 
-// go: internal/rules/new_schema_class.go:48 AnalyzeNewSchemaClass 165d16c578171e1b
+// go: internal/rules/new_schema_class.go:48 AnalyzeNewSchemaClass 37fe50742f02e26f
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`), so it is dropped.
 pub fn analyze_new_schema_class(
@@ -62,44 +62,32 @@ pub fn analyze_new_schema_class(
 
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<NewSchemaClassMatch>,
-    ) -> bool {
-        if node.kind() == Kind::NewExpression {
-            let new_expr = node.as_new_expression();
-            if is_v4_schema_class_expression(tp, Some(new_expr.expression)) {
-                let mut args = Vec::new();
-                if let Some(arguments) = new_expr.arguments {
-                    args = arguments.nodes().to_vec();
-                }
-                matches.push(NewSchemaClassMatch {
-                    source_file: sf,
-                    location: ets_shim::scanner::get_error_range_for_node(sf, new_expr.expression),
-                    new_node: node,
-                    class_expr: new_expr.expression,
-                    class_text: ets_shim::scanner::get_source_text_of_node_from_source_file(
-                        sf,
-                        new_expr.expression,
-                        false,
-                    ),
-                    arguments: args,
-                });
+    let index = tp.node_index(sf);
+    for &node in index.of_kind(Kind::NewExpression) {
+        let new_expr = node.as_new_expression();
+        if is_v4_schema_class_expression(tp, Some(new_expr.expression)) {
+            let mut args = Vec::new();
+            if let Some(arguments) = new_expr.arguments {
+                args = arguments.nodes().to_vec();
             }
+            matches.push(NewSchemaClassMatch {
+                source_file: sf,
+                location: ets_shim::scanner::get_error_range_for_node(sf, new_expr.expression),
+                new_node: node,
+                class_expr: new_expr.expression,
+                class_text: ets_shim::scanner::get_source_text_of_node_from_source_file(
+                    sf,
+                    new_expr.expression,
+                    false,
+                ),
+                arguments: args,
+            });
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }
 
-// go: internal/rules/new_schema_class.go:88 isV4SchemaClassExpression 2c8bebd375b3fe57
+// go: internal/rules/new_schema_class.go:75 isV4SchemaClassExpression 2c8bebd375b3fe57
 //
 // Rust: the checker is the parser's.
 pub(crate) fn is_v4_schema_class_expression(

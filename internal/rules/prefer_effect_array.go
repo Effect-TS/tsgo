@@ -68,14 +68,7 @@ func (p *arrayMethodPreference) matches(tp *typeparser.TypeParser, node *ast.Nod
 
 func runPreferEffectArray(ctx *rule.Context) []*ast.Diagnostic {
 	var diagnostics []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if ast.IsTypeNode(node) {
-			if ast.IsExpressionWithTypeArgumentsInClassExtendsClause(node) {
-				walk(node.Expression())
-			}
-			return false
-		}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).NonTypeOrder().All() {
 		var name, receiver *ast.Node
 		switch node.Kind {
 		case ast.KindPropertyAccessExpression:
@@ -107,10 +100,6 @@ func runPreferEffectArray(ctx *rule.Context) []*ast.Diagnostic {
 				}
 			}
 		}
-		//ets:ast-walk finds native Array method property and element accesses, called or not
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(ctx.SourceFile.AsNode())
 	return diagnostics
 }

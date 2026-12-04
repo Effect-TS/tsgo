@@ -44,36 +44,23 @@ type MissingReturnYieldStarMatch struct {
 func AnalyzeMissingReturnYieldStar(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []MissingReturnYieldStarMatch {
 	var matches []MissingReturnYieldStarMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
-		if n.Kind == ast.KindExpressionStatement {
-			expr := n.Expression()
-			unwrapped := ast.SkipOuterExpressions(expr, ast.OEKAll)
-			if unwrapped != nil && unwrapped.Kind == ast.KindYieldExpression {
-				yield := unwrapped.AsYieldExpression()
-				if yield != nil && yield.AsteriskToken != nil && yield.Expression != nil {
-					if shouldReportMissingReturnYieldStar(tp, c, n, unwrapped, yield.Expression) {
-						matches = append(matches, MissingReturnYieldStarMatch{
-							SourceFile:   sf,
-							Location:     scanner.GetErrorRangeForNode(sf, unwrapped),
-							YieldNode:    unwrapped,
-							ExprStmtNode: n,
-						})
-					}
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindExpressionStatement).All() {
+		expr := n.Expression()
+		unwrapped := ast.SkipOuterExpressions(expr, ast.OEKAll)
+		if unwrapped != nil && unwrapped.Kind == ast.KindYieldExpression {
+			yield := unwrapped.AsYieldExpression()
+			if yield != nil && yield.AsteriskToken != nil && yield.Expression != nil {
+				if shouldReportMissingReturnYieldStar(tp, c, n, unwrapped, yield.Expression) {
+					matches = append(matches, MissingReturnYieldStarMatch{
+						SourceFile:   sf,
+						Location:     scanner.GetErrorRangeForNode(sf, unwrapped),
+						YieldNode:    unwrapped,
+						ExprStmtNode: n,
+					})
 				}
 			}
 		}
-
-		//ets:ast-walk finds yield* expression statements inside Effect generators
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 
 	return matches
 }

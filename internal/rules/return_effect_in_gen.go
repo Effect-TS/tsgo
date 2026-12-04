@@ -43,28 +43,15 @@ type ReturnEffectInGenMatch struct {
 func AnalyzeReturnEffectInGen(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []ReturnEffectInGenMatch {
 	var matches []ReturnEffectInGenMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindReturnStatement).All() {
+		if checkReturnEffectInGenScope(tp, c, sf, n) {
+			matches = append(matches, ReturnEffectInGenMatch{
+				SourceFile: sf,
+				Location:   scanner.GetErrorRangeForNode(sf, n),
+				ReturnNode: n,
+			})
 		}
-
-		if n.Kind == ast.KindReturnStatement {
-			if checkReturnEffectInGenScope(tp, c, sf, n) {
-				matches = append(matches, ReturnEffectInGenMatch{
-					SourceFile: sf,
-					Location:   scanner.GetErrorRangeForNode(sf, n),
-					ReturnNode: n,
-				})
-			}
-		}
-
-		//ets:ast-walk finds return statements inside Effect generators
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }
 

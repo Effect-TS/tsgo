@@ -9,7 +9,7 @@ use ets_shim::diagnostics::{self as tsdiag, Message};
 /// Rust-only: the rule's message (Go spells it out at each use).
 static MESSAGE: &Message = &tsdiag::SCHEMA_LITERAL_VALUES_MUST_BE_FINITE_NUMBERS_0_THROWS_DURING_SCHEMA_CONSTRUCTION_USE_A_FINITE_LITERAL_OR_MODEL_NON_FINITE_VALUES_WITH_A_REFINED_SCHEMA_NUMBER_EFFECT_SCHEMA_LITERAL_NON_FINITE;
 
-// go: internal/rules/schema_literal_non_finite.go:13 SchemaLiteralNonFinite 0f9e129b1955f419
+// go: internal/rules/schema_literal_non_finite.go:13 SchemaLiteralNonFinite e7d94f432066b1ff
 pub static SCHEMA_LITERAL_NON_FINITE: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "schemaLiteralNonFinite",
     group: "correctness",
@@ -21,55 +21,46 @@ pub static SCHEMA_LITERAL_NON_FINITE: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(ctx: &mut Context<'_, '_>, node: P<Node>, diags: &mut Vec<P<Diagnostic>>) -> bool {
-            if node.kind() == Kind::CallExpression {
-                let call = node.as_call_expression();
-                let arguments = call.arguments().nodes();
-                if !arguments.is_empty() {
-                    let mut values: &[P<Node>] = &[];
-                    let expression = call.expression();
-                    if ctx
-                        .type_parser
-                        .is_node_reference_to_effect_schema_module_api(expression, "Literals")
-                    {
-                        let arg = arguments[0];
-                        if arg.kind() == Kind::ArrayLiteralExpression {
-                            values = arg.as_array_literal_expression().elements().nodes();
-                        }
-                    } else if ctx
-                        .type_parser
-                        .is_node_reference_to_effect_schema_module_api(expression, "Literal")
-                        || ctx
-                            .type_parser
-                            .is_node_reference_to_effect_schema_module_api(expression, "tag")
-                    {
-                        values = &arguments[..1];
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.of_kind(Kind::CallExpression) {
+            let call = node.as_call_expression();
+            let arguments = call.arguments().nodes();
+            if !arguments.is_empty() {
+                let mut values: &[P<Node>] = &[];
+                let expression = call.expression();
+                if ctx
+                    .type_parser
+                    .is_node_reference_to_effect_schema_module_api(expression, "Literals")
+                {
+                    let arg = arguments[0];
+                    if arg.kind() == Kind::ArrayLiteralExpression {
+                        values = arg.as_array_literal_expression().elements().nodes();
                     }
+                } else if ctx
+                    .type_parser
+                    .is_node_reference_to_effect_schema_module_api(expression, "Literal")
+                    || ctx
+                        .type_parser
+                        .is_node_reference_to_effect_schema_module_api(expression, "tag")
+                {
+                    values = &arguments[..1];
+                }
 
-                    for &value in values {
-                        if let Some(n) =
-                            ctx.type_parser.evaluate_constant_number(value, Some(value))
-                            && (n.is_infinite() || n.is_nan())
-                        {
-                            diags.push(ctx.new_diagnostic(
-                                ctx.source_file,
-                                ets_shim::scanner::get_error_range_for_node(ctx.source_file, value),
-                                MESSAGE,
-                                &[],
-                                &[&ets_shim::scanner::get_text_of_node(value)],
-                            ));
-                        }
+                for &value in values {
+                    if let Some(n) = ctx.type_parser.evaluate_constant_number(value, Some(value))
+                        && (n.is_infinite() || n.is_nan())
+                    {
+                        diags.push(ctx.new_diagnostic(
+                            ctx.source_file,
+                            ets_shim::scanner::get_error_range_for_node(ctx.source_file, value),
+                            MESSAGE,
+                            &[],
+                            &[&ets_shim::scanner::get_text_of_node(value)],
+                        ));
                     }
                 }
             }
-
-            node.for_each_child(&mut |child| walk(ctx, child, diags));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, &mut diags);
         diags
     },
 });

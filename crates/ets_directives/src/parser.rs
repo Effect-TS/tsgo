@@ -87,9 +87,13 @@ pub(crate) static DIRECTIVE_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
 pub(crate) static RULE_SEVERITY_PATTERN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"([0-9A-Za-z_]+|\*):([0-9A-Za-z_]+(?:-[0-9A-Za-z_]+)?)").unwrap());
 
-// go: internal/directives/parser.go:75 CollectEffectDirectives e7ed1c5becf6e74d
+// go: internal/directives/parser.go:75 CollectEffectDirectives 24cb37e981dfad25
 // CollectEffectDirectives scans the source text and returns all Effect directives found.
 pub fn collect_effect_directives(source_text: &str) -> Vec<Directive> {
+    // Every directive contains the marker: most files have none and skip the per-line scan.
+    if !source_text.contains("@effect-diagnostics") {
+        return Vec::new();
+    }
     let lines = source_text.split('\n');
     let mut directives = Vec::new();
     let mut line_start_pos: i64 = 0;
@@ -137,7 +141,7 @@ pub fn collect_effect_directives(source_text: &str) -> Vec<Directive> {
     directives
 }
 
-// go: internal/directives/parser.go:126 DirectiveSet a22ab3a39a65e39f
+// go: internal/directives/parser.go:130 DirectiveSet a22ab3a39a65e39f
 // DirectiveSet provides efficient lookup of directives by line and rule.
 #[derive(Clone, Debug, Default)]
 pub struct DirectiveSet {
@@ -153,7 +157,7 @@ pub struct DirectiveSet {
     pub(crate) used_directives: FxHashMap<i64, bool>,
 }
 
-// go: internal/directives/parser.go:140 BuildDirectiveSet 771bf423abe7eca6
+// go: internal/directives/parser.go:144 BuildDirectiveSet 771bf423abe7eca6
 // BuildDirectiveSet creates a DirectiveSet from a slice of directives for efficient lookup.
 pub fn build_directive_set(directives: &[Directive]) -> DirectiveSet {
     let mut ds = DirectiveSet::default();
@@ -197,7 +201,7 @@ pub fn build_directive_set(directives: &[Directive]) -> DirectiveSet {
 }
 
 impl DirectiveSet {
-    // go: internal/directives/parser.go:187 DirectiveSet.GetEffectiveSeverity 2889367aefa2b10d
+    // go: internal/directives/parser.go:191 DirectiveSet.GetEffectiveSeverity 2889367aefa2b10d
     // GetEffectiveSeverity returns the effective severity for a rule at a given line.
     // It checks file-level suppressions first, then next-line directives, then section directives.
     // If no directive applies, it returns the provided default severity.
@@ -246,14 +250,14 @@ impl DirectiveSet {
         default_severity
     }
 
-    // go: internal/directives/parser.go:228 DirectiveSet.IsSuppressed 9db00f2489e4c20d
+    // go: internal/directives/parser.go:232 DirectiveSet.IsSuppressed 9db00f2489e4c20d
     // IsSuppressed returns true if the given rule is suppressed (off or skip-file) at the given line.
     pub fn is_suppressed(&self, rule_name: &str, line: i64) -> bool {
         let severity = self.get_effective_severity(rule_name, line, Severity::Error);
         severity == Severity::Off || severity == Severity::SkipFile
     }
 
-    // go: internal/directives/parser.go:235 DirectiveSet.IsSkipFile b47c87f1c4f2f3cc
+    // go: internal/directives/parser.go:239 DirectiveSet.IsSkipFile b47c87f1c4f2f3cc
     // IsSkipFile returns true if a skip-file directive applies to the given rule.
     // Unlike IsSuppressed, this only considers true file-level skip-file directives.
     pub fn is_skip_file(&self, rule_name: &str) -> bool {
@@ -267,7 +271,7 @@ impl DirectiveSet {
         false
     }
 
-    // go: internal/directives/parser.go:248 DirectiveSet.GetEffectiveSeverityAndMarkUsed 992209bf7233e93e
+    // go: internal/directives/parser.go:252 DirectiveSet.GetEffectiveSeverityAndMarkUsed 992209bf7233e93e
     // GetEffectiveSeverityAndMarkUsed returns the effective severity and marks the directive as used
     // if it affected the result. This is used to track unused directives for warnings.
     pub fn get_effective_severity_and_mark_used(
@@ -318,7 +322,7 @@ impl DirectiveSet {
         default_severity
     }
 
-    // go: internal/directives/parser.go:295 DirectiveSet.HasEnablingDirective 080c96b4b59b6e0b
+    // go: internal/directives/parser.go:299 DirectiveSet.HasEnablingDirective 080c96b4b59b6e0b
     // HasEnablingDirective returns true if any file-level section directive or next-line directive
     // enables the given rule (i.e., sets it to a non-off, non-skip-file severity).
     // This is used to avoid skipping rules that are off by default but enabled via directives.
@@ -354,7 +358,7 @@ impl DirectiveSet {
         false
     }
 
-    // go: internal/directives/parser.go:330 DirectiveSet.HasAnyDirectiveForRule 9a8d520428fda437
+    // go: internal/directives/parser.go:334 DirectiveSet.HasAnyDirectiveForRule 9a8d520428fda437
     // HasAnyDirectiveForRule returns true if any directive in the file references
     // the given rule, either by name or via a wildcard, regardless of the severity
     // it assigns. This includes file-level, section, and next-line directives. It
@@ -393,7 +397,7 @@ impl DirectiveSet {
         false
     }
 
-    // go: internal/directives/parser.go:363 DirectiveSet.GetUnusedNextLineDirectives 4c639d87b242da16
+    // go: internal/directives/parser.go:367 DirectiveSet.GetUnusedNextLineDirectives 4c639d87b242da16
     // GetUnusedNextLineDirectives returns next-line directives that did not suppress any diagnostic.
     // This is used to report unusedDirective warnings.
     pub fn get_unused_next_line_directives(&self, all_directives: &[Directive]) -> Vec<Directive> {

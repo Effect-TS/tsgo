@@ -45,29 +45,15 @@ type ClassSelfMismatchMatch struct {
 
 // AnalyzeClassSelfMismatch finds all class declarations where the Self type
 // parameter does not match the class name.
-//
-//ets:ast-walk finds class declarations, which are not flow steps
 func AnalyzeClassSelfMismatch(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []ClassSelfMismatchMatch {
 	var matches []ClassSelfMismatchMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindClassDeclaration && node.Name() != nil {
 			if m := checkClassSelfMismatch(tp, c, sf, node); m != nil {
 				matches = append(matches, *m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

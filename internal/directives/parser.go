@@ -73,6 +73,10 @@ var ruleSeverityPattern = regexp.MustCompile(`(\w+|\*):(\w+(?:-\w+)?)`)
 
 // CollectEffectDirectives scans the source text and returns all Effect directives found.
 func CollectEffectDirectives(sourceText string) []Directive {
+	// Every directive contains the marker: most files have none and skip the per-line scan.
+	if !strings.Contains(sourceText, "@effect-diagnostics") {
+		return nil
+	}
 	lines := strings.Split(sourceText, "\n")
 	var directives []Directive
 	lineStartPos := 0

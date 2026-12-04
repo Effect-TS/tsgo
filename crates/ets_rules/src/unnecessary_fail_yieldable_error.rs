@@ -45,7 +45,7 @@ pub struct UnnecessaryFailYieldableErrorMatch {
     pub fail_argument: P<Node>,     // The first argument to Effect.fail (the replacement text)
 }
 
-// go: internal/rules/unnecessary_fail_yieldable_error.go:45 AnalyzeUnnecessaryFailYieldableError ae7941768dd15631
+// go: internal/rules/unnecessary_fail_yieldable_error.go:45 AnalyzeUnnecessaryFailYieldableError dbb38cbbd88840d5
 // AnalyzeUnnecessaryFailYieldableError finds all yield* Effect.fail(...) calls
 // where the argument is a yieldable error type that can be yielded directly.
 //
@@ -56,44 +56,32 @@ pub fn analyze_unnecessary_fail_yieldable_error(
 ) -> Vec<UnnecessaryFailYieldableErrorMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<UnnecessaryFailYieldableErrorMatch>,
-    ) -> bool {
-        if n.kind() == Kind::YieldExpression {
-            let yield_ = n.as_yield_expression();
-            // Must be yield* (not plain yield)
-            if yield_.asterisk_token().is_some()
-                && let Some(yield_expression) = yield_.expression()
-                && yield_expression.kind() == Kind::CallExpression
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::YieldExpression) {
+        let yield_ = n.as_yield_expression();
+        // Must be yield* (not plain yield)
+        if yield_.asterisk_token().is_some()
+            && let Some(yield_expression) = yield_.expression()
+            && yield_expression.kind() == Kind::CallExpression
+        {
+            let call = yield_expression.as_call_expression();
+            let arguments = call.arguments().nodes();
+            if !arguments.is_empty()
+                && tp.is_node_reference_to_effect_module_api(call.expression(), "fail")
             {
-                let call = yield_expression.as_call_expression();
-                let arguments = call.arguments().nodes();
-                if !arguments.is_empty()
-                    && tp.is_node_reference_to_effect_module_api(call.expression(), "fail")
-                {
-                    let arg = arguments[0];
-                    let arg_type = tp.get_type_at_location(arg);
-                    if tp.yieldable_error_type(arg_type).is_some() {
-                        matches.push(UnnecessaryFailYieldableErrorMatch {
-                            source_file: sf,
-                            location: ets_shim::scanner::get_error_range_for_node(sf, n),
-                            yield_node: n,
-                            call_node: yield_expression,
-                            fail_argument: arg,
-                        });
-                    }
+                let arg = arguments[0];
+                let arg_type = tp.get_type_at_location(arg);
+                if tp.yieldable_error_type(arg_type).is_some() {
+                    matches.push(UnnecessaryFailYieldableErrorMatch {
+                        source_file: sf,
+                        location: ets_shim::scanner::get_error_range_for_node(sf, n),
+                        yield_node: n,
+                        call_node: yield_expression,
+                        fail_argument: arg,
+                    });
                 }
             }
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }

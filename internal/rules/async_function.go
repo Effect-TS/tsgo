@@ -17,12 +17,7 @@ var AsyncFunction = rule.Rule{
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
 
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node == nil {
-				return false
-			}
-
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 			switch node.Kind {
 			case ast.KindFunctionDeclaration, ast.KindFunctionExpression, ast.KindArrowFunction, ast.KindMethodDeclaration:
 				if ast.GetCombinedModifierFlags(node)&ast.ModifierFlagsAsync != 0 {
@@ -34,13 +29,7 @@ var AsyncFunction = rule.Rule{
 					))
 				}
 			}
-
-			//ets:ast-walk finds async function and method declarations, which are not flow steps
-			node.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

@@ -45,7 +45,7 @@ pub struct SchemaStructWithTagMatch {
     pub tag_property: P<Node>, // The _tag property assignment, initialized with Schema.Literal("...")
 }
 
-// go: internal/rules/schema_struct_with_tag.go:47 AnalyzeSchemaStructWithTag 96c7c9559dc20e63
+// go: internal/rules/schema_struct_with_tag.go:45 AnalyzeSchemaStructWithTag b0695396000b1e12
 // AnalyzeSchemaStructWithTag finds all Schema.Struct({ _tag: Schema.Literal("..."), ... })
 // call expressions and returns match structs for each.
 //
@@ -57,13 +57,8 @@ pub fn analyze_schema_struct_with_tag(
     let mut matches = Vec::new();
 
     // Stack-based traversal
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::CallExpression
             && let Some(m) = analyze_schema_struct_with_tag_node(tp, sf, node)
         {
@@ -71,16 +66,12 @@ pub fn analyze_schema_struct_with_tag(
         }
 
         // Enqueue children
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/schema_struct_with_tag.go:76 analyzeSchemaStructWithTagNode 836bea7c37ab509f
+// go: internal/rules/schema_struct_with_tag.go:63 analyzeSchemaStructWithTagNode 836bea7c37ab509f
 // analyzeSchemaStructWithTagNode checks a call expression for Schema.Struct({ _tag: Schema.Literal("...") }).
 pub(crate) fn analyze_schema_struct_with_tag_node(
     tp: &mut TypeParser<'_>,

@@ -21,24 +21,11 @@ var GlobalErrorInEffectFailure = rule.Rule{
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
 
-		var walk ast.Visitor
-		walk = func(n *ast.Node) bool {
-			if n == nil {
-				return false
+		for _, n := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindNewExpression).All() {
+			if diag := checkGlobalErrorInEffectFailure(ctx, n); diag != nil {
+				diags = append(diags, diag)
 			}
-
-			if n.Kind == ast.KindNewExpression {
-				if diag := checkGlobalErrorInEffectFailure(ctx, n); diag != nil {
-					diags = append(diags, diag)
-				}
-			}
-
-			//ets:ast-walk finds new Error(...) expressions
-			n.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 
 		return diags
 	},

@@ -46,18 +46,7 @@ func AnalyzeInstanceOfSchema(tp *typeparser.TypeParser, _ *checker.Checker, sf *
 	var matches []InstanceOfSchemaMatch
 
 	// Stack-based traversal
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	//ets:ast-walk finds instanceof expressions
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if ast.IsInstanceOfExpression(node) {
 			binExpr := node.AsBinaryExpression()
 			rightExpr := binExpr.Right
@@ -73,8 +62,6 @@ func AnalyzeInstanceOfSchema(tp *typeparser.TypeParser, _ *checker.Checker, sf *
 		}
 
 		// Enqueue children
-		//ets:ast-walk finds instanceof expressions
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

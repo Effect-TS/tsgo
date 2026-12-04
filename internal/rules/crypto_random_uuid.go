@@ -3,7 +3,6 @@ package rules
 import (
 	"github.com/effect-ts/tsgo/etscore"
 	"github.com/effect-ts/tsgo/internal/rule"
-	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	tsdiag "github.com/microsoft/TypeScript/tsc/shim/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/shim/scanner"
@@ -40,32 +39,22 @@ func runCryptoRandomUUID(ctx *rule.Context, checkInEffect bool) []*ast.Diagnosti
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-		if node.Kind == ast.KindCallExpression {
-			call := node.AsCallExpression()
-			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
-			if inEffect == checkInEffect {
-				if ctx.TypeParser.IsNodeReferenceToGlobalMember(call.Expression, "crypto", "randomUUID") {
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						scanner.GetErrorRangeForNode(ctx.SourceFile, node),
-						message,
-						nil,
-					))
-				}
+	calls := ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression)
+	callsInEffect := ctx.TypeParser.CallExpressionsInEffect(ctx.SourceFile)
+	for k, node := range calls.All() {
+		call := node.AsCallExpression()
+		inEffect := callsInEffect.At(k)
+		if inEffect == checkInEffect {
+			if ctx.TypeParser.IsNodeReferenceToGlobalMember(call.Expression, "crypto", "randomUUID") {
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					scanner.GetErrorRangeForNode(ctx.SourceFile, node),
+					message,
+					nil,
+				))
 			}
 		}
-
-		//ets:ast-walk finds zero-argument crypto.randomUUID() calls
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

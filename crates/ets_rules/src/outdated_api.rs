@@ -66,7 +66,7 @@ pub struct OutdatedApiMatch {
     pub migration: Migration,
 }
 
-// go: internal/rules/outdated_api.go:67 AnalyzeOutdatedApi 15bb06bf96459bd0
+// go: internal/rules/outdated_api.go:67 AnalyzeOutdatedApi 0e726c0c6e41cf44
 // AnalyzeOutdatedApi finds all usages of Effect v3 APIs in an Effect v4 project.
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`), so it is dropped.
@@ -77,29 +77,17 @@ pub fn analyze_outdated_api(tp: &mut TypeParser<'_>, sf: P<SourceFile>) -> Vec<O
 
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<OutdatedApiMatch>,
-    ) -> bool {
-        if n.kind() == Kind::PropertyAccessExpression
-            && let Some(m) = check_outdated_api_property_access(tp, sf, n)
-        {
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::PropertyAccessExpression) {
+        if let Some(m) = check_outdated_api_property_access(tp, sf, n) {
             matches.push(m);
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
 
     matches
 }
 
-// go: internal/rules/outdated_api.go:96 checkOutdatedApiPropertyAccess cad5bdfb83598493
+// go: internal/rules/outdated_api.go:83 checkOutdatedApiPropertyAccess cad5bdfb83598493
 //
 // Rust: the checker is the parser's.
 pub(crate) fn check_outdated_api_property_access(
@@ -148,7 +136,7 @@ pub(crate) fn check_outdated_api_property_access(
     })
 }
 
-// go: internal/rules/outdated_api.go:149 migrationHintText 9688d29085592404
+// go: internal/rules/outdated_api.go:136 migrationHintText 9688d29085592404
 pub(crate) fn migration_hint_text(m: &Migration) -> String {
     match m.tag {
         MigrationTag::Removed => m.alternative_pattern.to_string(),

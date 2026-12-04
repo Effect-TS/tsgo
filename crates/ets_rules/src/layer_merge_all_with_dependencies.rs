@@ -55,7 +55,7 @@ pub struct LayerMergeAllWithDependenciesMatch {
     pub provided_types: String, // Formatted string of provided type names
 }
 
-// go: internal/rules/layer_merge_all_with_dependencies.go:50 AnalyzeLayerMergeAllWithDependencies ebe6a1907e96c5a7
+// go: internal/rules/layer_merge_all_with_dependencies.go:50 AnalyzeLayerMergeAllWithDependencies 95f3b53b29647d02
 // AnalyzeLayerMergeAllWithDependencies finds all Layer.mergeAll calls with
 // interdependencies where one layer provides a service required by another.
 //
@@ -67,13 +67,8 @@ pub fn analyze_layer_merge_all_with_dependencies(
     let mut matches = Vec::new();
 
     // Stack-based traversal
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if node.kind() == Kind::CallExpression {
             let result = analyze_layer_merge_all_call(tp, sf, node);
             if !result.is_empty() {
@@ -82,16 +77,12 @@ pub fn analyze_layer_merge_all_with_dependencies(
         }
 
         // Enqueue children
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches
 }
 
-// go: internal/rules/layer_merge_all_with_dependencies.go:81 layerInfo 1fedd0140154b86f
+// go: internal/rules/layer_merge_all_with_dependencies.go:68 layerInfo 1fedd0140154b86f
 // layerInfo holds parsed layer information for a mergeAll argument.
 #[derive(Clone, Copy)]
 pub(crate) struct LayerInfo {
@@ -99,7 +90,7 @@ pub(crate) struct LayerInfo {
     pub(crate) requirements_type: P<Type>,
 }
 
-// go: internal/rules/layer_merge_all_with_dependencies.go:87 analyzeLayerMergeAllCall 1ba042d3d387494b
+// go: internal/rules/layer_merge_all_with_dependencies.go:74 analyzeLayerMergeAllCall 1ba042d3d387494b
 // analyzeLayerMergeAllCall checks a call expression for Layer.mergeAll interdependencies.
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`). Go ranges over `actuallyProvidedMap` (a

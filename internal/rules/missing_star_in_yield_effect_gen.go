@@ -44,35 +44,22 @@ type MissingStarInYieldEffectGenMatch struct {
 func AnalyzeMissingStarInYieldEffectGen(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []MissingStarInYieldEffectGenMatch {
 	var matches []MissingStarInYieldEffectGenMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
-		if n.Kind == ast.KindYieldExpression {
-			yield := n.AsYieldExpression()
-			if yield != nil && yield.Expression != nil && yield.AsteriskToken == nil {
-				if tp.GetEffectContextFlags(n)&typeparser.EffectContextFlagCanYieldEffect != 0 {
-					genFn := tp.GetEffectYieldGeneratorFunction(n)
-					if genFn != nil {
-						matches = append(matches, MissingStarInYieldEffectGenMatch{
-							SourceFile: sf,
-							Location:   scanner.GetErrorRangeForNode(sf, n),
-							YieldNode:  n,
-							GenFnNode:  genFn.AsNode(),
-						})
-					}
+	for _, n := range tp.NodeIndex(sf).OfKind(ast.KindYieldExpression).All() {
+		yield := n.AsYieldExpression()
+		if yield != nil && yield.Expression != nil && yield.AsteriskToken == nil {
+			if tp.GetEffectContextFlags(n)&typeparser.EffectContextFlagCanYieldEffect != 0 {
+				genFn := tp.GetEffectYieldGeneratorFunction(n)
+				if genFn != nil {
+					matches = append(matches, MissingStarInYieldEffectGenMatch{
+						SourceFile: sf,
+						Location:   scanner.GetErrorRangeForNode(sf, n),
+						YieldNode:  n,
+						GenFnNode:  genFn.AsNode(),
+					})
 				}
 			}
 		}
-
-		//ets:ast-walk finds yield expressions without a star inside Effect generators
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 
 	return matches
 }

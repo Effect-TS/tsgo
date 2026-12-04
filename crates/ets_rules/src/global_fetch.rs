@@ -3,9 +3,9 @@ use std::sync::LazyLock;
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node, Symbol, SymbolFlags};
+use ets_shim::ast::{Diagnostic, Kind, SymbolFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
-use ets_typeparser::{EffectContextFlags, EffectMajorVersion};
+use ets_typeparser::EffectMajorVersion;
 
 // go: internal/rules/global_fetch.go:12 GlobalFetch fd23c3a2f2b6b6c2
 pub static GLOBAL_FETCH: LazyLock<Rule> = LazyLock::new(|| {
@@ -35,7 +35,7 @@ pub static GLOBAL_FETCH_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| {
 }
 });
 
-// go: internal/rules/global_fetch.go:36 runGlobalFetch 33ca45dae938d91e
+// go: internal/rules/global_fetch.go:36 runGlobalFetch 652d51bef2ff0972
 pub(crate) fn run_global_fetch(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -59,46 +59,24 @@ pub(crate) fn run_global_fetch(
     let mut diags = Vec::new();
 
     // Rust: Go's recursive `walk` closure is a nested function; `env` carries what it captures.
-    struct Env {
-        check_in_effect: bool,
-        fetch_symbol: P<Symbol>,
-        package_name: &'static str,
-        message: &'static Message,
-    }
-    fn walk(
-        ctx: &mut Context<'_, '_>,
-        env: &Env,
-        node: P<Node>,
-        diags: &mut Vec<P<Diagnostic>>,
-    ) -> bool {
-        if node.kind() == Kind::CallExpression {
-            let in_effect = ctx.type_parser.get_effect_context_flags(node)
-                & EffectContextFlags::InEffect
-                != EffectContextFlags::None;
-            if in_effect == env.check_in_effect {
-                let call = node.as_call_expression();
-                let symbol = ctx.type_parser.get_symbol_at_location(call.expression());
-                if ctx.type_parser.resolve_to_global_symbol(symbol) == Some(env.fetch_symbol) {
-                    diags.push(ctx.new_diagnostic(
-                        ctx.source_file,
-                        ets_shim::scanner::get_error_range_for_node(
-                            ctx.source_file,
-                            call.expression(),
-                        ),
-                        env.message,
-                        &[],
-                        &[env.package_name],
-                    ));
-                }
+    let index = ctx.type_parser.node_index(ctx.source_file);
+    let calls_in_effect = ctx.type_parser.call_expressions_in_effect(ctx.source_file);
+    for (k, &node) in index.of_kind(Kind::CallExpression).iter().enumerate() {
+        let in_effect = calls_in_effect[k];
+        if in_effect == check_in_effect {
+            let call = node.as_call_expression();
+            let symbol = ctx.type_parser.get_symbol_at_location(call.expression());
+            if ctx.type_parser.resolve_to_global_symbol(symbol) == Some(fetch_symbol) {
+                diags.push(ctx.new_diagnostic(
+                    ctx.source_file,
+                    ets_shim::scanner::get_error_range_for_node(ctx.source_file, call.expression()),
+                    message,
+                    &[],
+                    &[package_name],
+                ));
             }
         }
-
-        node.for_each_child(&mut |child| walk(ctx, env, child, diags));
-        false
     }
-
-    let env = Env { check_in_effect, fetch_symbol, package_name, message };
-    walk(ctx, &env, ctx.source_file.as_node(), &mut diags);
 
     diags
 }

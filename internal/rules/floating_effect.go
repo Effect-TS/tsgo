@@ -60,11 +60,8 @@ type FloatingEffectMatch struct {
 // AnalyzeFloatingEffect finds Effect values used as standalone expression statements.
 func AnalyzeFloatingEffect(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []FloatingEffectMatch {
 	var matches []FloatingEffectMatch
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
+	// detectFloatingEffect only accepts expression statements.
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindExpressionStatement).All() {
 
 		if result := detectFloatingEffect(tp, c, node); result != nil {
 			expression := node.AsExpressionStatement().Expression
@@ -76,12 +73,7 @@ func AnalyzeFloatingEffect(tp *typeparser.TypeParser, c *checker.Checker, sf *as
 				exprType:   result.exprType,
 			})
 		}
-
-		//ets:ast-walk finds expression statements whose value is a discarded Effect
-		node.ForEachChild(walk)
-		return false
 	}
-	walk(sf.AsNode())
 	return matches
 }
 

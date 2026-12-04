@@ -44,7 +44,7 @@ pub(crate) static SYNC_TO_EFFECT_METHOD_V4: SyncToEffectMethod = &[
     ("encodeUnknownSync", "encodeUnknownEffect"),
 ];
 
-// go: internal/rules/schema_sync_in_effect.go:31 SchemaSyncInEffect 278161571d46e8e1
+// go: internal/rules/schema_sync_in_effect.go:31 SchemaSyncInEffect 99a78d0ba7393d0d
 // SchemaSyncInEffect detects Schema sync methods (decodeSync, encodeSync, etc.) used inside
 // Effect generators and suggests using the Effect-based variants instead.
 pub static SCHEMA_SYNC_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| Rule {
@@ -65,30 +65,17 @@ pub static SCHEMA_SYNC_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| Rule {
 
         let mut diags = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(
-            ctx: &mut Context<'_, '_>,
-            n: P<Node>,
-            sync_to_effect_method: SyncToEffectMethod,
-            diags: &mut Vec<P<Diagnostic>>,
-        ) -> bool {
-            if n.kind() == Kind::CallExpression
-                && let Some(d) = check_schema_sync_in_effect(ctx, n, sync_to_effect_method)
-            {
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &n in index.of_kind(Kind::CallExpression) {
+            if let Some(d) = check_schema_sync_in_effect(ctx, n, sync_to_effect_method) {
                 diags.push(d);
             }
-
-            n.for_each_child(&mut |child| walk(ctx, child, sync_to_effect_method, diags));
-            false
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, root, sync_to_effect_method, &mut diags);
         diags
     },
 });
 
-// go: internal/rules/schema_sync_in_effect.go:72 checkSchemaSyncInEffect adbec8cb47cec7a6
+// go: internal/rules/schema_sync_in_effect.go:59 checkSchemaSyncInEffect adbec8cb47cec7a6
 // checkSchemaSyncInEffect checks a single call expression for Schema sync methods inside an Effect generator.
 pub(crate) fn check_schema_sync_in_effect(
     ctx: &mut Context<'_, '_>,
@@ -125,7 +112,7 @@ pub(crate) fn check_schema_sync_in_effect(
     ))
 }
 
-// go: internal/rules/schema_sync_in_effect.go:98 matchSchemaSyncMethod 66a4dab5068a27f9
+// go: internal/rules/schema_sync_in_effect.go:85 matchSchemaSyncMethod 66a4dab5068a27f9
 // matchSchemaSyncMethod checks if the node references one of the Schema sync methods via
 // either the ParseResult module (V3) or the SchemaParser module (V4).
 //

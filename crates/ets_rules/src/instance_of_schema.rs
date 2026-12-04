@@ -49,7 +49,7 @@ pub struct InstanceOfSchemaMatch {
     pub right_expr: P<Node>, // Right operand of instanceof (the schema type reference)
 }
 
-// go: internal/rules/instance_of_schema.go:45 AnalyzeInstanceOfSchema dde5a9bd4b726c77
+// go: internal/rules/instance_of_schema.go:45 AnalyzeInstanceOfSchema 0f7fa944174006e0
 // AnalyzeInstanceOfSchema finds all `value instanceof SchemaClass` expressions
 // where the right-hand side is an Effect Schema type.
 //
@@ -61,13 +61,8 @@ pub fn analyze_instance_of_schema(
     let mut matches = Vec::new();
 
     // Stack-based traversal
-    let mut node_to_visit: Vec<P<Node>> = Vec::new();
-    sf.as_node().for_each_child(&mut |child| {
-        node_to_visit.push(child);
-        false
-    });
-
-    while let Some(node) = node_to_visit.pop() {
+    let index = tp.node_index(sf);
+    for &node in index.stack_order() {
         if ast::is_instance_of_expression(node) {
             let bin_expr = node.as_binary_expression();
             let right_expr = bin_expr.right();
@@ -83,10 +78,6 @@ pub fn analyze_instance_of_schema(
         }
 
         // Enqueue children
-        node.for_each_child(&mut |child| {
-            node_to_visit.push(child);
-            false
-        });
     }
 
     matches

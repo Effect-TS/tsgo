@@ -43,8 +43,6 @@ type ServiceNotAsClassMatch struct {
 
 // AnalyzeServiceNotAsClass finds all const variable declarations using the v4 service constructor
 // that should be class declarations instead. V4-only rule.
-//
-//ets:ast-walk finds const variable declarations initialized with Context.Service
 func AnalyzeServiceNotAsClass(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []ServiceNotAsClassMatch {
 	if tp.SupportedEffectVersion() != typeparser.EffectMajorV4 {
 		return nil
@@ -52,24 +50,12 @@ func AnalyzeServiceNotAsClass(tp *typeparser.TypeParser, c *checker.Checker, sf 
 
 	var matches []ServiceNotAsClassMatch
 
-	nodeToVisit := make([]*ast.Node, 0)
-	pushChild := func(child *ast.Node) bool {
-		nodeToVisit = append(nodeToVisit, child)
-		return false
-	}
-	sf.AsNode().ForEachChild(pushChild)
-
-	for len(nodeToVisit) > 0 {
-		node := nodeToVisit[len(nodeToVisit)-1]
-		nodeToVisit = nodeToVisit[:len(nodeToVisit)-1]
-
+	for _, node := range tp.NodeIndex(sf).StackOrder().All() {
 		if node.Kind == ast.KindVariableDeclaration {
 			if m := checkServiceNotAsClass(tp, c, sf, node); m != nil {
 				matches = append(matches, *m)
 			}
 		}
-
-		node.ForEachChild(pushChild)
 	}
 
 	return matches

@@ -1780,13 +1780,25 @@ func (a *apiStabilityAnalysis) settleRound() bool {
 
 // settleType recollects one incomplete type result and reports whether its
 // surface changed.
+//
+// Once the query's work budget is spent, collectTypeSurface fails its first
+// step (consumeWork) and returns a blocked surface without findings, so the
+// recollection charges that one unit of work and uses the same result without
+// the call. A query that runs out of budget leaves a large settle scope, and
+// most of it is type results.
 func (a *apiStabilityAnalysis) settleType(key apiStabilityTypeKey) bool {
 	surface := a.sessionTypes[key]
 	if surface.complete || a.settleCannotAdvance(surface) {
 		return false
 	}
 	startEpoch := a.materializationEpoch
-	recomputed := a.collectTypeSurface(key.t, key.inspect, apiStabilitySubstitution{frame: a.typeFrames[key]})
+	var recomputed apiStabilitySurface
+	if key.t != nil && a.work >= apiStabilityMaxWork {
+		a.work++
+		recomputed = blockedSurface()
+	} else {
+		recomputed = a.collectTypeSurface(key.t, key.inspect, apiStabilitySubstitution{frame: a.typeFrames[key]})
+	}
 	merged := growApiStabilitySurface(surface, recomputed)
 	changed := !merged.equals(surface)
 	merged.observedEpoch = startEpoch

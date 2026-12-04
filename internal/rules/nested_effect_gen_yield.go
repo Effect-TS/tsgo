@@ -44,30 +44,17 @@ type NestedEffectGenYieldMatch struct {
 func AnalyzeNestedEffectGenYield(tp *typeparser.TypeParser, sf *ast.SourceFile) []NestedEffectGenYieldMatch {
 	var matches []NestedEffectGenYieldMatch
 
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
-
-		if node.Kind == ast.KindYieldExpression {
-			yieldExpr := node.AsYieldExpression()
-			if yieldExpr != nil && yieldExpr.AsteriskToken != nil && yieldExpr.Expression != nil {
-				if tp.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
-					if tp.EffectGenCall(yieldExpr.Expression) != nil {
-						matches = append(matches, NestedEffectGenYieldMatch{
-							Location: scanner.GetErrorRangeForNode(sf, yieldExpr.Expression),
-						})
-					}
+	for _, node := range tp.NodeIndex(sf).OfKind(ast.KindYieldExpression).All() {
+		yieldExpr := node.AsYieldExpression()
+		if yieldExpr != nil && yieldExpr.AsteriskToken != nil && yieldExpr.Expression != nil {
+			if tp.GetEffectContextFlags(node)&typeparser.EffectContextFlagCanYieldEffect != 0 {
+				if tp.EffectGenCall(yieldExpr.Expression) != nil {
+					matches = append(matches, NestedEffectGenYieldMatch{
+						Location: scanner.GetErrorRangeForNode(sf, yieldExpr.Expression),
+					})
 				}
 			}
 		}
-
-		//ets:ast-walk finds yield* expressions applied to a nested Effect.gen
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 	return matches
 }

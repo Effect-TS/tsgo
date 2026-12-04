@@ -5,7 +5,7 @@ use std::sync::{Arc, LazyLock};
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node, SourceFile};
+use ets_shim::ast::{Diagnostic, Kind, SourceFile};
 use ets_shim::core::TextRange;
 use ets_shim::diagnostics as tsdiag;
 use ets_typeparser::{ParsedPipeCallResult, TypeParser};
@@ -48,7 +48,7 @@ pub struct UnnecessaryPipeMatch {
     pub result: Arc<ParsedPipeCallResult>, // The parsed pipe call (contains Subject node and call Node)
 }
 
-// go: internal/rules/unnecessary_pipe.go:44 AnalyzeUnnecessaryPipe c0bf1ba3d71a7743
+// go: internal/rules/unnecessary_pipe.go:44 AnalyzeUnnecessaryPipe 00438964e34ba7cd
 // AnalyzeUnnecessaryPipe finds all pipe() and .pipe() calls with no transformation
 // arguments, returning matches with both the diagnostic and the parsed result.
 //
@@ -59,29 +59,17 @@ pub fn analyze_unnecessary_pipe(
 ) -> Vec<UnnecessaryPipeMatch> {
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        n: P<Node>,
-        matches: &mut Vec<UnnecessaryPipeMatch>,
-    ) -> bool {
-        if n.kind() == Kind::CallExpression {
-            if let Some(result) = tp.parse_pipe_call(n) {
-                if result.args().len() == 0 {
-                    matches.push(UnnecessaryPipeMatch {
-                        source_file: sf,
-                        location: ets_shim::scanner::get_error_range_for_node(sf, result.node()),
-                        result,
-                    });
-                }
+    let index = tp.node_index(sf);
+    for &n in index.of_kind(Kind::CallExpression) {
+        if let Some(result) = tp.parse_pipe_call(n) {
+            if result.args().len() == 0 {
+                matches.push(UnnecessaryPipeMatch {
+                    source_file: sf,
+                    location: ets_shim::scanner::get_error_range_for_node(sf, result.node()),
+                    result,
+                });
             }
         }
-
-        n.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
     matches
 }

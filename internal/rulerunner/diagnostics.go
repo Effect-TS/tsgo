@@ -42,29 +42,59 @@ func MinVisibleSeverity(effectConfig *etscore.EffectPluginOptions) etscore.Sever
 // MinVisibleSeverity); rules whose configured severity is below it are skipped
 // pre-execution unless a directive in the file references them.
 func Run(ctx context.Context, program checker.Program, c *checker.Checker, sf *ast.SourceFile, effectConfig *etscore.EffectPluginOptions, ruleNames []string, minSeverity etscore.Severity) ([]*ast.Diagnostic, error) {
+	return PrepareFile(program, sf, effectConfig).Run(ctx, c, ruleNames, minSeverity)
+}
+
+// File is the part of Run that depends on the source file and the
+// configuration but not on the selected rules. A caller that runs the rules of
+// one file in several calls (etsoxlintrunner, one call per rule) prepares it
+// once.
+type File struct {
+	program          checker.Program
+	sf               *ast.SourceFile
+	effectConfig     *etscore.EffectPluginOptions
+	enabled          bool
+	EffectiveConfig  *etscore.ResolvedEffectPluginOptions
+	resolvedSeverity map[string]etscore.Severity
+	effectDirectives []directives.Directive
+}
+
+// PrepareFile resolves the configuration of sf and collects its directives.
+func PrepareFile(program checker.Program, sf *ast.SourceFile, effectConfig *etscore.EffectPluginOptions) *File {
+	file := &File{program: program, sf: sf, effectConfig: effectConfig}
 	if sf.IsDeclarationFile || program.IsSourceFileFromExternalLibrary(sf) {
-		return nil, nil
+		return file
 	}
 
 	if effectConfig == nil {
-		return nil, nil
+		return file
 	}
 
-	effectiveConfig := pluginoptions.ResolveEffectPluginOptionsForSourceFile(
+	file.EffectiveConfig = pluginoptions.ResolveEffectPluginOptionsForSourceFile(
 		effectConfig,
 		sf.FileName(),
 		program.Options().ConfigFilePath,
 		tspath.UseCaseSensitiveFileNames(program),
 	)
 
-	resolvedSeverity := pluginoptions.ResolveDiagnosticSeverityForFile(
+	file.resolvedSeverity = pluginoptions.ResolveDiagnosticSeverityForFile(
 		effectConfig,
 		sf.FileName(),
 		program.Options().ConfigFilePath,
 		tspath.UseCaseSensitiveFileNames(program),
 	)
 
-	if !etscore.DiagnosticsEnabled(effectConfig) || resolvedSeverity == nil {
+	if !etscore.DiagnosticsEnabled(effectConfig) || file.resolvedSeverity == nil {
+		return file
+	}
+	file.enabled = true
+	file.effectDirectives = directives.CollectEffectDirectives(sf.Text())
+	return file
+}
+
+// Run executes the selected rules on the prepared file (see the package-level Run).
+func (f *File) Run(ctx context.Context, c *checker.Checker, ruleNames []string, minSeverity etscore.Severity) ([]*ast.Diagnostic, error) {
+	if !f.enabled {
 		return nil, nil
 	}
 
@@ -76,18 +106,16 @@ func Run(ctx context.Context, program checker.Program, c *checker.Checker, sf *a
 		return nil, nil
 	}
 
-	tp := typeparser.NewTypeParser(program, c)
-	sourceText := sf.Text()
-	effectDirectives := directives.CollectEffectDirectives(sourceText)
-	directiveSet := directives.BuildDirectiveSet(effectDirectives)
+	tp := typeparser.NewTypeParser(f.program, c)
+	directiveSet := directives.BuildDirectiveSet(f.effectDirectives)
 
 	if directiveSet.IsSkipFile("*") {
 		return nil, nil
 	}
 
-	allDiagnostics := collectDiagnostics(ctx, program, c, tp, sf, effectConfig, effectiveConfig, resolvedSeverity, directiveSet, selectedRules, minSeverity)
-	finalDiagnostics := transformDiagnostics(allDiagnostics, sf, directiveSet, resolvedSeverity, minSeverity)
-	finalDiagnostics = append(finalDiagnostics, unusedDirectiveDiagnostics(sf, effectDirectives, directiveSet, resolvedSeverity)...)
+	allDiagnostics := collectDiagnostics(ctx, f.program, c, tp, f.sf, f.effectConfig, f.EffectiveConfig, f.resolvedSeverity, directiveSet, selectedRules, minSeverity)
+	finalDiagnostics := transformDiagnostics(allDiagnostics, f.sf, directiveSet, f.resolvedSeverity, minSeverity)
+	finalDiagnostics = append(finalDiagnostics, unusedDirectiveDiagnostics(f.sf, f.effectDirectives, directiveSet, f.resolvedSeverity)...)
 
 	return finalDiagnostics, nil
 }

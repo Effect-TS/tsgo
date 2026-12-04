@@ -24,38 +24,28 @@ var SchemaSync = rule.Rule{
 		}
 
 		var diags []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node == nil {
-				return false
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+			callee := node.AsCallExpression().Expression
+			reference := ast.SkipParentheses(callee)
+			if reference.Kind == ast.KindElementAccessExpression {
+				reference = reference.AsElementAccessExpression().ArgumentExpression
 			}
-			if node.Kind == ast.KindCallExpression {
-				callee := node.AsCallExpression().Expression
-				reference := ast.SkipParentheses(callee)
-				if reference.Kind == ast.KindElementAccessExpression {
-					reference = reference.AsElementAccessExpression().ArgumentExpression
-				}
-				for syncName, effectName := range methods {
-					if ctx.TypeParser.IsNodeReferenceToEffectSchemaModuleApi(reference, syncName) ||
-						ctx.TypeParser.IsNodeReferenceToEffectParseResultModuleApi(reference, syncName) ||
-						ctx.TypeParser.IsNodeReferenceToEffectSchemaParserModuleApi(reference, syncName) {
-						diags = append(diags, ctx.NewDiagnostic(
-							ctx.SourceFile,
-							ctx.GetErrorRange(callee),
-							tsdiag.X_0_executes_synchronously_Use_Schema_1_to_compose_this_operation_through_Effect_without_throwing_effect_schemaSync,
-							nil,
-							scanner.GetSourceTextOfNodeFromSourceFile(ctx.SourceFile, callee, false),
-							effectName,
-						))
-						break
-					}
+			for syncName, effectName := range methods {
+				if ctx.TypeParser.IsNodeReferenceToEffectSchemaModuleApi(reference, syncName) ||
+					ctx.TypeParser.IsNodeReferenceToEffectParseResultModuleApi(reference, syncName) ||
+					ctx.TypeParser.IsNodeReferenceToEffectSchemaParserModuleApi(reference, syncName) {
+					diags = append(diags, ctx.NewDiagnostic(
+						ctx.SourceFile,
+						ctx.GetErrorRange(callee),
+						tsdiag.X_0_executes_synchronously_Use_Schema_1_to_compose_this_operation_through_Effect_without_throwing_effect_schemaSync,
+						nil,
+						scanner.GetSourceTextOfNodeFromSourceFile(ctx.SourceFile, callee, false),
+						effectName,
+					))
+					break
 				}
 			}
-			//ets:ast-walk finds Schema decodeSync/encodeSync calls, including element-access callees
-			node.ForEachChild(walk)
-			return false
 		}
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }

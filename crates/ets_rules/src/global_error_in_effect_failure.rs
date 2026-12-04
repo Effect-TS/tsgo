@@ -8,7 +8,7 @@ use ets_shim::P;
 use ets_shim::ast::{self, Diagnostic, FindAncestorResult, Kind, Node};
 use ets_shim::diagnostics as tsdiag;
 
-// go: internal/rules/global_error_in_effect_failure.go:14 GlobalErrorInEffectFailure 43e14671e2c19e79
+// go: internal/rules/global_error_in_effect_failure.go:14 GlobalErrorInEffectFailure 918bf8f25ae726a4
 // GlobalErrorInEffectFailure detects when `new Error(...)` expressions appear inside an Effect
 // context where the failure channel (E type parameter) contains the global Error type.
 pub static GLOBAL_ERROR_IN_EFFECT_FAILURE: LazyLock<Rule> = LazyLock::new(|| {
@@ -23,26 +23,19 @@ pub static GLOBAL_ERROR_IN_EFFECT_FAILURE: LazyLock<Rule> = LazyLock::new(|| {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(ctx: &mut Context<'_, '_>, n: P<Node>, diags: &mut Vec<P<Diagnostic>>) -> bool {
-            if n.kind() == Kind::NewExpression
-                && let Some(diag) = check_global_error_in_effect_failure(ctx, n)
-            {
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &n in index.of_kind(Kind::NewExpression) {
+            if let Some(diag) = check_global_error_in_effect_failure(ctx, n) {
                 diags.push(diag);
             }
-
-            n.for_each_child(&mut |child| walk(ctx, child, diags));
-            false
         }
-
-        walk(ctx, ctx.source_file.as_node(), &mut diags);
 
         diags
     },
 }
 });
 
-// go: internal/rules/global_error_in_effect_failure.go:48 checkGlobalErrorInEffectFailure 1a7a0fcb4f0a592e
+// go: internal/rules/global_error_in_effect_failure.go:35 checkGlobalErrorInEffectFailure 1a7a0fcb4f0a592e
 // checkGlobalErrorInEffectFailure checks a single new expression for the global-error-in-failure pattern.
 pub(crate) fn check_global_error_in_effect_failure(
     ctx: &mut Context<'_, '_>,

@@ -48,7 +48,7 @@ pub struct SchemaNumberMatch {
     pub replacement_identifier: &'static str,
 }
 
-// go: internal/rules/schema_number.go:39 AnalyzeSchemaNumber da4e945765367ded
+// go: internal/rules/schema_number.go:39 AnalyzeSchemaNumber b9fe486a2bf514dd
 pub fn analyze_schema_number(tp: &mut TypeParser<'_>, sf: P<SourceFile>) -> Vec<SchemaNumberMatch> {
     if tp.supported_effect_version() != EffectMajorVersion::V4 {
         return Vec::new();
@@ -56,19 +56,22 @@ pub fn analyze_schema_number(tp: &mut TypeParser<'_>, sf: P<SourceFile>) -> Vec<
 
     let mut matches = Vec::new();
 
-    // Rust: Go's recursive `walk` closure is a nested function.
-    fn walk(
-        tp: &mut TypeParser<'_>,
-        sf: P<SourceFile>,
-        node: P<Node>,
-        matches: &mut Vec<SchemaNumberMatch>,
-    ) -> bool {
+    // Walk order over the node index; a skipped node's subtree is skipped too.
+    let index = tp.node_index(sf);
+    let nodes = index.all();
+    let mut pos = 0;
+    while pos < nodes.len() {
+        let node = nodes[pos];
         match node.kind() {
-            Kind::ImportDeclaration | Kind::ImportEqualsDeclaration => return false,
+            Kind::ImportDeclaration | Kind::ImportEqualsDeclaration => {
+                pos = index.subtree_end(pos);
+                continue;
+            }
             Kind::PropertyAccessExpression => {
                 if let Some(m) = analyze_schema_number_reference(tp, sf, node) {
                     matches.push(m);
-                    return false;
+                    pos = index.subtree_end(pos);
+                    continue;
                 }
             }
             Kind::Identifier => {
@@ -78,12 +81,8 @@ pub fn analyze_schema_number(tp: &mut TypeParser<'_>, sf: P<SourceFile>) -> Vec<
             }
             _ => {}
         }
-
-        node.for_each_child(&mut |child| walk(tp, sf, child, matches));
-        false
+        pos += 1;
     }
-
-    walk(tp, sf, sf.as_node(), &mut matches);
 
     let flows = tp.piping_flows(sf, false);
     let flows = ets_readonly::new(flows.as_deref());
@@ -99,7 +98,7 @@ pub fn analyze_schema_number(tp: &mut TypeParser<'_>, sf: P<SourceFile>) -> Vec<
     filtered
 }
 
-// go: internal/rules/schema_number.go:83 analyzeSchemaNumberReference 2e772ac68be20665
+// go: internal/rules/schema_number.go:79 analyzeSchemaNumberReference 2e772ac68be20665
 pub(crate) fn analyze_schema_number_reference(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -120,7 +119,7 @@ pub(crate) fn analyze_schema_number_reference(
     None
 }
 
-// go: internal/rules/schema_number.go:99 schemaNumberHasFiniteMethodCheck 675d87fdedcc45b8
+// go: internal/rules/schema_number.go:95 schemaNumberHasFiniteMethodCheck 675d87fdedcc45b8
 pub(crate) fn schema_number_has_finite_method_check(
     tp: &mut TypeParser<'_>,
     node: P<Node>,
@@ -164,7 +163,7 @@ pub(crate) fn schema_number_has_finite_method_check(
     false
 }
 
-// go: internal/rules/schema_number.go:133 schemaNumberHasFinitePipingCheck fc1c764a37c8c0c6
+// go: internal/rules/schema_number.go:129 schemaNumberHasFinitePipingCheck fc1c764a37c8c0c6
 pub(crate) fn schema_number_has_finite_piping_check(
     tp: &mut TypeParser<'_>,
     reference: P<Node>,
@@ -188,7 +187,7 @@ pub(crate) fn schema_number_has_finite_piping_check(
     false
 }
 
-// go: internal/rules/schema_number.go:149 schemaNumberHasFinitePredicate e88dcd46c4ceb9d5
+// go: internal/rules/schema_number.go:145 schemaNumberHasFinitePredicate e88dcd46c4ceb9d5
 pub(crate) fn schema_number_has_finite_predicate(
     tp: &mut TypeParser<'_>,
     arguments: Slice<'_, P<Node>>,
@@ -201,7 +200,7 @@ pub(crate) fn schema_number_has_finite_predicate(
     false
 }
 
-// go: internal/rules/schema_number.go:162 schemaNumberIsFinitePredicate c50db9d0304aafa2
+// go: internal/rules/schema_number.go:158 schemaNumberIsFinitePredicate c50db9d0304aafa2
 pub(crate) fn schema_number_is_finite_predicate(tp: &mut TypeParser<'_>, node: P<Node>) -> bool {
     let node = ets_shim::ast::skip_parentheses(node);
     if node.kind() != Kind::CallExpression {
@@ -230,7 +229,7 @@ pub(crate) fn schema_number_is_finite_predicate(tp: &mut TypeParser<'_>, node: P
         || tp.is_node_reference_to_effect_schema_module_api(expression, "isInt")
 }
 
-// go: internal/rules/schema_number.go:190 schemaNumberNodeContains 350bddadd8f7b38a
+// go: internal/rules/schema_number.go:186 schemaNumberNodeContains 350bddadd8f7b38a
 pub(crate) fn schema_number_node_contains(
     ancestor: Option<P<Node>>,
     target: Option<P<Node>>,
@@ -243,14 +242,14 @@ pub(crate) fn schema_number_node_contains(
     }
 }
 
-// go: internal/rules/schema_number.go:194 schemaNumberApi f91ebbd2865cb6e2
+// go: internal/rules/schema_number.go:190 schemaNumberApi f91ebbd2865cb6e2
 pub(crate) struct SchemaNumberApi {
     pub(crate) name: &'static str,
     pub(crate) replacement: &'static str,
     pub(crate) replacement_identifier: &'static str,
 }
 
-// go: internal/rules/schema_number.go:200 schemaNumberApis 6e402fd86f220f25
+// go: internal/rules/schema_number.go:196 schemaNumberApis 6e402fd86f220f25
 pub(crate) static SCHEMA_NUMBER_APIS: &[SchemaNumberApi] = &[
     SchemaNumberApi {
         name: "Number",
@@ -264,7 +263,7 @@ pub(crate) static SCHEMA_NUMBER_APIS: &[SchemaNumberApi] = &[
     },
 ];
 
-// go: internal/rules/schema_number.go:205 schemaNumberReferenceLocation 024604adbf3655ce
+// go: internal/rules/schema_number.go:201 schemaNumberReferenceLocation 024604adbf3655ce
 pub(crate) fn schema_number_reference_location(node: P<Node>) -> P<Node> {
     if node.kind() == Kind::PropertyAccessExpression {
         return node.as_property_access_expression().name();

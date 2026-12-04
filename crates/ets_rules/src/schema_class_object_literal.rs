@@ -15,7 +15,7 @@ use crate::*;
 static MESSAGE: &Message =
     &tsdiag::THIS_OBJECT_LITERAL_IS_CHECKED_AS_AN_INSTANCE_OF_SCHEMA_CLASS_0_BUT_HAS_NO_CLASS_PROTOTYPE_INSTANCEOF_CHECKS_METHODS_AND_SCHEMA_ENCODING_CAN_FAIL_USE_0_MAKE_OR_NEW_0_INSTEAD_EFFECT_SCHEMA_CLASS_OBJECT_LITERAL;
 
-// go: internal/rules/schema_class_object_literal.go:14 SchemaClassObjectLiteral 220a320297b5ed42
+// go: internal/rules/schema_class_object_literal.go:14 SchemaClassObjectLiteral a52f72970bacf12c
 pub static SCHEMA_CLASS_OBJECT_LITERAL: LazyLock<Rule> = LazyLock::new(|| Rule {
     name: "schemaClassObjectLiteral",
     group: "correctness",
@@ -70,54 +70,38 @@ pub static SCHEMA_CLASS_OBJECT_LITERAL: LazyLock<Rule> = LazyLock::new(|| Rule {
 
         let mut diagnostics = Vec::new();
 
-        // Rust: Go's recursive `walk` closure is a nested function.
-        fn walk(
-            ctx: &mut Context<'_, '_>,
-            classes: &mut FxHashMap<P<Symbol>, bool>,
-            node: P<Node>,
-            diagnostics: &mut Vec<P<Diagnostic>>,
-        ) -> bool {
-            if node.kind() == Kind::ObjectLiteralExpression {
-                let contextual_type = ctx.type_parser.cached_object_literal_contextual_type(node);
-                let mut class_name = String::new();
-                for member in
-                    ctx.type_parser.unroll_union_members(contextual_type).unwrap_or_default()
-                {
-                    if member.flags().intersects(TypeFlags::Null | TypeFlags::Undefined) {
-                        continue;
-                    }
-                    if !is_schema_class_instance(ctx, classes, Some(member)) {
-                        class_name = String::new();
-                        break;
-                    }
-                    if class_name.is_empty() {
-                        class_name =
-                            member.symbol().map_or_default(|symbol| symbol.name()).to_string();
-                    }
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.of_kind(Kind::ObjectLiteralExpression) {
+            let contextual_type = ctx.type_parser.cached_object_literal_contextual_type(node);
+            let mut class_name = String::new();
+            for member in ctx.type_parser.unroll_union_members(contextual_type).unwrap_or_default()
+            {
+                if member.flags().intersects(TypeFlags::Null | TypeFlags::Undefined) {
+                    continue;
                 }
-                if !class_name.is_empty()
-                    && !schema_class_object_literal_in_v4_constructor(ctx, node)
-                {
-                    diagnostics.push(ctx.new_diagnostic(
-                        ctx.source_file,
-                        ctx.get_error_range(node),
-                        MESSAGE,
-                        &[],
-                        &[&class_name],
-                    ));
+                if !is_schema_class_instance(ctx, &mut classes, Some(member)) {
+                    class_name = String::new();
+                    break;
+                }
+                if class_name.is_empty() {
+                    class_name = member.symbol().map_or_default(|symbol| symbol.name()).to_string();
                 }
             }
-            node.for_each_child(&mut |child| walk(ctx, classes, child, diagnostics));
-            false
+            if !class_name.is_empty() && !schema_class_object_literal_in_v4_constructor(ctx, node) {
+                diagnostics.push(ctx.new_diagnostic(
+                    ctx.source_file,
+                    ctx.get_error_range(node),
+                    MESSAGE,
+                    &[],
+                    &[&class_name],
+                ));
+            }
         }
-
-        let root = ctx.source_file.as_node();
-        walk(ctx, &mut classes, root, &mut diagnostics);
         diagnostics
     },
 });
 
-// go: internal/rules/schema_class_object_literal.go:84 schemaClassObjectLiteralInV4Constructor 7d63c2c426fb86c1
+// go: internal/rules/schema_class_object_literal.go:77 schemaClassObjectLiteralInV4Constructor 7d63c2c426fb86c1
 pub(crate) fn schema_class_object_literal_in_v4_constructor(
     ctx: &mut Context<'_, '_>,
     node: P<Node>,

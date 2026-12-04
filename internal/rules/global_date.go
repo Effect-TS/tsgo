@@ -46,15 +46,9 @@ func runGlobalDate(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 	}
 
 	var diags []*ast.Diagnostic
-	var walk ast.Visitor
-	walk = func(node *ast.Node) bool {
-		if node == nil {
-			return false
-		}
+	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
 		if node.Kind != ast.KindCallExpression && node.Kind != ast.KindNewExpression {
-			//ets:ast-walk finds new Date(...) expressions and zero-argument Date.now() calls
-			node.ForEachChild(walk)
-			return false
+			continue
 		}
 		inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
 		if inEffect == checkInEffect {
@@ -86,12 +80,7 @@ func runGlobalDate(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 			}
 		}
 
-		//ets:ast-walk finds new Date(...) expressions and zero-argument Date.now() calls
-		node.ForEachChild(walk)
-		return false
 	}
-
-	walk(ctx.SourceFile.AsNode())
 
 	return diags
 }

@@ -65,33 +65,20 @@ var FloatingEffectInVitest = rule.Rule{
 	},
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		var diags []*ast.Diagnostic
-		var walk ast.Visitor
-		walk = func(node *ast.Node) bool {
-			if node == nil {
-				return false
-			}
-
-			if node.Kind == ast.KindCallExpression {
-				if callback := floatingEffectVitestCallback(ctx, node.AsCallExpression()); callback != nil {
-					rangeNode := callback
-					if lazy := typeparser.ParseLazyExpression(callback, typeparser.LazyExpressionAllowAsync); lazy != nil {
-						rangeNode = lazy.Expression()
-					}
-					diags = append(diags, ctx.NewDiagnostic(
-						ctx.SourceFile,
-						ctx.GetErrorRange(rangeNode),
-						tsdiag.This_Vitest_callback_returns_an_Effect_that_Vitest_does_not_run_Use_an_Effect_aware_test_API_or_run_the_Effect_with_Effect_runPromise_effect_floatingEffectInVitest,
-						nil,
-					))
+		for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).OfKind(ast.KindCallExpression).All() {
+			if callback := floatingEffectVitestCallback(ctx, node.AsCallExpression()); callback != nil {
+				rangeNode := callback
+				if lazy := typeparser.ParseLazyExpression(callback, typeparser.LazyExpressionAllowAsync); lazy != nil {
+					rangeNode = lazy.Expression()
 				}
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					ctx.GetErrorRange(rangeNode),
+					tsdiag.This_Vitest_callback_returns_an_Effect_that_Vitest_does_not_run_Use_an_Effect_aware_test_API_or_run_the_Effect_with_Effect_runPromise_effect_floatingEffectInVitest,
+					nil,
+				))
 			}
-
-			//ets:ast-walk finds vitest test and hook calls, which take a name plus callbacks or rest args
-			node.ForEachChild(walk)
-			return false
 		}
-
-		walk(ctx.SourceFile.AsNode())
 		return diags
 	},
 }
@@ -159,6 +146,11 @@ func matchVitestCallee(tp *typeparser.TypeParser, node *ast.Node) (vitestRoot, [
 }
 
 func matchVitestRoot(tp *typeparser.TypeParser, node *ast.Node) vitestRoot {
+	// One reference lookup rules out the callees that are not Vitest APIs
+	// before the lookups per name below.
+	if !tp.IsNodeReferenceToAnyVitestModule(node) {
+		return vitestRoot{}
+	}
 	for _, name := range []string{"it", "test"} {
 		if tp.IsNodeReferenceToVitestApi(node, name) {
 			return vitestRoot{name: name}

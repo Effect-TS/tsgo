@@ -51,12 +51,7 @@ type EffectFnOpportunityMatch struct {
 func AnalyzeEffectFnOpportunity(tp *typeparser.TypeParser, _ *checker.Checker, sf *ast.SourceFile) []EffectFnOpportunityMatch {
 	var matches []EffectFnOpportunityMatch
 
-	var walk ast.Visitor
-	walk = func(n *ast.Node) bool {
-		if n == nil {
-			return false
-		}
-
+	for _, n := range tp.NodeIndex(sf).All().All() {
 		if result := tp.ParseEffectFnOpportunity(n); result != nil {
 			// Report on the name identifier if available, otherwise the function node
 			reportNode := result.NameIdentifier()
@@ -69,13 +64,7 @@ func AnalyzeEffectFnOpportunity(tp *typeparser.TypeParser, _ *checker.Checker, s
 				Result:     result,
 			})
 		}
-
-		//ets:ast-walk finds function declarations and arrows that could become Effect.fn
-		n.ForEachChild(walk)
-		return false
 	}
-
-	walk(sf.AsNode())
 
 	return matches
 }

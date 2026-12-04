@@ -14,7 +14,7 @@ use crate::*;
 /// Rust-only: the rule's message (Go spells it out at each use).
 static MESSAGE: &Message = &tsdiag::THE_ERROR_CHANNEL_CONTAINS_AN_EFFECT_0_PUTTING_EFFECT_COMPUTATIONS_IN_THE_FAILURE_CHANNEL_IS_NOT_INTENDED_KEEP_ONLY_FAILURE_TYPES_THERE_EFFECT_EFFECT_IN_FAILURE;
 
-// go: internal/rules/effect_in_failure.go:15 EffectInFailure 15ef8cc06305d730
+// go: internal/rules/effect_in_failure.go:15 EffectInFailure e8a6d3a2cf37b753
 // EffectInFailure detects when an Effect type appears in the failure (E) channel
 // of another Effect. Putting Effect computations in the failure channel is not
 // intended; only failure types should appear there.
@@ -29,34 +29,14 @@ pub static EFFECT_IN_FAILURE: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> {
         let mut diags = Vec::new();
 
-        // Post-order AST walk using a stack with a visited set.
-        // Children are processed before parents so that the
-        // shouldSkipBecauseChildMatched mechanism can suppress
-        // redundant diagnostics on parent nodes.
-        struct StackEntry {
-            node: P<Node>,
-            visited: bool,
-        }
-
-        let mut stack: Vec<StackEntry> =
-            vec![StackEntry { node: ctx.source_file.as_node(), visited: false }];
+        // Post-order walk: children are processed before parents so that
+        // the shouldSkipBecauseChildMatched mechanism can suppress redundant
+        // diagnostics on parent nodes. The reverse of the walk order is a
+        // post-order walk that visits the children of a node from last to
+        // first.
         let mut should_skip: FxHashSet<P<Node>> = FxHashSet::default();
-
-        while let Some(entry) = stack.pop() {
-            let node = entry.node;
-
-            // First visit: push self again (marked visited) then push children
-            if !entry.visited {
-                stack.push(StackEntry { node, visited: true });
-                node.for_each_child(&mut |child| {
-                    stack.push(StackEntry { node: child, visited: false });
-                    false
-                });
-                continue;
-            }
-
-            // Second visit (post-order): check the node
-
+        let index = ctx.type_parser.node_index(ctx.source_file);
+        for &node in index.all().iter().rev() {
             // If a child already matched, propagate skip to parent and continue
             if should_skip.contains(&node) {
                 if let Some(parent) = node.parent() {
