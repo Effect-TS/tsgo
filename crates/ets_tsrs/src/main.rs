@@ -19,7 +19,15 @@
 mod lint;
 
 /// Rust-only: Go's `init()`s of the hook packages `cmd/tsc/main.go` imports, in import order.
+///
+/// `--lint` stands for the patched tsgolint, which imports none of them: only `etsoxlintrunner`, whose `init()`
+/// `lint::register` runs. With the checker hooks registered, every file checked during linting would run all Effect
+/// rules a second time from the after-check callback and add their diagnostics to the checker's diagnostics of the
+/// file, which tsgolint does not do.
 fn register_hooks() {
+    if std::env::args_os().nth(1).is_some_and(|arg| arg == "--lint") {
+        return;
+    }
     ets_etscheckerhooks::init();
     ets_etsexecutehooks::init();
     ets_etslshooks::init();
