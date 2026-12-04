@@ -42,7 +42,7 @@ This will guide you through the installation process, which includes:
 ```sh
 effect-tsgo tsc -p tsconfig.json         # the Effect-patched tsc
 effect-tsgo tsc@7.0.2 --lsp --stdio      # a specific TypeScript version
-effect-tsgo tsc@next --build             # or an upstream tag: latest, beta, next
+effect-tsgo tsc@next --build             # or an upstream tag: latest, rc, beta, next
 effect-tsgo tsrs --noEmit                # the Effect-patched tsrs (tsrs@<version> and tsrs@latest work too)
 effect-tsgo oxlint --type-aware          # Oxlint with the Effect rules
 effect-tsgo vp check                     # vite-plus (vp check, vp lint, vp run ...) with the Effect rules

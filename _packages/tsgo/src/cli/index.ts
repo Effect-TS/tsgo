@@ -215,7 +215,7 @@ const rootCommand = Command.make("tsgo").pipe(
   Command.withExamples([
     { command: "effect-tsgo tsc -p tsconfig.json", description: "Type check with the Effect-patched tsc" },
     { command: "effect-tsgo tsc@7.0.2 --lsp --stdio", description: "Start the language server of a given TypeScript version" },
-    { command: "effect-tsgo tsc@next --build", description: "Use the version behind an upstream tag (latest, beta, next)" },
+    { command: "effect-tsgo tsc@next --build", description: "Use the version behind an upstream tag (latest, rc, beta, next)" },
     { command: "effect-tsgo tsrs --noEmit", description: "Type check with the Effect-patched tsrs" },
     { command: "effect-tsgo oxlint --type-aware", description: "Lint with the Effect-patched Oxlint and tsgolint" },
     { command: "effect-tsgo vp check", description: "Run vite-plus checks with the Effect-patched Oxlint and tsgolint" }
