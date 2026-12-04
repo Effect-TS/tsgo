@@ -15,7 +15,7 @@ test("builds a deterministic matrix for every unique TypeScript component", () =
   const upstream: typeof Upstream.Type = {
     schemaVersion: 5,
     tags: {
-      typescript: { latest: "7.0.2", beta: "7.1.0-beta", next: "7.1.0-dev" },
+      typescript: { latest: "7.0.2", rc: "7.1.1-rc", beta: "7.1.0-beta", next: "7.1.0-dev" },
       "oxlint-tsgolint": { latest: "unused" },
       oxlint: { latest: "unused" }
     },
@@ -23,6 +23,7 @@ test("builds a deterministic matrix for every unique TypeScript component", () =
       typescript: {
         "7.1.0-dev": { gitHead: revision, provider: "typescript" },
         "7.1.0-beta": { gitHead: revision, provider: "typescript" },
+        "7.1.1-rc": { gitHead: revision, provider: "typescript" },
         "6.9.0": { gitHead: revision, provider: "typescript-go" },
         "7.0.2": { gitHead: revision, provider: "typescript-go" }
       },
@@ -37,16 +38,17 @@ test("builds a deterministic matrix for every unique TypeScript component", () =
       { name: "6.9.0", component: "typescript", version: "6.9.0", repoctl: false },
       { name: "latest", component: "typescript", version: "7.0.2", repoctl: false },
       { name: "beta", component: "typescript", version: "7.1.0-beta", repoctl: false },
-      { name: "next", component: "typescript", version: "7.1.0-dev", repoctl: true }
+      { name: "next", component: "typescript", version: "7.1.0-dev", repoctl: true },
+      { name: "rc", component: "typescript", version: "7.1.1-rc", repoctl: false }
     ]
   })
 })
 
-test("combines channel labels when latest, beta and next resolve to the same component", () => {
+test("combines channel labels when latest, rc, beta and next resolve to the same component", () => {
   const upstream: typeof Upstream.Type = {
     schemaVersion: 5,
     tags: {
-      typescript: { latest: "7.0.2", beta: "7.0.2", next: "7.0.2" },
+      typescript: { latest: "7.0.2", rc: "7.0.2", beta: "7.0.2", next: "7.0.2" },
       "oxlint-tsgolint": { latest: "unused" },
       oxlint: { latest: "unused" }
     },
@@ -59,7 +61,7 @@ test("combines channel labels when latest, beta and next resolve to the same com
   }
 
   assert.deepEqual(buildTypeScriptTestMatrix(upstream), {
-    include: [{ name: "latest+beta+next", component: "typescript", version: "7.0.2", repoctl: true }]
+    include: [{ name: "latest+rc+beta+next", component: "typescript", version: "7.0.2", repoctl: true }]
   })
 })
 
