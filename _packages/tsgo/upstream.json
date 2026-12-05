@@ -5,7 +5,7 @@
       "latest": "7.0.2",
       "rc": "7.1.1-rc",
       "beta": "7.1.0-beta",
-      "next": "7.1.0-dev.20261202.1"
+      "next": "7.2.0-dev.20261204.2"
     },
     "oxlint": {
       "latest": "1.96.0"
@@ -27,8 +27,12 @@
         "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a",
         "provider": "typescript"
       },
-      "7.1.0-dev.20261202.1": {
-        "gitHead": "23091b541b898c22c9695f72b417bdb631261c37",
+      "7.1.1-rc": {
+        "gitHead": "75280642094620aaa7fa01077be1f456d0178655",
+        "provider": "typescript"
+      },
+      "7.2.0-dev.20261204.2": {
+        "gitHead": "e2be4a6d4dec8c1cf4de2789d2a1e0f09a605a96",
         "provider": "typescript"
       },
       "7.1.1-rc": {
