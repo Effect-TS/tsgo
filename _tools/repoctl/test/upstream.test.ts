@@ -78,6 +78,7 @@ const manifest = () => ({
   tags: {
     typescript: {
       latest: "7.0.0",
+      rc: "7.1.0",
       beta: "7.1.0",
       next: "7.1.0"
     },
@@ -120,6 +121,13 @@ test("decodes manifests that predate the TypeScript beta tag", async() => {
   delete (upstream.tags.typescript as { beta?: string }).beta
   const decoded = await Effect.runPromise(decodeUpstream(JSON.stringify(upstream)))
   assert.equal(decoded.tags.typescript.beta, undefined)
+})
+
+test("decodes manifests that predate the TypeScript rc tag", async() => {
+  const upstream = manifest()
+  delete (upstream.tags.typescript as { rc?: string }).rc
+  const decoded = await Effect.runPromise(decodeUpstream(JSON.stringify(upstream)))
+  assert.equal(decoded.tags.typescript.rc, undefined)
 })
 
 test("rejects the deprecated pre-tag format", async() => {
@@ -167,6 +175,15 @@ test("rejects a dangling TypeScript beta tag", async() => {
   await assert.rejects(
     Effect.runPromise(decodeUpstream(JSON.stringify(upstream))),
     /TypeScript beta references unknown version missing/
+  )
+})
+
+test("rejects a dangling TypeScript rc tag", async() => {
+  const upstream = manifest()
+  upstream.tags.typescript.rc = "missing"
+  await assert.rejects(
+    Effect.runPromise(decodeUpstream(JSON.stringify(upstream))),
+    /TypeScript rc references unknown version missing/
   )
 })
 
@@ -324,6 +341,7 @@ test("retains the three newest stable npm versions through the latest tag", asyn
 test("builds deterministic normalized metadata and deduplicates components", () => {
   const upstream = buildUpstream({
     next: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.0-rc", gitHead: secondRevision, provider: "typescript" },
     beta: { npmVersion: "7.1.0-beta", gitHead: secondRevision, provider: "typescript" },
     latest: { npmVersion: "7.0.0", gitHead: revision, provider: "typescript-go" },
     oxlint: {
@@ -346,12 +364,12 @@ test("builds deterministic normalized metadata and deduplicates components", () 
     }
   })
 
-  assert.deepEqual(Object.keys(upstream.components.typescript), ["6.0.0", "7.0.0", "7.1.0", "7.1.0-beta"])
+  assert.deepEqual(Object.keys(upstream.components.typescript), ["6.0.0", "7.0.0", "7.1.0", "7.1.0-beta", "7.1.0-rc"])
   assert.deepEqual(Object.keys(upstream.components["oxlint-tsgolint"]), ["7.0.2000", "7.0.2001"])
   assert.deepEqual(Object.keys(upstream.components.oxlint), ["1.72.0", "1.73.0", "1.74.0", "1.75.0", "1.76.0", "1.77.0"])
   assert.deepEqual(upstream.components["oxlint-tsgolint"]["7.0.2000"]!.dependencies, { typescript: "6.0.0" })
   assert.deepEqual(upstream.tags, {
-    typescript: { latest: "7.0.0", beta: "7.1.0-beta", next: "7.1.0" },
+    typescript: { latest: "7.0.0", rc: "7.1.0-rc", beta: "7.1.0-beta", next: "7.1.0" },
     oxlint: { latest: "1.77.0" },
     "oxlint-tsgolint": { latest: "7.0.2001" }
   })
@@ -385,6 +403,7 @@ test("records the tsrs a vite-plus runtime pins instead of oxlint-tsgolint", asy
   const vitePlus = { oxlint: oxlint.oxlint, tsrs: pinnedTsrs }
   const upstream = buildUpstream({
     next: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.0-beta", gitHead: thirdRevision, provider: "typescript" },
     beta: { npmVersion: "7.1.0-beta", gitHead: thirdRevision, provider: "typescript" },
     latest: typescriptGo,
     oxlint,
@@ -534,6 +553,7 @@ test("keeps the TypeScript the pinned tsrs ports through updates", async() => {
   }
   const rebuilt = buildUpstream({
     next: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     beta: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     latest: { npmVersion: "7.0.0", gitHead: revision, provider: "typescript-go" },
     oxlint: runtime,
@@ -611,6 +631,7 @@ test("resolves the tsrs component and preserves it through updates", async() => 
   }
   const rebuilt = buildUpstream({
     next: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     beta: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     latest: { npmVersion: "7.0.0", gitHead: revision, provider: "typescript-go" },
     oxlint: runtime,
@@ -628,6 +649,7 @@ test("resolves the tsrs component and preserves it through updates", async() => 
   const bumpedComponent = { gitHead: secondRevision, typescript: { version: "7.1.0-dev.20261101", gitHead: thirdRevision } }
   const bumped = buildUpstream({
     next: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     beta: { npmVersion: "7.1.0", gitHead: secondRevision, provider: "typescript" },
     latest: { npmVersion: "7.0.0", gitHead: revision, provider: "typescript-go" },
     oxlint: runtime,
@@ -778,6 +800,7 @@ test("describes upstream version and TypeScript-Go commit updates", () => {
   }>
   const afterOxlint = after.components.oxlint as Record<string, { gitHead: string }>
   after.tags.typescript.next = "7.2.0"
+  after.tags.typescript.rc = "7.2.0"
   after.tags.typescript.beta = "7.2.0"
   afterTypeScript["7.2.0"] = { gitHead: thirdRevision, provider: "typescript" }
   after.tags.oxlint.latest = "1.2.0"
@@ -797,6 +820,7 @@ test("describes upstream version and TypeScript-Go commit updates", () => {
     "## Version updates",
     "",
     "- TypeScript next: [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0) `7.1.0` -> `7.2.0`",
+    "- TypeScript rc: [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.2.0) `7.1.0` -> `7.2.0`",
     "- TypeScript beta: [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.2.0) `7.1.0` -> `7.2.0`",
     "- Oxlint: [`oxlint@latest`](https://www.npmjs.com/package/oxlint/v/1.2.0) `1.1.0` -> `1.2.0`",
     "- Vite+: [`vite-plus@latest`](https://www.npmjs.com/package/vite-plus/v/1.1.0) `1.0.0` -> `1.1.0`",

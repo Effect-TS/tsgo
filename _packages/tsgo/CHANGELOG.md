@@ -1,5 +1,15 @@
 # @effect/tsgo
 
+## 0.76.0
+
+### Minor Changes
+
+- 26290cf: Track the `typescript@rc` dist-tag alongside `typescript@latest`, `typescript@beta` and `typescript@next`. `repoctl upstream update` now resolves the rc tag into `upstream.json`, so the TypeScript release candidate compiler (currently `7.1.1-rc`) is built, tested in CI under the `rc` channel, and shipped with the platform packages. Select it with `effect-tsgo tsc@rc`.
+
+### Patch Changes
+
+- 1e9c9aa: CI: give the release build of tsrs for darwin-x64 180 minutes instead of 120, as the Windows builds have. On the `macos-26-intel` runner the build takes between 51 and 119 minutes, and the 0.75.0 release was not published because the build of tsrs 7.1.0-beta.tsrs9 was cancelled at the 2 hour limit.
+
 ## 0.75.0
 
 ### Minor Changes

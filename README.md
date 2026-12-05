@@ -5,11 +5,11 @@ A wrapper for both [TSRS](https://github.com/oxc-project/tsrs) and [TypeScript-G
 <!-- supported-components:start -->
 ## Supported Package Versions
 
-The following target package versions are supported by `@effect/tsgo@0.75.0`:
+The following target package versions are supported by `@effect/tsgo@0.76.0`:
 
 | Component | Supported versions |
 |---|---|
-| TypeScript | `7.0.2`, `7.1.0-beta`, `7.1.0-dev.20261202.1` |
+| TypeScript | `7.0.2`, `7.1.0-beta`, `7.1.0-dev.20261202.1`, `7.1.1-rc` |
 | tsrs | `7.1.0-beta.tsrs2`, `7.1.0-beta.tsrs4`, `7.1.0-beta.tsrs7`, `7.1.0-beta.tsrs9` |
 | Oxlint | `1.94.0`, `1.95.0`, `1.96.0` |
 | oxlint-tsgolint | `7.0.2009` |
@@ -42,7 +42,7 @@ This will guide you through the installation process, which includes:
 ```sh
 effect-tsgo tsc -p tsconfig.json         # the Effect-patched tsc
 effect-tsgo tsc@7.0.2 --lsp --stdio      # a specific TypeScript version
-effect-tsgo tsc@next --build             # or an upstream tag: latest, beta, next
+effect-tsgo tsc@next --build             # or an upstream tag: latest, rc, beta, next
 effect-tsgo tsrs --noEmit                # the Effect-patched tsrs (tsrs@<version> and tsrs@latest work too)
 effect-tsgo oxlint --type-aware          # Oxlint with the Effect rules
 effect-tsgo vp check                     # vite-plus (vp check, vp lint, vp run ...) with the Effect rules

@@ -169,7 +169,7 @@ const judge = (kind: MetricKind, differences: Summary, baseOverhead: Summary | u
   return { text: `${direction(delta)} ${formatSignedCount(delta)}${percent}`, flagged: true, pValue }
 }
 
-const channelOrder = (channel: string) => channel === "latest" ? 0 : channel === "beta" ? 1 : channel === "next" ? 2 : 3
+const channelOrder = (channel: string) => channel === "latest" ? 0 : channel === "rc" ? 1 : channel === "beta" ? 2 : channel === "next" ? 3 : 4
 
 const sortChannels = (channels: Iterable<string>) =>
   [...new Set(channels)].sort((left, right) =>

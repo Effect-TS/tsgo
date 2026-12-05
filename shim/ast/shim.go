@@ -282,7 +282,6 @@ const FlowFlagsCondition = ast.FlowFlagsCondition
 const FlowFlagsFalseCondition = ast.FlowFlagsFalseCondition
 const FlowFlagsLabel = ast.FlowFlagsLabel
 const FlowFlagsLoopLabel = ast.FlowFlagsLoopLabel
-const FlowFlagsNonNullish = ast.FlowFlagsNonNullish
 const FlowFlagsReduceLabel = ast.FlowFlagsReduceLabel
 const FlowFlagsReferenced = ast.FlowFlagsReferenced
 const FlowFlagsShared = ast.FlowFlagsShared

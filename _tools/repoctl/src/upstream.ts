@@ -180,6 +180,7 @@ export const Upstream = Schema.Struct({
   tags: Schema.Struct({
     typescript: Schema.Struct({
       latest: NonEmptyString,
+      rc: Schema.optionalKey(NonEmptyString),
       beta: Schema.optionalKey(NonEmptyString),
       next: NonEmptyString
     }),
@@ -213,7 +214,7 @@ const validateUpstream = (upstream: typeof Upstream.Type) => {
     }
     names.add(profile.name)
   }
-  for (const tag of ["latest", "beta", "next"] as const) {
+  for (const tag of ["latest", "rc", "beta", "next"] as const) {
     const version = upstream.tags.typescript[tag]
     if (version !== undefined && upstream.components.typescript[version] === undefined) {
       return Effect.fail(new UpstreamManifestError({
@@ -573,6 +574,7 @@ interface ResolvedRuntime {
 interface BuildUpstreamOptions {
   readonly next: TypeScriptMetadata
   readonly beta: TypeScriptMetadata
+  readonly rc: TypeScriptMetadata
   readonly latest: TypeScriptMetadata
   readonly retainedRuntimes?: ReadonlyArray<ResolvedRuntime & { readonly name: string; readonly description: string }>
   readonly oxlint: ResolvedOxlintRuntime
@@ -588,7 +590,7 @@ const sortedRecord = <A>(entries: ReadonlyArray<readonly [string, A]>): Record<s
   Object.fromEntries([...entries].sort(([left], [right]) => Buffer.compare(Buffer.from(left), Buffer.from(right))))
 
 export const buildUpstream = ({
-  latest, beta, next, oxlint, vitePlus, retainedRuntimes = [], tsrs
+  latest, rc, beta, next, oxlint, vitePlus, retainedRuntimes = [], tsrs
 }: BuildUpstreamOptions): typeof Upstream.Type => {
   const typescript = new Map<string, typeof TypeScriptComponent.Type>()
   const tsgolint = new Map<string, {
@@ -601,7 +603,7 @@ export const buildUpstream = ({
   )
 
   const runtimes: ReadonlyArray<ResolvedRuntime> = [...retainedRuntimes, oxlint, vitePlus]
-  for (const metadata of [latest, beta, next, ...runtimes.flatMap((runtime) => runtime.ts ?? [])]) {
+  for (const metadata of [latest, rc, beta, next, ...runtimes.flatMap((runtime) => runtime.ts ?? [])]) {
     typescript.set(metadata.npmVersion, {
       gitHead: metadata.gitHead,
       provider: metadata.provider
@@ -638,6 +640,7 @@ export const buildUpstream = ({
     tags: {
       typescript: {
         latest: latest.npmVersion,
+        rc: rc.npmVersion,
         beta: beta.npmVersion,
         next: next.npmVersion
       },
@@ -776,6 +779,13 @@ export const formatUpstreamUpdateDescription = ({
       spec: "typescript@next",
       previous: before.tags.typescript.next,
       updated: after.tags.typescript.next
+    },
+    {
+      label: "TypeScript rc",
+      packageName: "typescript",
+      spec: "typescript@rc",
+      previous: before.tags.typescript.rc,
+      updated: after.tags.typescript.rc
     },
     {
       label: "TypeScript beta",
@@ -1231,13 +1241,19 @@ export const updateUpstream = Effect.fnUntraced(function*(repositoryRoot: string
     npmVersion: betaBeforeVersion,
     ...upstream.components.typescript[betaBeforeVersion]!
   }
+  const rcBeforeVersion = upstream.tags.typescript.rc
+  const rcBefore = rcBeforeVersion === undefined ? undefined : {
+    npmVersion: rcBeforeVersion,
+    ...upstream.components.typescript[rcBeforeVersion]!
+  }
   const latestBefore = {
     npmVersion: upstream.tags.typescript.latest,
     ...upstream.components.typescript[upstream.tags.typescript.latest]!
   }
-  const [next, beta, latest, oxlintSelections, vitePlusSelections, remoteSchema, packument, tsrs] = yield* Effect.all([
+  const [next, beta, rc, latest, oxlintSelections, vitePlusSelections, remoteSchema, packument, tsrs] = yield* Effect.all([
     fetchTypeScriptMetadata(repositoryRoot, "typescript@next"),
     fetchTypeScriptMetadata(repositoryRoot, "typescript@beta"),
+    fetchTypeScriptMetadata(repositoryRoot, "typescript@rc"),
     fetchTypeScriptMetadata(repositoryRoot, "typescript@latest"),
     fetchRecentNpmVersions(repositoryRoot, "oxlint").pipe(
       Effect.flatMap((versions) => Effect.forEach(versions, (version) => fetchOxlintSelection(repositoryRoot, version), {
@@ -1321,7 +1337,7 @@ export const updateUpstream = Effect.fnUntraced(function*(repositoryRoot: string
       reason: `The oxlint@${oxlint.oxlint.npmVersion} configuration schema is invalid`
     })
   }
-  const updated = buildUpstream({ next, beta, latest, oxlint, vitePlus, retainedRuntimes, tsrs })
+  const updated = buildUpstream({ next, beta, rc, latest, oxlint, vitePlus, retainedRuntimes, tsrs })
   const metadataChanged = JSON.stringify(updated) !== JSON.stringify(upstream)
   const schemaPath = path.join(repositoryRoot, "_tools", "tsconfig-base-schema.json")
   const currentSchema = yield* fs.readFileString(schemaPath).pipe(
@@ -1375,6 +1391,11 @@ export const updateUpstream = Effect.fnUntraced(function*(repositoryRoot: string
     beta_previous_git_head: betaBefore?.gitHead ?? "",
     beta_version: beta.npmVersion,
     beta_git_head: beta.gitHead,
+    rc_spec: "typescript@rc",
+    rc_previous_version: rcBefore?.npmVersion ?? "",
+    rc_previous_git_head: rcBefore?.gitHead ?? "",
+    rc_version: rc.npmVersion,
+    rc_git_head: rc.gitHead,
     latest_spec: "typescript@latest",
     latest_previous_version: latestBefore.npmVersion,
     latest_previous_git_head: latestBefore.gitHead,

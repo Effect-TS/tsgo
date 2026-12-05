@@ -181,6 +181,7 @@ describe("proxy argv dispatch", () => {
 describe("proxy version selection", () => {
   it("prefers a requested version or tag", async () => {
     expect(await run(selectVersion("tsc", "typescript", olderTypescript, typescriptTags.latest))).toBe(olderTypescript)
+    expect(await run(selectVersion("tsc", "typescript", "rc", undefined))).toBe(typescriptTags.rc)
     expect(await run(selectVersion("tsc", "typescript", "beta", undefined))).toBe(typescriptTags.beta)
     expect(await run(selectVersion("tsc", "typescript", "next", undefined))).toBe(typescriptTags.next)
     expect(await run(selectVersion("tsc", "typescript", "latest", olderTypescript))).toBe(typescriptTags.latest)
@@ -199,7 +200,7 @@ describe("proxy version selection", () => {
       _tag: "UnsupportedProxyVersionError",
       message: `tsc@7.9.9 is not supported by @effect/tsgo version ${pkgJson.version}. `
         + `Supported versions: ${typescriptVersions.join(", ")}; tags: `
-        + `latest (${typescriptTags.latest}), beta (${typescriptTags.beta}), next (${typescriptTags.next}).`
+        + `latest (${typescriptTags.latest}), rc (${typescriptTags.rc}), beta (${typescriptTags.beta}), next (${typescriptTags.next}).`
     })
     await expect(run(selectVersion("tsrs", "tsrs", "beta", undefined))).rejects.toMatchObject({
       _tag: "UnsupportedProxyVersionError",
