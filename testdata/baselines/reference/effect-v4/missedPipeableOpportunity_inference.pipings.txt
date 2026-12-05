@@ -1,0 +1,45 @@
+==== /.src/missedPipeableOpportunity_inference.ts (2 flows) ====
+
+=== Piping Flow ===
+Location: 9:19 - 12:2
+Node: A.map(\n  A.filter(O.match(lookup, { onNone: A.empty, onSome: identity }), row => row.id !== ""),\n  row => row.id\n)
+Node Kind: KindCallExpression
+
+Subject: lookup
+Subject Type: Option<[Row, ...Row[]]>
+
+Transformations (3):
+  [0] kind: dataFirst
+      callee: O.match
+      args: [{ onNone: A.empty, onSome: identity }]
+      outType: never[] | [Row, ...Row[]]
+  [1] kind: dataFirst
+      callee: A.filter
+      args: [row => row.id !== ""]
+      outType: Row[]
+  [2] kind: dataFirst
+      callee: A.map
+      args: [row => row.id]
+      outType: string[]
+
+=== Piping Flow ===
+Location: 15:21 - 18:2
+Node: A.map(\n  A.filter(O.match(lookup, { onNone: A.empty<Row>, onSome: identity }), row => row.id !== ""),\n  row => row.id\n)
+Node Kind: KindCallExpression
+
+Subject: lookup
+Subject Type: Option<[Row, ...Row[]]>
+
+Transformations (3):
+  [0] kind: dataFirst
+      callee: O.match
+      args: [{ onNone: A.empty<Row>, onSome: identity }]
+      outType: Row[] | [Row, ...Row[]]
+  [1] kind: dataFirst
+      callee: A.filter
+      args: [row => row.id !== ""]
+      outType: Row[]
+  [2] kind: dataFirst
+      callee: A.map
+      args: [row => row.id]
+      outType: string[]

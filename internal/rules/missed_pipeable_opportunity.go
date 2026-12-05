@@ -117,7 +117,8 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 	for i := transformationCount - 1; i >= 0; i-- {
 		t := flow.Transformations().At(i)
 		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) || isOverloadedPointFreeCall(tp, c, t) ||
-			dualCallChangesWhenPiped(flow, i) {
+			dualCallChangesWhenPiped(flow, i) ||
+			(runs[i+1].length > 0 && losesArrayElementInference(tp, t)) {
 			continue
 		}
 		runs[i] = safelyPipeableRun{length: runs[i+1].length + 1, callCount: runs[i+1].callCount}
@@ -126,6 +127,24 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 		}
 	}
 	return runs
+}
+
+// Currying a data-first call can make a later generic iterable consumer infer
+// never from an empty-array branch before it sees the other union members.
+func losesArrayElementInference(tp *typeparser.TypeParser, step typeparser.PipingFlowTransformation) bool {
+	if step.Kind() != typeparser.TransformationKindDataFirst {
+		return false
+	}
+	out := step.OutType()
+	if out == nil || out.Flags()&checker.TypeFlagsUnion == 0 {
+		return false
+	}
+	for _, member := range out.Types() {
+		if elem := tp.ArrayType(member); elem != nil && elem.Flags()&checker.TypeFlagsNever != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // isNestedCallTransformation reports whether a step of kind is a call not

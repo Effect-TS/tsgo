@@ -1,0 +1,34 @@
+=== Quick Fix Inventory ===
+
+[D1] (15:22-18:2) TS377050: This nested call structure has a pipeable form. `lookup.pipe(...)` represents the same call sequence in pipe style and may be easier to read. effect(missedPipeableOpportunity)
+  Fix 0: "Disable missedPipeableOpportunity for this line"
+  Fix 1: "Disable missedPipeableOpportunity for entire file"
+  Fix 2: "Convert to pipe style"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable missedPipeableOpportunity for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable missedPipeableOpportunity for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Convert to pipe style" ===
+
+--- file:///.src/missedPipeableOpportunity_inference.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics missedPipeableOpportunity:warning
+import * as A from "effect/Array"
+import { identity } from "effect/Function"
+import * as O from "effect/Option"
+
+interface Row { id: string }
+declare const lookup: O.Option<[Row, ...Row[]]>
+export const ids = A.map(
+  A.filter(O.match(lookup, { onNone: A.empty, onSome: identity }), row => row.id !== ""),
+  row => row.id
+)
+
+// A typed empty branch preserves Row through the pipe.
+export const typed = lookup.pipe(O.match({ onNone: A.empty<Row>, onSome: identity }), A.filter(row => row.id !== ""), A.map(row => row.id))
+
