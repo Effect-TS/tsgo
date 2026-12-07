@@ -158,7 +158,8 @@ pub(crate) fn compile_api_stability_files_primed(
         options.checker_regions = true;
         options.checker_diagnostic_regions = true;
         options.regions = Some(Arc::clone(&loader_regions));
-        ets_shim::compiler::new_program(options)
+        ets_shim::compiler::new_program(&GoContext::background(), options)
+            .unwrap_or_else(|err| panic!("{err}"))
     };
 
     let ctx = GoContext::background();

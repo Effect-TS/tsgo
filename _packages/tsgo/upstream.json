@@ -14,7 +14,7 @@
       "latest": "7.0.2009"
     },
     "tsrs": {
-      "latest": "7.1.0-beta.tsrs9"
+      "latest": "7.1.0-rc.1"
     }
   },
   "components": {
@@ -77,11 +77,11 @@
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
         }
       },
-      "7.1.0-beta.tsrs9": {
-        "gitHead": "982472047384ee68363d543cdfdb4a3b9c407f95",
+      "7.1.0-rc.1": {
+        "gitHead": "5132f4ea1fa84d7c40b3321047634847a26983d2",
         "typescript": {
-          "version": "7.1.0-beta",
-          "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
+          "version": "7.1.1-rc",
+          "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
         }
       }
     }

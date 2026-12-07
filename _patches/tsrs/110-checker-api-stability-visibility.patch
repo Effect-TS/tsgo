@@ -3,13 +3,16 @@ get_declaration_modifier_flags_from_symbol from tsrs_checker. The effect-tsgo Go
 methods through extra-shim.json (checker.Checker_getMembersOfSymbol, checker.Checker_getSignaturesOfSymbol), and
 GetDeclarationModifierFlagsFromSymbol is exported by typescript-go's checker package; the API-stability analysis
 (internal/typeparser/api_stability.go) reads a symbol's late-bound member table, a signature member's raw signatures
-and a member's declaration modifier flags through them. Visibility only, no behavior change.
+and a member's declaration modifier flags through them. tsrs 7.1.0-rc.1 (TypeScript 7.1.1-rc) keeps the members of
+resolved class, interface and reference types in a lazy member layout: Checker::get_members (Go's unexported
+StructuredType.getMembers, checker.StructuredType_getMembers in extra-shim.json) is public too, for
+GetResolvedMembersOfTypeIfMaterialized. Visibility only, no behavior change.
 
 diff --git a/crates/tsrs_checker/src/checker_08.rs b/crates/tsrs_checker/src/checker_08.rs
-index 42f8f995..7b9e12fb 100644
+index 33681d75..22e8fe82 100644
 --- a/crates/tsrs_checker/src/checker_08.rs
 +++ b/crates/tsrs_checker/src/checker_08.rs
-@@ -1949,7 +1949,7 @@ impl Checker {
+@@ -2102,7 +2102,7 @@ impl Checker {
       * For a description of late-binding, see `lateBindMember`.
       */
      // checker.go:16447
@@ -19,10 +22,10 @@ index 42f8f995..7b9e12fb 100644
              return self.get_resolved_members_or_exports_of_symbol(
                  symbol,
 diff --git a/crates/tsrs_checker/src/checker_10.rs b/crates/tsrs_checker/src/checker_10.rs
-index 05dd8339..8fdb606b 100644
+index 463cc6de..9792922f 100644
 --- a/crates/tsrs_checker/src/checker_10.rs
 +++ b/crates/tsrs_checker/src/checker_10.rs
-@@ -827,10 +827,7 @@ impl Checker {
+@@ -850,10 +850,7 @@ impl Checker {
      }
  
      // checker.go:20147
@@ -35,7 +38,7 @@ index 05dd8339..8fdb606b 100644
              return Vec::new();
          };
 diff --git a/crates/tsrs_checker/src/lib.rs b/crates/tsrs_checker/src/lib.rs
-index adc00109..0620c59f 100644
+index e0d585c4..3ff5c2c1 100644
 --- a/crates/tsrs_checker/src/lib.rs
 +++ b/crates/tsrs_checker/src/lib.rs
 @@ -195,7 +195,8 @@ pub(crate) use utilities::{
@@ -48,8 +51,21 @@ index adc00109..0620c59f 100644
      is_external_module_symbol, is_in_type_query, is_known_symbol, is_type_any, skip_alias,
      value_to_string,
  };
+diff --git a/crates/tsrs_checker/src/types.rs b/crates/tsrs_checker/src/types.rs
+index 67ffba1f..946c2cca 100644
+--- a/crates/tsrs_checker/src/types.rs
++++ b/crates/tsrs_checker/src/types.rs
+@@ -2276,7 +2276,7 @@ impl Checker {
+     }
+ 
+     // types.go:1161
+-    pub(crate) fn get_members(&mut self, t: P<Type>) -> Option<P<SymbolTable>> {
++    pub fn get_members(&mut self, t: P<Type>) -> Option<P<SymbolTable>> {
+         let data = t.as_structured_type();
+         if data.members().is_none() {
+             let properties = self.get_properties(t);
 diff --git a/crates/tsrs_checker/src/utilities.rs b/crates/tsrs_checker/src/utilities.rs
-index 84a2d687..ca4d4446 100644
+index b863cc91..a5951262 100644
 --- a/crates/tsrs_checker/src/utilities.rs
 +++ b/crates/tsrs_checker/src/utilities.rs
 @@ -1150,7 +1150,7 @@ fn compare_type_mappers(

@@ -5,8 +5,13 @@ GetDeclarationModifierFlagsFromSymbol is exported by typescript-go's checker pac
 (internal/typeparser/api_stability.go) reads a symbol's late-bound member table, a signature member's raw signatures
 and a member's declaration modifier flags through them. Visibility only, no behavior change.
 
+tsrs 7.1.0-rc.1 (TypeScript 7.1.1-rc) keeps the members of resolved class, interface and reference types in a lazy
+member layout, read through Checker::get_members, which `_patches/tsrs/` makes public. This tsrs ports TypeScript
+7.1.0-beta, whose structured types hold their member table themselves: the patch adds Checker::get_members as that
+table's accessor, so that the Effect crates build against every recorded tsrs.
+
 diff --git a/crates/tsrs_checker/src/checker_08.rs b/crates/tsrs_checker/src/checker_08.rs
-index 42f8f995..7b9e12fb 100644
+index 9167318f..927bd243 100644
 --- a/crates/tsrs_checker/src/checker_08.rs
 +++ b/crates/tsrs_checker/src/checker_08.rs
 @@ -1949,7 +1949,7 @@ impl Checker {
@@ -18,8 +23,25 @@ index 42f8f995..7b9e12fb 100644
          if symbol.flags().intersects(SymbolFlags::LateBindingContainer) {
              return self.get_resolved_members_or_exports_of_symbol(
                  symbol,
+@@ -1959,6 +1959,16 @@ impl Checker {
+         symbol.members()
+     }
+ 
++    // effect-tsgo patch 110: tsrs 7.1.0-rc.1's `Checker::get_members` (Go's `StructuredType.getMembers`). This tsrs
++    // ports TypeScript 7.1.0-beta, whose structured types hold their resolved member table themselves.
++    #[expect(
++        clippy::unused_self,
++        reason = "the signature of the checker accessor of later tsrs releases"
++    )]
++    pub fn get_members(&mut self, t: P<Type>) -> Option<P<SymbolTable>> {
++        t.as_structured_type().members()
++    }
++
+     // checker.go:16454
+     pub(crate) fn get_exports_of_module(&mut self, module_symbol: P<Symbol>) -> P<SymbolTable> {
+         let links = self.module_symbol_links.get(module_symbol);
 diff --git a/crates/tsrs_checker/src/checker_10.rs b/crates/tsrs_checker/src/checker_10.rs
-index 05dd8339..8fdb606b 100644
+index 04d914ea..682fa253 100644
 --- a/crates/tsrs_checker/src/checker_10.rs
 +++ b/crates/tsrs_checker/src/checker_10.rs
 @@ -827,10 +827,7 @@ impl Checker {
@@ -35,10 +57,10 @@ index 05dd8339..8fdb606b 100644
              return Vec::new();
          };
 diff --git a/crates/tsrs_checker/src/lib.rs b/crates/tsrs_checker/src/lib.rs
-index adc00109..0620c59f 100644
+index 5cadf862..83a24341 100644
 --- a/crates/tsrs_checker/src/lib.rs
 +++ b/crates/tsrs_checker/src/lib.rs
-@@ -195,7 +195,8 @@ pub(crate) use utilities::{
+@@ -196,7 +196,8 @@ pub(crate) use utilities::{
      compare_types, is_private_identifier_symbol, new_diagnostic_chain_for_node,
  };
  pub use utilities::{

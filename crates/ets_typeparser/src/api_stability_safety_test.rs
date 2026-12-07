@@ -252,7 +252,7 @@ fn test_api_stability_safety_computed_name_display_and_sort() {
         let x = api_stability_test_export(t, c, files["/.src/test.ts"], "x");
         let typ = c.get_type_of_symbol_exported(x);
         let _ = c.get_properties_of_type_exported(typ);
-        let Some(members) = get_resolved_members_of_type_if_materialized(Some(typ)) else {
+        let Some(members) = get_resolved_members_of_type_if_materialized(c, Some(typ)) else {
             t.fatal("member table should be materialized");
         };
         // Rust: tsrs spells the internal-name prefix `\u{7f}` where Go uses byte `0xFE`.
@@ -367,7 +367,7 @@ fn test_api_stability_safety_materialized_reference_skips_guard() {
         let symbol = api_stability_test_export(t, tp.checker, files["/.src/test.ts"], "box");
         let typ = tp.checker.get_type_of_symbol_exported(symbol);
         let _ = tp.checker.get_properties_of_type_exported(typ);
-        if get_resolved_members_of_type_if_materialized(Some(typ)).is_none() {
+        if get_resolved_members_of_type_if_materialized(tp.checker, Some(typ)).is_none() {
             t.fatal("member table should be materialized");
         }
         let mut analysis = new_api_stability_analysis();

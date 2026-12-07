@@ -51,7 +51,8 @@ impl Fixture {
         );
         let mut options = ProgramOptions::new(P::new(config), host);
         options.single_threaded = Tristate::True;
-        let program = ets_shim::compiler::new_program(options);
+        let program = ets_shim::compiler::new_program(&Context::background(), options)
+            .unwrap_or_else(|err| panic!("{err}"));
         let mut checker = program.get_type_checker(&Context::background());
         let sf = program.get_source_file("/.src/test.ts").expect("test source file");
         let mut calls = Vec::new();

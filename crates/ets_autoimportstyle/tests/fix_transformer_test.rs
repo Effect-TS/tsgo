@@ -45,7 +45,8 @@ fn test_registered_fix_transformer_rewrites_fixes() {
     );
     let mut options = ProgramOptions::new(P::new(config), host);
     options.single_threaded = Tristate::True;
-    let program = ets_shim::compiler::new_program(options);
+    let program = ets_shim::compiler::new_program(&Context::background(), options)
+        .unwrap_or_else(|err| panic!("{err}"));
     let importing_file = program.get_source_file("/main.ts").expect("missing /main.ts");
     let mut checker = program.get_type_checker(&Context::background());
 

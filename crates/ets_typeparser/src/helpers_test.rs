@@ -90,7 +90,8 @@ pub(crate) fn new_compiled(
         options.checker_regions = true;
         options.checker_diagnostic_regions = true;
         options.regions = Some(Arc::clone(&loader_regions));
-        ets_shim::compiler::new_program(options)
+        ets_shim::compiler::new_program(&Context::background(), options)
+            .unwrap_or_else(|err| panic!("{err}"))
     };
     let checker = program.get_type_checker(&Context::background());
     Compiled {

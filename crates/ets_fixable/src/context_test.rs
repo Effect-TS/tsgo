@@ -40,7 +40,8 @@ fn test_standalone_range_conversion_uses_lsp_line_semantics() {
     );
     let mut options = ProgramOptions::new(P::new(config), host);
     options.single_threaded = Tristate::True;
-    let program = ets_shim::compiler::new_program(options);
+    let program = ets_shim::compiler::new_program(&GoContext::background(), options)
+        .unwrap_or_else(|err| panic!("{err}"));
     let mut checker = program.get_type_checker(&GoContext::background());
 
     let ctx = Context {
