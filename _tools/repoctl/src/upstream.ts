@@ -161,7 +161,7 @@ const TsgolintComponent = Schema.Struct({
 })
 const ProfileDependencies = Schema.Record(Schema.String, NonEmptyString)
 // tsrs (github.com/oxc-project/tsrs): the Rust port of TypeScript-Go that the Rust port of the Effect code builds
-// on. Versions are tsrs npm versions (`<tsrs>-ts<TypeScript>`); `typescript` records the microsoft/TypeScript
+// on. Versions are tsrs npm versions (see parseTsrsNpmVersion); `typescript` records the microsoft/TypeScript
 // version and commit that the tsrs release ports (tsrs's Cargo.toml `[workspace.metadata.typescript]`). That version
 // is the tsrs component's TypeScript dependency, as `dependencies.typescript` is oxlint-tsgolint's: it must be a
 // `components.typescript` entry at the same commit (provider `typescript`), which `repoctl submodules setup
@@ -1099,26 +1099,39 @@ const resolveTsgolintComponent = Effect.fnUntraced(function*(
   }
 })
 
-// npm `tsrs` versions are either `<crate version>-ts<TypeScript version>`, tagged `v<crate version>`, or (since
-// 7.1.0-beta.tsrs2, the scheme vite-plus pins) `<TypeScript version>.tsrs<N>` / `<TypeScript version>-tsrs<N>`,
-// tagged `v<npm version>`.
-export const parseTsrsNpmVersion = (npmVersion: string) => {
+// npm `tsrs` versions come in three schemes, oldest first: `<crate version>-ts<TypeScript version>`, tagged
+// `v<crate version>`; `<TypeScript version>.tsrs<N>` / `<TypeScript version>-tsrs<N>` (7.1.0-beta.tsrs2 to
+// 7.1.0-beta.tsrs9), tagged `v<npm version>`; and, since 7.1.0-rc.1 (tsrs#1258), TypeScript's major and minor with a
+// patch and prerelease number of tsrs's own (7.1.0-rc.1 ports TypeScript 7.1.1-rc), tagged `v<npm version>`. The last
+// scheme names the TypeScript line only: the version it ports is the one its Cargo.toml declares.
+export const parseTsrsNpmVersion = (
+  npmVersion: string
+):
+  | { readonly tag: string; readonly typescriptVersion: string }
+  | { readonly tag: string; readonly typescriptLine: string }
+  | undefined =>
+{
   const crate = /^(\d+\.\d+\.\d+)-ts(\d.*)$/.exec(npmVersion)
   if (crate !== null) return { tag: `v${crate[1]!}`, typescriptVersion: crate[2]! }
   const typescript = /^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+?)?)[.-]tsrs\d+$/.exec(npmVersion)
-  return typescript === null ? undefined : { tag: `v${npmVersion}`, typescriptVersion: typescript[1]! }
+  if (typescript !== null) return { tag: `v${npmVersion}`, typescriptVersion: typescript[1]! }
+  const line = /^([1-9]\d*\.\d+)\.\d+(?:-(?:beta|rc)\.\d+)?$/.exec(npmVersion)
+  return line === null ? undefined : { tag: `v${npmVersion}`, typescriptLine: line[1]! }
 }
 
 // Orders tsrs npm versions oldest first. Plain semver misorders them: the build number of `7.1.0-beta.tsrs10` is a
 // textual prerelease identifier, below `tsrs2`, and `7.1.0-dev.<date>` sorts above `7.1.0-beta`. The older
 // `<crate>-ts<TypeScript>` releases order by their crate version; the TypeScript-aligned ones (tsrs#973) come after
-// them and order by the TypeScript version they port, then the build number.
+// them and order by the TypeScript version they port, then the build number; the ones that keep their own patch
+// (tsrs#1258) come last, in semver order.
 export const compareTsrsVersions = (left: string, right: string) => {
   const key = (version: string) => {
     const aligned = /^(.+)[.-]tsrs(\d+)$/.exec(version)
-    return aligned === null
-      ? { scheme: 0, version: /^(\d+\.\d+\.\d+)-ts/.exec(version)?.[1] ?? "0.0.0", build: 0 }
-      : { scheme: 1, version: aligned[1]!, build: Number(aligned[2]) }
+    if (aligned !== null) return { scheme: 1, version: aligned[1]!, build: Number(aligned[2]) }
+    const crate = /^(\d+\.\d+\.\d+)-ts/.exec(version)
+    return crate !== null || /^0\./.test(version)
+      ? { scheme: 0, version: crate?.[1] ?? "0.0.0", build: 0 }
+      : { scheme: 2, version, build: 0 }
   }
   const a = key(left)
   const b = key(right)
@@ -1165,7 +1178,8 @@ const resolveTsrsComponent = Effect.fnUntraced(function*(
   const parsed = parseTsrsNpmVersion(npmVersion)
   if (parsed === undefined) {
     return yield* new UpstreamManifestError({
-      reason: `tsrs ${npmVersion} is not a <version>-ts<TypeScript version> or <TypeScript version>.tsrs<N> release`
+      reason: `tsrs ${npmVersion} is not a <version>-ts<TypeScript version>, <TypeScript version>.tsrs<N> or ` +
+        "<TypeScript major.minor>.<patch>[-beta.<N>|-rc.<N>] release"
     })
   }
   const gitHead = yield* resolveRemoteTag(repositoryRoot, tsrsRepository, parsed.tag)
@@ -1176,9 +1190,13 @@ const resolveTsrsComponent = Effect.fnUntraced(function*(
       reason: `tsrs ${parsed.tag} (${gitHead}) has no [workspace.metadata.typescript] version and commit`
     })
   }
-  if (typescript.version !== parsed.typescriptVersion) {
+  const expected = "typescriptVersion" in parsed ? parsed.typescriptVersion : `${parsed.typescriptLine}.x`
+  const ported = "typescriptVersion" in parsed
+    ? typescript.version === parsed.typescriptVersion
+    : typescript.version.startsWith(`${parsed.typescriptLine}.`)
+  if (!ported) {
     return yield* new UpstreamManifestError({
-      reason: `tsrs@${npmVersion} ports TypeScript ${parsed.typescriptVersion}, but ${parsed.tag} declares ${typescript.version}`
+      reason: `tsrs@${npmVersion} ports TypeScript ${expected}, but ${parsed.tag} declares ${typescript.version}`
     })
   }
   return { npmVersion, gitHead, typescript }

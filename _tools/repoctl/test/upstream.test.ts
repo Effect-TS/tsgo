@@ -717,6 +717,11 @@ test("maps tsrs npm releases to their GitHub tag and ported TypeScript", () => {
     tag: "v7.1.0-dev.20261116.1.tsrs3",
     typescriptVersion: "7.1.0-dev.20261116.1"
   })
+  // Since 7.1.0-rc.1: TypeScript's major and minor, tsrs's own patch and prerelease number.
+  assert.deepEqual(parseTsrsNpmVersion("7.1.0-rc.1"), { tag: "v7.1.0-rc.1", typescriptLine: "7.1" })
+  assert.deepEqual(parseTsrsNpmVersion("7.1.2"), { tag: "v7.1.2", typescriptLine: "7.1" })
+  assert.deepEqual(parseTsrsNpmVersion("7.2.0-beta.1"), { tag: "v7.2.0-beta.1", typescriptLine: "7.2" })
+  assert.equal(parseTsrsNpmVersion("7.1.0-dev.20261202.1"), undefined)
   assert.equal(parseTsrsNpmVersion("7.1.0-beta.tsrs"), undefined)
   assert.equal(parseTsrsNpmVersion("0.0.0-snapshot-20240905062806"), undefined)
   assert.equal(parseTsrsNpmVersion("0.18.0"), undefined)
@@ -891,7 +896,18 @@ test("formats an Oxlint configuration schema", () => {
 })
 
 test("orders tsrs versions by the TypeScript they port, the scheme and the build number", () => {
-  const versions = ["7.1.0-beta.tsrs10", "0.25.0-ts7.1.0-beta", "7.1.0-tsrs1", "7.1.0-beta.tsrs2", "0.18.0-ts7.1.0-dev.20260929", "0.20.0-ts7.1.0-beta"]
+  const versions = [
+    "7.1.1",
+    "7.1.0-beta.tsrs10",
+    "0.25.0-ts7.1.0-beta",
+    "7.1.0-rc.10",
+    "7.1.0-tsrs1",
+    "7.1.0",
+    "7.1.0-beta.tsrs2",
+    "0.18.0-ts7.1.0-dev.20260929",
+    "7.1.0-rc.2",
+    "0.20.0-ts7.1.0-beta"
+  ]
   // Semver puts tsrs10 below tsrs2 (a textual prerelease identifier).
   assert.deepEqual([...versions].sort(compareTsrsVersions), [
     "0.18.0-ts7.1.0-dev.20260929",
@@ -899,6 +915,11 @@ test("orders tsrs versions by the TypeScript they port, the scheme and the build
     "0.25.0-ts7.1.0-beta",
     "7.1.0-beta.tsrs2",
     "7.1.0-beta.tsrs10",
-    "7.1.0-tsrs1"
+    "7.1.0-tsrs1",
+    // Its own patch and prerelease number (since 7.1.0-rc.1): after the build-numbered ones, in semver order.
+    "7.1.0-rc.2",
+    "7.1.0-rc.10",
+    "7.1.0",
+    "7.1.1"
   ])
 })
