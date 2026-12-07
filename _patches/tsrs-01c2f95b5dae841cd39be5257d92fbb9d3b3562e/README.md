@@ -7,4 +7,4 @@
 `_packages/tsgo/upstream.json` has this gitHead (delete the folder with that tsrs).
 
 These are the `_patches/tsrs/` patches as they were before the bump to tsrs 7.1.0-rc.1, which changed the
-context of 001, 009, 015, 021 and 150.
+context of 001, 009, 015, 021 and 150. 110 adds `Checker::get_members`, which that bump made the Effect crates call.
