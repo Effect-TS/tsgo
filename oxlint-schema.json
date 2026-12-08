@@ -819,6 +819,62 @@
         }
       ]
     },
+    "AsteriskPrefixOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AsteriskPrefixTags"
+            }
+          ],
+          "description": "Override the default for a tag (without `@`) or the block's `*description`.",
+          "markdownDescription": "Override the default for a tag (without `@`) or the block's `*description`."
+        }
+      },
+      "type": "object"
+    },
+    "AsteriskPrefixStyle": {
+      "enum": [
+        "always",
+        "never",
+        "any"
+      ],
+      "type": "string"
+    },
+    "AsteriskPrefixTags": {
+      "additionalProperties": false,
+      "properties": {
+        "always": {
+          "default": [],
+          "description": "Require an asterisk on the lines of these tags.",
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Require an asterisk on the lines of these tags.",
+          "type": "array"
+        },
+        "any": {
+          "default": [],
+          "description": "Allow either style on the lines of these tags.",
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Allow either style on the lines of these tags.",
+          "type": "array"
+        },
+        "never": {
+          "default": [],
+          "description": "Forbid an asterisk on the lines of these tags.",
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Forbid an asterisk on the lines of these tags.",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "AutocompleteValidConfig": {
       "additionalProperties": false,
       "properties": {
@@ -3981,6 +4037,26 @@
         "jsdoc/implements-on-classes": {
           "$ref": "#/definitions/RuleNoConfig"
         },
+        "jsdoc/no-bad-blocks": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleNoConfig"
+            },
+            {
+              "items": [
+                {
+                  "$ref": "#/definitions/AllowWarnDeny"
+                },
+                {
+                  "$ref": "#/definitions/NoBadBlocksConfig"
+                }
+              ],
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          ]
+        },
         "jsdoc/no-blank-blocks": {
           "anyOf": [
             {
@@ -4016,6 +4092,52 @@
                 }
               ],
               "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          ]
+        },
+        "jsdoc/require-asterisk-prefix": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleNoConfig"
+            },
+            {
+              "items": [
+                {
+                  "$ref": "#/definitions/AllowWarnDeny"
+                },
+                {
+                  "$ref": "#/definitions/AsteriskPrefixStyle"
+                },
+                {
+                  "$ref": "#/definitions/AsteriskPrefixOptions"
+                }
+              ],
+              "maxItems": 3,
+              "minItems": 2,
+              "type": "array"
+            }
+          ]
+        },
+        "jsdoc/require-hyphen-before-param-description": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleNoConfig"
+            },
+            {
+              "items": [
+                {
+                  "$ref": "#/definitions/AllowWarnDeny"
+                },
+                {
+                  "$ref": "#/definitions/AlwaysNever"
+                },
+                {
+                  "$ref": "#/definitions/HyphenTagOptions"
+                }
+              ],
+              "maxItems": 3,
               "minItems": 2,
               "type": "array"
             }
@@ -12183,6 +12305,40 @@
       },
       "type": "object"
     },
+    "HyphenTagKeyword": {
+      "enum": [
+        "any"
+      ],
+      "type": "string"
+    },
+    "HyphenTagOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HyphenTags"
+            }
+          ],
+          "description": "Map tag names to `\"always\"` or `\"never\"`. Use `\"*\"` as a fallback for other tags.",
+          "markdownDescription": "Map tag names to `\"always\"` or `\"never\"`. Use `\"*\"` as a fallback for other tags."
+        }
+      },
+      "type": "object"
+    },
+    "HyphenTags": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/definitions/AlwaysNever"
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/definitions/HyphenTagKeyword"
+        }
+      ]
+    },
     "IdDenylist": {
       "additionalItems": {
         "type": "string"
@@ -14257,6 +14413,40 @@
           "default": false,
           "description": "Determines if developer-created components are checked.",
           "markdownDescription": "Determines if developer-created components are checked.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "NoBadBlocksConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "ignore": {
+          "default": [
+            "ts-check",
+            "ts-expect-error",
+            "ts-ignore",
+            "ts-nocheck",
+            "license",
+            "license-end",
+            "licstart",
+            "licend",
+            "source",
+            "__PURE__",
+            "__NO_SIDE_EFFECTS__",
+            "vite-ignore"
+          ],
+          "description": "Tags which exempt a block from this rule. By default TypeScript directives,\nlicense tags, and bundler/Vite annotations are ignored.",
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Tags which exempt a block from this rule. By default TypeScript directives,\nlicense tags, and bundler/Vite annotations are ignored.",
+          "type": "array"
+        },
+        "preventAllMultiAsteriskBlocks": {
+          "default": false,
+          "description": "Also report comments with three or more opening asterisks that contain no tags.",
+          "markdownDescription": "Also report comments with three or more opening asterisks that contain no tags.",
           "type": "boolean"
         }
       },
@@ -18946,6 +19136,21 @@
       },
       "type": "object"
     },
+    "RequireAsteriskPrefixConfig": {
+      "description": "The default prefix style and optional overrides for individual tags.",
+      "items": [
+        {
+          "$ref": "#/definitions/AsteriskPrefixStyle"
+        },
+        {
+          "$ref": "#/definitions/AsteriskPrefixOptions"
+        }
+      ],
+      "markdownDescription": "The default prefix style and optional overrides for individual tags.",
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
     "RequireDescription": {
       "enum": [
         "allow-with-description"
@@ -18986,6 +19191,21 @@
       },
       "type": "object"
     },
+    "RequireHyphenBeforeParamDescriptionConfig": {
+      "description": "The first option controls hyphens for parameter descriptions (default: `\"always\"`).\nThe second configures additional tags.",
+      "items": [
+        {
+          "$ref": "#/definitions/AlwaysNever"
+        },
+        {
+          "$ref": "#/definitions/HyphenTagOptions"
+        }
+      ],
+      "markdownDescription": "The first option controls hyphens for parameter descriptions (default: `\"always\"`).\nThe second configures additional tags.",
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
     "RequireMockTypeParametersConfig": {
       "additionalProperties": false,
       "properties": {
@@ -19002,9 +19222,9 @@
       "additionalProperties": false,
       "properties": {
         "checkConstructors": {
-          "default": false,
-          "description": "Whether to check constructor methods.",
-          "markdownDescription": "Whether to check constructor methods.",
+          "default": true,
+          "description": "Whether to check constructor methods. Defaults to `true`.",
+          "markdownDescription": "Whether to check constructor methods. Defaults to `true`.",
           "type": "boolean"
         },
         "checkDestructured": {
@@ -19020,9 +19240,9 @@
           "type": "boolean"
         },
         "checkGetters": {
-          "default": true,
-          "description": "Whether to check getter methods.",
-          "markdownDescription": "Whether to check getter methods.",
+          "default": false,
+          "description": "Whether to check getter methods. Defaults to `false`.",
+          "markdownDescription": "Whether to check getter methods. Defaults to `false`.",
           "type": "boolean"
         },
         "checkRestProperty": {
@@ -19032,9 +19252,9 @@
           "type": "boolean"
         },
         "checkSetters": {
-          "default": true,
-          "description": "Whether to check setter methods.",
-          "markdownDescription": "Whether to check setter methods.",
+          "default": false,
+          "description": "Whether to check setter methods. Defaults to `false`.",
+          "markdownDescription": "Whether to check setter methods. Defaults to `false`.",
           "type": "boolean"
         },
         "checkTypesPattern": {
