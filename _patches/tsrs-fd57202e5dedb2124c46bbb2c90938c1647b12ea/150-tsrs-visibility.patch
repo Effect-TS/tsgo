@@ -24,7 +24,7 @@ fields this patch widened (`get_property_of_type`, `is_type_assignable_to`, `get
 `get_mapped_type_modifiers`, `IndexInfo::value_type`, ...); of those, only `Checker::non_primitive_type`,
 `IndexInfo::key_type` and `IndexInfo::is_readonly` still need it.
 diff --git a/crates/tsrs_ast/src/generated.rs b/crates/tsrs_ast/src/generated.rs
-index 908b8dd..95cb359 100644
+index 908b8dd91..95cb359e5 100644
 --- a/crates/tsrs_ast/src/generated.rs
 +++ b/crates/tsrs_ast/src/generated.rs
 @@ -119,7 +119,7 @@ impl ClassLikeBase {
@@ -37,7 +37,7 @@ index 908b8dd..95cb359 100644
      }
      #[inline]
 diff --git a/crates/tsrs_checker/src/checker.rs b/crates/tsrs_checker/src/checker.rs
-index c7bd372..7a93b83 100644
+index c7bd3723b..7a93b8345 100644
 --- a/crates/tsrs_checker/src/checker.rs
 +++ b/crates/tsrs_checker/src/checker.rs
 @@ -684,7 +684,7 @@ pub struct InferencePriority(InferencePriorityRepr);
@@ -139,7 +139,7 @@ index c7bd372..7a93b83 100644
      pub(crate) active_type_mappers_caches: Vec<PackedMap<CacheHashKey, P<Type>>>,
      // Mappers and inference contexts `getConditionalType` made, recycled when it returns (notes/mem-recycle.md).
 diff --git a/crates/tsrs_checker/src/checker_07.rs b/crates/tsrs_checker/src/checker_07.rs
-index ec4b9c1..9d39612 100644
+index ec4b9c1ae..9d3961217 100644
 --- a/crates/tsrs_checker/src/checker_07.rs
 +++ b/crates/tsrs_checker/src/checker_07.rs
 @@ -1743,7 +1743,7 @@ impl Checker {
@@ -152,7 +152,7 @@ index ec4b9c1..9d39612 100644
          // Properties with a 'readonly' modifier
          // Variables declared with 'const'
 diff --git a/crates/tsrs_checker/src/checker_15.rs b/crates/tsrs_checker/src/checker_15.rs
-index 39d39b1..6357c3c 100644
+index 39d39b1cd..6357c3c06 100644
 --- a/crates/tsrs_checker/src/checker_15.rs
 +++ b/crates/tsrs_checker/src/checker_15.rs
 @@ -1405,12 +1405,7 @@ impl Checker {
@@ -170,7 +170,7 @@ index 39d39b1..6357c3c 100644
      }
  
 diff --git a/crates/tsrs_checker/src/evaluator.rs b/crates/tsrs_checker/src/evaluator.rs
-index dfc80e8..7eb345f 100644
+index dfc80e862..7eb345fae 100644
 --- a/crates/tsrs_checker/src/evaluator.rs
 +++ b/crates/tsrs_checker/src/evaluator.rs
 @@ -6,11 +6,11 @@ use crate::*;
@@ -197,7 +197,7 @@ index dfc80e8..7eb345f 100644
      evaluate_entity: Evaluator<H>,
      outer_expressions_to_skip: ast::OuterExpressionKinds,
 diff --git a/crates/tsrs_checker/src/exports.rs b/crates/tsrs_checker/src/exports.rs
-index 3eae8de..5ffbfdc 100644
+index 3eae8de9b..5ffbfdc71 100644
 --- a/crates/tsrs_checker/src/exports.rs
 +++ b/crates/tsrs_checker/src/exports.rs
 @@ -37,6 +37,11 @@ impl Checker {
@@ -228,7 +228,7 @@ index 3eae8de..5ffbfdc 100644
      pub fn get_type_from_type_node_exported(&mut self, node: P<Node>) -> P<Type> {
          self.get_type_from_type_node(node)
 diff --git a/crates/tsrs_checker/src/lib.rs b/crates/tsrs_checker/src/lib.rs
-index 6ffc87a..19ee70b 100644
+index 6ffc87a7f..19ee70b85 100644
 --- a/crates/tsrs_checker/src/lib.rs
 +++ b/crates/tsrs_checker/src/lib.rs
 @@ -192,14 +192,12 @@ pub use nodebuilder::{new_node_builder, new_node_builder_ex};
@@ -250,7 +250,7 @@ index 6ffc87a..19ee70b 100644
  // effect-tsgo: Go exports ForEachYieldExpression (typeparser.ExecutionFlow calls it).
  pub use utilities::for_each_yield_expression;
 diff --git a/crates/tsrs_checker/src/links.rs b/crates/tsrs_checker/src/links.rs
-index 5454638..9878b40 100644
+index 5454638d9..9878b40dd 100644
 --- a/crates/tsrs_checker/src/links.rs
 +++ b/crates/tsrs_checker/src/links.rs
 @@ -91,7 +91,7 @@ impl<K: 'static, V: 'static> LinkStore<K, V> {
@@ -272,7 +272,7 @@ index 5454638..9878b40 100644
          if let Some(key) = dense_link_key(id) {
              self.block_store.try_get(key)
 diff --git a/crates/tsrs_checker/src/mapper.rs b/crates/tsrs_checker/src/mapper.rs
-index 499e398..8e026bf 100644
+index 499e39853..8e026bfb8 100644
 --- a/crates/tsrs_checker/src/mapper.rs
 +++ b/crates/tsrs_checker/src/mapper.rs
 @@ -292,7 +292,7 @@ impl TypeMapper {
@@ -306,7 +306,7 @@ index 499e398..8e026bf 100644
          return new_simple_type_mapper(sources[0], targets[0]);
      }
 diff --git a/crates/tsrs_checker/src/relater_1.rs b/crates/tsrs_checker/src/relater_1.rs
-index 974f4ef..74b7734 100644
+index 974f4ef06..74b773427 100644
 --- a/crates/tsrs_checker/src/relater_1.rs
 +++ b/crates/tsrs_checker/src/relater_1.rs
 @@ -3768,10 +3768,7 @@ impl Checker {
@@ -322,7 +322,7 @@ index 974f4ef..74b7734 100644
              return Some(self.get_type_of_symbol(this_parameter));
          }
 diff --git a/crates/tsrs_checker/src/services.rs b/crates/tsrs_checker/src/services.rs
-index 15dc8bd..a2aeef0 100644
+index d65b76342..76e078026 100644
 --- a/crates/tsrs_checker/src/services.rs
 +++ b/crates/tsrs_checker/src/services.rs
 @@ -147,6 +147,44 @@ impl Checker {
@@ -371,7 +371,7 @@ index 15dc8bd..a2aeef0 100644
      pub fn is_valid_property_access_exported(
          &mut self,
 diff --git a/crates/tsrs_checker/src/types.rs b/crates/tsrs_checker/src/types.rs
-index f5b2cd2..71dd84c 100644
+index f5b2cd289..1ea979869 100644
 --- a/crates/tsrs_checker/src/types.rs
 +++ b/crates/tsrs_checker/src/types.rs
 @@ -286,7 +286,7 @@ pub struct SignatureId(pub u32);
@@ -455,7 +455,7 @@ index f5b2cd2..71dd84c 100644
          self.resolved.get().map_or(&[], |r| r.count_or_index_infos.index_infos())
      }
      #[inline]
-@@ -2224,11 +2224,11 @@ impl StructuredType {
+@@ -2224,15 +2224,23 @@ impl StructuredType {
          self.resolved_for_write().count_or_index_infos.set_index_infos(index_infos);
      }
      #[inline]
@@ -469,7 +469,19 @@ index f5b2cd2..71dd84c 100644
          &self.signatures()[self.call_signature_count()..]
      }
  }
-@@ -2292,7 +2292,7 @@ embeds!(ObjectType, structured_type, StructuredType);
+ 
++// effect-tsgo patch 150 (tsrs-only): `Checker::get_members` as in later tsrs (Go's `StructuredType.getMembers`), which
++// read members through a lazy member layout. This tsrs has no layouts, so the resolved table is the member table.
++impl Checker {
++    pub fn get_members(&mut self, t: P<Type>) -> Option<P<SymbolTable>> {
++        t.as_structured_type().members()
++    }
++}
++
+ // Except for tuple type references and reverse mapped types, all object types have an associated symbol.
+ // Possible object type instances are listed in the following.
+ 
+@@ -2292,7 +2300,7 @@ embeds!(ObjectType, structured_type, StructuredType);
  pub struct TypeReference {
      object_type: ObjectType,
      pub(crate) node: Cell<Option<P<Node>>>, // TypeReferenceNode | ArrayTypeNode | TupleTypeNode when deferred, else nil
@@ -478,7 +490,7 @@ index f5b2cd2..71dd84c 100644
  }
  embeds!(TypeReference, object_type, ObjectType);
  
-@@ -2370,7 +2370,7 @@ impl ReferenceInstantiations {
+@@ -2370,7 +2378,7 @@ impl ReferenceInstantiations {
  pub struct InterfaceType {
      type_reference: TypeReference,
      pub(crate) all_type_parameters: Cell<&'static [P<Type>]>, // Type parameters (outer + local + thisType)
@@ -487,7 +499,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) declared_call_signatures: OvCell<&'static [P<Signature>]>, // Declared call signatures
      pub(crate) declared_construct_signatures: OvCell<&'static [P<Signature>]>, // Declared construct signatures
      pub(crate) declared_index_infos: OvCell<&'static [P<IndexInfo>]>, // Declared index signatures
-@@ -2379,7 +2379,7 @@ pub struct InterfaceType {
+@@ -2379,7 +2387,7 @@ pub struct InterfaceType {
      pub(crate) resolved_base_constructor_type: OvCell<Option<P<Type>>>,
      pub(crate) declared_members: OvCell<Option<P<SymbolTable>>>, // Declared members
      pub(crate) instantiations: ReferenceInstantiations, // Map of type instantiations (Go: in ObjectType)
@@ -496,7 +508,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) declared_members_resolved: OvCell<bool>,
  }
  embeds!(InterfaceType, type_reference, TypeReference);
-@@ -2507,11 +2507,11 @@ embeds!(InstantiationExpressionType, object_type, ObjectType);
+@@ -2507,11 +2515,11 @@ embeds!(InstantiationExpressionType, object_type, ObjectType);
  #[repr(C)]
  pub struct MappedType {
      object_type: ObjectType,
@@ -513,7 +525,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) modifiers_type: OvCell<Option<P<Type>>>,
      pub(crate) resolved_apparent_type: OvCell<Option<P<Type>>>,
      pub(crate) contains_error: Cell<bool>,
-@@ -2584,7 +2584,7 @@ embeds!(EvolvingArrayType, object_type, ObjectType);
+@@ -2584,7 +2592,7 @@ embeds!(EvolvingArrayType, object_type, ObjectType);
  #[repr(C)]
  pub struct UnionOrIntersectionType {
      structured_type: StructuredType,
@@ -522,7 +534,7 @@ index f5b2cd2..71dd84c 100644
      rare: UnionOrIntersectionRareWord,
  }
  embeds!(UnionOrIntersectionType, structured_type, StructuredType);
-@@ -2738,17 +2738,17 @@ impl UnionType {
+@@ -2738,17 +2746,17 @@ impl UnionType {
          }
      }
      #[inline]
@@ -543,7 +555,7 @@ index f5b2cd2..71dd84c 100644
          self.union_rare()?.origin.get()
      }
      #[inline]
-@@ -2843,12 +2843,12 @@ impl IntersectionType {
+@@ -2843,12 +2851,12 @@ impl IntersectionType {
  #[derive(Default)]
  pub struct TypeParameter {
      constrained_type: ConstrainedType,
@@ -559,7 +571,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) distributed_type: OvCell<Option<P<Type>>>,
  }
  embeds!(TypeParameter, constrained_type, ConstrainedType);
-@@ -2877,7 +2877,7 @@ bitflags! {
+@@ -2877,7 +2885,7 @@ bitflags! {
  #[derive(Default)]
  pub struct IndexType {
      constrained_type: ConstrainedType,
@@ -568,7 +580,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) index_flags: Cell<IndexFlags>,
  }
  embeds!(IndexType, constrained_type, ConstrainedType);
-@@ -2894,8 +2894,8 @@ impl IndexType {
+@@ -2894,8 +2902,8 @@ impl IndexType {
  #[derive(Default)]
  pub struct IndexedAccessType {
      constrained_type: ConstrainedType,
@@ -579,7 +591,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) access_flags: Cell<AccessFlags>, // Only includes AccessFlags.Persistent
  }
  embeds!(IndexedAccessType, constrained_type, ConstrainedType);
-@@ -2914,8 +2914,8 @@ impl IndexedAccessType {
+@@ -2914,8 +2922,8 @@ impl IndexedAccessType {
  #[derive(Default)]
  pub struct TemplateLiteralType {
      constrained_type: ConstrainedType,
@@ -590,7 +602,7 @@ index f5b2cd2..71dd84c 100644
  }
  embeds!(TemplateLiteralType, constrained_type, ConstrainedType);
  
-@@ -2925,7 +2925,7 @@ impl TemplateLiteralType {
+@@ -2925,7 +2933,7 @@ impl TemplateLiteralType {
          self.texts.get()
      }
      #[inline]
@@ -599,7 +611,7 @@ index f5b2cd2..71dd84c 100644
          self.types.get()
      }
  }
-@@ -2933,7 +2933,7 @@ impl TemplateLiteralType {
+@@ -2933,7 +2941,7 @@ impl TemplateLiteralType {
  #[derive(Default)]
  pub struct StringMappingType {
      constrained_type: ConstrainedType,
@@ -608,7 +620,7 @@ index f5b2cd2..71dd84c 100644
  }
  embeds!(StringMappingType, constrained_type, ConstrainedType);
  
-@@ -2947,8 +2947,8 @@ impl StringMappingType {
+@@ -2947,8 +2955,8 @@ impl StringMappingType {
  #[derive(Default)]
  pub struct SubstitutionType {
      constrained_type: ConstrainedType,
@@ -619,7 +631,7 @@ index f5b2cd2..71dd84c 100644
  }
  embeds!(SubstitutionType, constrained_type, ConstrainedType);
  
-@@ -2965,7 +2965,7 @@ impl SubstitutionType {
+@@ -2965,7 +2973,7 @@ impl SubstitutionType {
  
  #[derive(Default)]
  pub struct ConditionalRoot {
@@ -628,7 +640,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) check_type: Cell<Option<P<Type>>>,
      pub(crate) extends_type: Cell<Option<P<Type>>>,
      pub(crate) is_distributive: Cell<bool>,
-@@ -2978,11 +2978,11 @@ pub struct ConditionalRoot {
+@@ -2978,11 +2986,11 @@ pub struct ConditionalRoot {
  #[derive(Default)]
  pub struct ConditionalType {
      constrained_type: ConstrainedType,
@@ -645,7 +657,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) resolved_inferred_true_type: OvCell<Option<P<Type>>>, // The `trueType` instantiated with the `combinedMapper`, if present
      pub(crate) resolved_default_constraint: OvCell<Option<P<Type>>>,
      pub(crate) resolved_constraint_of_distributive: OvCell<Option<P<Type>>>,
-@@ -3039,7 +3039,7 @@ pub struct Signature {
+@@ -3039,7 +3047,7 @@ pub struct Signature {
      pub(crate) parameters: ThinSliceCell<P<Symbol>>,
      pub resolved_return_type: OvCell<Option<P<Type>>>,
      pub(crate) target: Cell<Option<P<Signature>>>,
@@ -654,7 +666,7 @@ index f5b2cd2..71dd84c 100644
      // Type parameters, `thisParameter`, `isolatedSignatureType`, `composite` and a resolved type predicate other
      // than the checker's `noTypePredicate` live in a tail allocated on the first non-nil write.
      // `this_parameter()` / `set_this_parameter()` & co. read nil when it is absent. `resolvedTypePredicate ==
-@@ -3268,9 +3268,9 @@ impl TypePredicate {
+@@ -3268,9 +3276,9 @@ impl TypePredicate {
  
  #[derive(Default)]
  pub struct IndexInfo {
@@ -667,7 +679,7 @@ index f5b2cd2..71dd84c 100644
      pub(crate) index_symbol: Cell<Option<P<Symbol>>>, // Synthetic property symbol for this index signature
      pub(crate) components: Cell<&'static [P<Node>]>,  // ElementWithComputedPropertyName
 diff --git a/crates/tsrs_checker/src/utilities.rs b/crates/tsrs_checker/src/utilities.rs
-index ff4057f..d574408 100644
+index ff4057fd2..d57440893 100644
 --- a/crates/tsrs_checker/src/utilities.rs
 +++ b/crates/tsrs_checker/src/utilities.rs
 @@ -1429,7 +1429,7 @@ pub fn is_known_symbol(symbol: P<Symbol>) -> bool {
@@ -680,7 +692,7 @@ index ff4057f..d574408 100644
          return false;
      };
 diff --git a/crates/tsrs_core/src/stringutil/util.rs b/crates/tsrs_core/src/stringutil/util.rs
-index f18ae3c..1537b8e 100644
+index f18ae3c02..1537b8e69 100644
 --- a/crates/tsrs_core/src/stringutil/util.rs
 +++ b/crates/tsrs_core/src/stringutil/util.rs
 @@ -1,6 +1,6 @@
@@ -710,7 +722,7 @@ index f18ae3c..1537b8e 100644
      if str.len() < max_length {
          return str;
 diff --git a/crates/tsrs_ls/src/autoimport/export.rs b/crates/tsrs_ls/src/autoimport/export.rs
-index 86ff718..4ece955 100644
+index 86ff718c6..4ece95546 100644
 --- a/crates/tsrs_ls/src/autoimport/export.rs
 +++ b/crates/tsrs_ls/src/autoimport/export.rs
 @@ -21,14 +21,14 @@ pub enum ModuleID {
@@ -783,7 +795,7 @@ index 86ff718..4ece955 100644
              return &self.local_name;
          }
 diff --git a/crates/tsrs_ls/src/autoimport/fix.rs b/crates/tsrs_ls/src/autoimport/fix.rs
-index 807f810..47c775c 100644
+index 807f810bc..47c775cea 100644
 --- a/crates/tsrs_ls/src/autoimport/fix.rs
 +++ b/crates/tsrs_ls/src/autoimport/fix.rs
 @@ -38,12 +38,12 @@ pub struct NewImportBinding {
@@ -814,7 +826,7 @@ index 807f810..47c775c 100644
          export: &Export,
          for_jsx: bool,
 diff --git a/crates/tsrs_ls/src/change/tracker.rs b/crates/tsrs_ls/src/change/tracker.rs
-index a71d607..afd3e56 100644
+index a71d60767..537c1f056 100644
 --- a/crates/tsrs_ls/src/change/tracker.rs
 +++ b/crates/tsrs_ls/src/change/tracker.rs
 @@ -23,10 +23,10 @@ use crate::spanmap::{self, Feature};
@@ -964,7 +976,7 @@ index a71d607..afd3e56 100644
          source_file: P<SourceFile>,
          insert: &[P<Node>],
 diff --git a/crates/tsrs_ls/src/change/trackerimpl.rs b/crates/tsrs_ls/src/change/trackerimpl.rs
-index 575373b..adf0438 100644
+index 575373b81..adf043828 100644
 --- a/crates/tsrs_ls/src/change/trackerimpl.rs
 +++ b/crates/tsrs_ls/src/change/trackerimpl.rs
 @@ -311,7 +311,7 @@ impl Tracker {
@@ -977,7 +989,7 @@ index 575373b..adf0438 100644
          source_file: P<SourceFile>,
          start_node: P<Node>,
 diff --git a/crates/tsrs_ls/src/codeactions.rs b/crates/tsrs_ls/src/codeactions.rs
-index 393311b..faf128f 100644
+index 393311b05..faf128fe7 100644
 --- a/crates/tsrs_ls/src/codeactions.rs
 +++ b/crates/tsrs_ls/src/codeactions.rs
 @@ -16,10 +16,10 @@ use crate::spanmap::Feature;
@@ -1025,7 +1037,7 @@ index 393311b..faf128f 100644
  }
  
 diff --git a/crates/tsrs_ls/src/languageservice.rs b/crates/tsrs_ls/src/languageservice.rs
-index 467db16..a732f62 100644
+index f6cf89186..283c9c19e 100644
 --- a/crates/tsrs_ls/src/languageservice.rs
 +++ b/crates/tsrs_ls/src/languageservice.rs
 @@ -67,7 +67,7 @@ impl LanguageService {
@@ -1038,7 +1050,7 @@ index 467db16..a732f62 100644
      }
  
 diff --git a/crates/tsrs_ls/src/lsconv/converters.rs b/crates/tsrs_ls/src/lsconv/converters.rs
-index 7ebfe58..e2d95ec 100644
+index 7ebfe588c..e2d95ecbc 100644
 --- a/crates/tsrs_ls/src/lsconv/converters.rs
 +++ b/crates/tsrs_ls/src/lsconv/converters.rs
 @@ -157,7 +157,7 @@ impl Converters {
@@ -1060,7 +1072,7 @@ index 7ebfe58..e2d95ec 100644
          script: &dyn Script,
          text_range: lsproto::Range,
 diff --git a/crates/tsrs_lsp/src/lib.rs b/crates/tsrs_lsp/src/lib.rs
-index 62a1b4e..5726959 100644
+index 62a1b4e2a..5726959c7 100644
 --- a/crates/tsrs_lsp/src/lib.rs
 +++ b/crates/tsrs_lsp/src/lib.rs
 @@ -9,6 +9,15 @@ pub mod server;
@@ -1080,7 +1092,7 @@ index 62a1b4e..5726959 100644
      NpmInstallFunc, Reader, Server, ServerOptions, SpawnFunc, Writer, new_server, to_reader,
      to_writer,
 diff --git a/crates/tsrs_lsproto/src/lsp_generated.rs b/crates/tsrs_lsproto/src/lsp_generated.rs
-index 442add5..0ebd102 100644
+index 407c1f888..7ac9e3aab 100644
 --- a/crates/tsrs_lsproto/src/lsp_generated.rs
 +++ b/crates/tsrs_lsproto/src/lsp_generated.rs
 @@ -3210,7 +3210,7 @@ impl Json for InlineValueRegistrationOptions {
@@ -1860,7 +1872,7 @@ index 442add5..0ebd102 100644
  
  impl Json for BooleanOrClientSemanticTokensRequestFullDelta {
 diff --git a/crates/tsrs_project/src/projectcollection.rs b/crates/tsrs_project/src/projectcollection.rs
-index d457684..7c3b6ed 100644
+index d5f5d3742..d46a63cc8 100644
 --- a/crates/tsrs_project/src/projectcollection.rs
 +++ b/crates/tsrs_project/src/projectcollection.rs
 @@ -113,7 +113,7 @@ impl ProjectCollection {
@@ -1873,7 +1885,7 @@ index d457684..7c3b6ed 100644
          self.fill_configured_projects(&mut projects);
          projects
 diff --git a/crates/tsrs_tsoptions/src/errors.rs b/crates/tsrs_tsoptions/src/errors.rs
-index b184808..7a2f0fe 100644
+index b1848088f..7a2f0fea2 100644
 --- a/crates/tsrs_tsoptions/src/errors.rs
 +++ b/crates/tsrs_tsoptions/src/errors.rs
 @@ -143,7 +143,7 @@ pub fn create_diagnostic_for_node_in_source_file(

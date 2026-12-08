@@ -8,3 +8,6 @@
 
 `180-lint-type-check-severity.patch` is only here: it backports oxc-project/tsrs#959, which tsrs 7.1.0-beta.tsrs3
 carries and this commit lacks.
+
+150 also adds `Checker::get_members` (tsrs-only), which tsrs 7.1.0-rc.1 has for its lazy member layouts: this tsrs
+has no layouts, so it returns the resolved member table.
