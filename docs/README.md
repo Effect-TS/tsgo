@@ -20,7 +20,7 @@ This will patch Oxlint to use the Effect TypeScript-Go integration after any pac
 
 ## LSP diagnostics
 
-When you have the Effect LSP enabled as well, we recommend setting `diagnostics` to `false` in the LSP plugin settings so that Effect diagnostics are reported only by Oxlint and do not appear twice:
+When you have the Effect LSP enabled as well, we recommend setting `diagnostics` to `false` in the LSP plugin settings so that Effect diagnostics are reported only by Oxlint and do not appear twice. This also applies to Oxlint's type check (`--type-check`, or `typeCheck: true` in Vite+) on tsrs: it reports the plugin's diagnostics as `typescript(TS377xxx)` diagnostics, and with `diagnostics` left on every Effect rule runs twice, once for the type check and once for the `effecttsgo/*` rule:
 
 ```jsonc
 {

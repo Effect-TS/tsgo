@@ -20,14 +20,12 @@ mod lint;
 
 /// Rust-only: Go's `init()`s of the hook packages `cmd/tsc/main.go` imports, in import order.
 ///
-/// `--lint` stands for the patched tsgolint, which imports none of them: only `etsoxlintrunner`, whose `init()`
-/// `lint::register` runs. With the checker hooks registered, every file checked during linting would run all Effect
-/// rules a second time from the after-check callback and add their diagnostics to the checker's diagnostics of the
-/// file, which tsgolint does not do.
+/// They are registered for `--lint` too: Oxlint's type check (`--type-check`, `typeCheck: true`) reports the
+/// checker's diagnostics of each file, which then carry the Effect diagnostics of the tsconfig plugin, as `tsc` does.
+/// The Effect rules run in the after-check callback only when the plugin enables its diagnostics; projects that
+/// enable the `effecttsgo/*` Oxlint rules set `"diagnostics": false` in the plugin (docs/README.md) so they do not
+/// run twice.
 fn register_hooks() {
-    if std::env::args_os().nth(1).is_some_and(|arg| arg == "--lint") {
-        return;
-    }
     ets_etscheckerhooks::init();
     ets_etsexecutehooks::init();
     ets_etslshooks::init();
