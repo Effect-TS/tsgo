@@ -25,4 +25,4 @@ compatibility matrix.
 An Oxlint release these patches no longer fit gets a `_patches/oxlint-<gitHead>/` folder (the gitHead of its
 `components.oxlint` entry): the same patch files rebased on that commit, applied instead of `_patches/oxlint/` when
 that commit is set up, as for `_patches/tsrs-<gitHead>/`. `repoctl check` fails when such a folder lacks a patch file of
-`_patches/oxlint/` or names no recorded Oxlint commit. Oxlint 1.96.0 removed `TsGoLintState::new`, so it has one.
+`_patches/oxlint/` or names no recorded Oxlint commit. Oxlint 1.96.0 removed `TsGoLintState::new`, so it and every later release in the matrix (1.97.0) have one.
