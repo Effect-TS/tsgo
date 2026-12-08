@@ -1099,26 +1099,36 @@ const resolveTsgolintComponent = Effect.fnUntraced(function*(
   }
 })
 
-// npm `tsrs` versions are either `<crate version>-ts<TypeScript version>`, tagged `v<crate version>`, or (since
+// npm `tsrs` versions are either `<crate version>-ts<TypeScript version>`, tagged `v<crate version>`, (since
 // 7.1.0-beta.tsrs2, the scheme vite-plus pins) `<TypeScript version>.tsrs<N>` / `<TypeScript version>-tsrs<N>`,
-// tagged `v<npm version>`.
-export const parseTsrsNpmVersion = (npmVersion: string) => {
+// tagged `v<npm version>`, or (since 7.1.0-rc.1) a plain semver version tagged `v<npm version>` that no longer
+// spells out the TypeScript it ports (7.1.0-rc.1 ports 7.1.1-rc): its Cargo.toml metadata is the only source. The
+// crate releases never left 0.x, so a plain 0.x version (or a 0.0.0 snapshot) is not a release.
+export const parseTsrsNpmVersion = (npmVersion: string): { tag: string; typescriptVersion?: string } | undefined => {
   const crate = /^(\d+\.\d+\.\d+)-ts(\d.*)$/.exec(npmVersion)
   if (crate !== null) return { tag: `v${crate[1]!}`, typescriptVersion: crate[2]! }
   const typescript = /^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+?)?)[.-]tsrs\d+$/.exec(npmVersion)
-  return typescript === null ? undefined : { tag: `v${npmVersion}`, typescriptVersion: typescript[1]! }
+  if (typescript !== null) return { tag: `v${npmVersion}`, typescriptVersion: typescript[1]! }
+  if (/^[1-9]\d*\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?$/.test(npmVersion) && !/[.-]tsrs/.test(npmVersion)) {
+    return { tag: `v${npmVersion}` }
+  }
+  return undefined
 }
 
 // Orders tsrs npm versions oldest first. Plain semver misorders them: the build number of `7.1.0-beta.tsrs10` is a
 // textual prerelease identifier, below `tsrs2`, and `7.1.0-dev.<date>` sorts above `7.1.0-beta`. The older
 // `<crate>-ts<TypeScript>` releases order by their crate version; the TypeScript-aligned ones (tsrs#973) come after
-// them and order by the TypeScript version they port, then the build number.
+// them and order by the TypeScript version they port, then the build number. Plain semver releases (7.1.0-rc.1)
+// order among the aligned ones by their own version: 7.1.0-beta.tsrs9 < 7.1.0-rc.1 < 7.1.0-rc.2.
 export const compareTsrsVersions = (left: string, right: string) => {
   const key = (version: string) => {
     const aligned = /^(.+)[.-]tsrs(\d+)$/.exec(version)
-    return aligned === null
-      ? { scheme: 0, version: /^(\d+\.\d+\.\d+)-ts/.exec(version)?.[1] ?? "0.0.0", build: 0 }
-      : { scheme: 1, version: aligned[1]!, build: Number(aligned[2]) }
+    if (aligned !== null) return { scheme: 1, version: aligned[1]!, build: Number(aligned[2]) }
+    const crate = /^(\d+\.\d+\.\d+)-ts/.exec(version)
+    if (crate !== null) return { scheme: 0, version: crate[1]!, build: 0 }
+    return parseTsrsNpmVersion(version) === undefined
+      ? { scheme: 0, version: "0.0.0", build: 0 }
+      : { scheme: 1, version, build: 0 }
   }
   const a = key(left)
   const b = key(right)
@@ -1165,7 +1175,7 @@ const resolveTsrsComponent = Effect.fnUntraced(function*(
   const parsed = parseTsrsNpmVersion(npmVersion)
   if (parsed === undefined) {
     return yield* new UpstreamManifestError({
-      reason: `tsrs ${npmVersion} is not a <version>-ts<TypeScript version> or <TypeScript version>.tsrs<N> release`
+      reason: `tsrs ${npmVersion} is not a <version>-ts<TypeScript>, <TypeScript>.tsrs<N> or plain semver (major ≥ 1) release`
     })
   }
   const gitHead = yield* resolveRemoteTag(repositoryRoot, tsrsRepository, parsed.tag)
@@ -1176,7 +1186,7 @@ const resolveTsrsComponent = Effect.fnUntraced(function*(
       reason: `tsrs ${parsed.tag} (${gitHead}) has no [workspace.metadata.typescript] version and commit`
     })
   }
-  if (typescript.version !== parsed.typescriptVersion) {
+  if (parsed.typescriptVersion !== undefined && typescript.version !== parsed.typescriptVersion) {
     return yield* new UpstreamManifestError({
       reason: `tsrs@${npmVersion} ports TypeScript ${parsed.typescriptVersion}, but ${parsed.tag} declares ${typescript.version}`
     })
