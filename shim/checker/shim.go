@@ -1185,7 +1185,6 @@ const SignatureFlagsNone = checker.SignatureFlagsNone
 const SignatureFlagsPropagatingFlags = checker.SignatureFlagsPropagatingFlags
 type SignatureId = checker.SignatureId
 var SignatureKeyBase = checker.SignatureKeyBase
-var SignatureKeyCanonical = checker.SignatureKeyCanonical
 var SignatureKeyErased = checker.SignatureKeyErased
 var SignatureKeyInner = checker.SignatureKeyInner
 var SignatureKeyOuter = checker.SignatureKeyOuter

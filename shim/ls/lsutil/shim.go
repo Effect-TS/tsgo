@@ -9,6 +9,7 @@ import "github.com/microsoft/TypeScript/tsc/internal/compiler"
 import "github.com/microsoft/TypeScript/tsc/internal/core"
 import "github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 import "github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
+import "github.com/microsoft/TypeScript/tsc/internal/printer"
 import _ "unsafe"
 
 //go:linkname AssertHasRealPosition github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.AssertHasRealPosition
@@ -24,6 +25,8 @@ func DetectModuleSpecifierCaseBySort(importDeclsByGroup [][]*ast.Statement, comp
 //go:linkname DetectNamedImportOrganizationBySort github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.DetectNamedImportOrganizationBySort
 func DetectNamedImportOrganizationBySort(originalGroups []*ast.Statement, comparersToTest []func(a string, b string) int, typesToTest []lsutil.OrganizeImportsTypeOrder) (comparer func(a string, b string) int, typeOrder lsutil.OrganizeImportsTypeOrder, found bool)
 type EditorSettings = lsutil.EditorSettings
+//go:linkname EscapeString github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.EscapeString
+func EscapeString(s string, quoteChar printer.QuoteChar) string
 var FileExtensionKindModifiers = lsutil.FileExtensionKindModifiers
 //go:linkname FilterImportDeclarations github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.FilterImportDeclarations
 func FilterImportDeclarations(statements []*ast.Statement) []*ast.Statement
@@ -112,6 +115,8 @@ func PositionBelongsToNode(candidate *ast.Node, position int, file *ast.SourceFi
 func PositionIsASICandidate(pos int, context *ast.Node, file *ast.SourceFile) bool
 //go:linkname ProbablyUsesSemicolons github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.ProbablyUsesSemicolons
 func ProbablyUsesSemicolons(file *ast.SourceFile) bool
+//go:linkname QuoteCharOfLiteral github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.QuoteCharOfLiteral
+func QuoteCharOfLiteral(node *ast.StringLiteralLike) printer.QuoteChar
 type QuotePreference = lsutil.QuotePreference
 const QuotePreferenceAuto = lsutil.QuotePreferenceAuto
 const QuotePreferenceDouble = lsutil.QuotePreferenceDouble
@@ -119,6 +124,8 @@ const QuotePreferenceDouble = lsutil.QuotePreferenceDouble
 func QuotePreferenceFromString(str *ast.StringLiteral) lsutil.QuotePreference
 const QuotePreferenceSingle = lsutil.QuotePreferenceSingle
 const QuotePreferenceUnknown = lsutil.QuotePreferenceUnknown
+//go:linkname QuoteString github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.QuoteString
+func QuoteString(s string, quoteChar printer.QuoteChar) string
 //go:linkname ResolveOrganizeImportsSort github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.ResolveOrganizeImportsSort
 func ResolveOrganizeImportsSort(preferences lsutil.UserPreferences) lsutil.OrganizeImportsSort
 type ScriptElementKind = lsutil.ScriptElementKind

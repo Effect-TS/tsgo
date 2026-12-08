@@ -806,7 +806,7 @@ fn test_api_stability_early_table_computed_members_not_cached_complete() {
         for name in ["WellKnownOnly", "ColdClass"] {
             let symbol = api_stability_test_export(t, tp.checker, files["/.src/test.ts"], name);
             let declared = tp.checker.get_declared_type_of_symbol_exported(symbol);
-            if get_resolved_members_of_type_if_materialized(Some(declared)).is_some() {
+            if get_resolved_members_of_type_if_materialized(tp.checker, Some(declared)).is_some() {
                 t.fatal(format!(
                     "{name}: expected an unmaterialized member table for the early-table path"
                 ));
@@ -832,7 +832,7 @@ fn test_api_stability_early_table_computed_members_not_cached_complete() {
         for name in ["WellKnownOnly", "ColdClass"] {
             let symbol = api_stability_test_export(t, tp.checker, files["/.src/test.ts"], name);
             let declared = tp.checker.get_declared_type_of_symbol_exported(symbol);
-            if get_resolved_members_of_type_if_materialized(Some(declared)).is_none() {
+            if get_resolved_members_of_type_if_materialized(tp.checker, Some(declared)).is_none() {
                 t.fatal(format!(
                     "{name}: expected the member table to be materialized after checking"
                 ));

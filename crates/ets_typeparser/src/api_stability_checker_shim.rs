@@ -257,19 +257,23 @@ fn members_resolved(t: P<Type>) -> bool {
 }
 
 // Rust-only: checker.GetResolvedMembersOfTypeIfMaterialized (shim integration.go): the member table the checker
-// already resolved for a structured type; None when the member surface was not materialized.
+// already resolved for a structured type; None when the member surface was not materialized. Resolved class,
+// interface and reference types keep their members in a lazy member layout, so the table is read through the
+// checker's own accessor (Go's `StructuredType.getMembers`), which only instantiates the member symbols of the
+// already-resolved layout.
 #[expect(
     clippy::option_option,
     reason = "Go's (SymbolTable, bool): a resolved table may itself be nil"
 )]
 pub(crate) fn get_resolved_members_of_type_if_materialized(
+    c: &mut Checker,
     t: Option<P<Type>>,
 ) -> Option<Option<P<SymbolTable>>> {
     let t = t?;
     if !members_resolved(t) {
         return None;
     }
-    Some(t.as_structured_type().members())
+    Some(c.get_members(t))
 }
 
 // Rust-only: checker.GetResolvedSignaturesOfTypeIfMaterialized (shim integration.go): the call or construct

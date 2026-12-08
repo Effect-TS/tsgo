@@ -4,9 +4,8 @@ Port of _patches/typescript/022-ls-completions.patch (tsc/internal/ls/completion
   register_after_completion_callback}` (a `fn` in a process-wide `RwLock`; registering replaces the previous one).
 - ProvideCompletion converts the list, passes its items (a copy: Go shares the slice) through the callback, and
   replaces the items with a non-empty result (creating the list if there was none), before ensureItemData.
-
 diff --git a/crates/tsrs_ls/src/completions.rs b/crates/tsrs_ls/src/completions.rs
-index f05f07d7..455f9177 100644
+index d0586dc8..363295c7 100644
 --- a/crates/tsrs_ls/src/completions.rs
 +++ b/crates/tsrs_ls/src/completions.rs
 @@ -35,6 +35,28 @@ pub fn is_err_needs_auto_imports(err: &lsproto::Error) -> bool {
@@ -61,10 +60,10 @@ index f05f07d7..455f9177 100644
              self.filter_content_mapped_auto_imports(ctx, program, file, completion_list.as_mut());
          }
 diff --git a/crates/tsrs_ls/src/lib.rs b/crates/tsrs_ls/src/lib.rs
-index 16237065..4f479dc0 100644
+index 5e22782f..e1f3f651 100644
 --- a/crates/tsrs_ls/src/lib.rs
 +++ b/crates/tsrs_ls/src/lib.rs
-@@ -53,6 +53,7 @@ pub use codeactions::{
+@@ -54,6 +54,7 @@ pub use codeactions::{
      CodeAction, CodeFixContext, CodeFixProvider, CombinedCodeActions, RefactorProvider,
      register_code_fix_provider, register_refactor_provider,
  };
