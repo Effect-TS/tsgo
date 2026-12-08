@@ -524,7 +524,7 @@ export const decodeRecentNpmVersions = (output: string, packageName: string) =>
       const versions = [...new Set(metadata.versions)]
         .filter((version) => satisfies(version, `<=${latest}`))
         .sort(rcompare)
-        .slice(0, 3)
+        .slice(0, 2)
       return versions[0] === latest
         ? Effect.succeed(versions)
         : Effect.fail(new UpstreamManifestError({ reason: `No stable latest version found for ${packageName}` }))

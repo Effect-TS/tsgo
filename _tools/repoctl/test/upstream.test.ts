@@ -327,14 +327,14 @@ test("selects the latest npm version matching a dependency spec regardless of re
   )
 })
 
-test("retains the three newest stable npm versions through the latest tag", async() => {
+test("retains the two newest stable npm versions through the latest tag", async() => {
   const decode = (versions: Array<string>, latest: string) => Effect.runPromise(decodeRecentNpmVersions(
     JSON.stringify({ versions, "dist-tags.latest": latest }), "oxlint"
   ))
   assert.deepEqual(await decode([
     "1.8.0", "1.10.0", "1.9.0", "1.7.0", "2.0.0-beta.1", "2.0.0", "1.10.0"
-  ], "1.10.0"), ["1.10.0", "1.9.0", "1.8.0"])
-  assert.deepEqual(await decode(["0.2.0", "0.1.0"], "0.2.0"), ["0.2.0", "0.1.0"])
+  ], "1.10.0"), ["1.10.0", "1.9.0"])
+  assert.deepEqual(await decode(["0.1.0"], "0.1.0"), ["0.1.0"])
   await assert.rejects(decode([], "1.0.0"), /No stable latest version found/)
 })
 

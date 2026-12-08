@@ -117,6 +117,15 @@ test("checks the proxy's output for the Effect diagnostics", () => {
   )
   assert.match(oxlintChecks.traceRefused(result(0, "")) ?? "", /was accepted/)
 
+  const pluginDiagnostic = "x typescript(TS377001): This Effect value is neither yielded nor used in an assignment."
+  assert.equal(oxlintChecks.typeCheckReports(result(1, pluginDiagnostic)), undefined)
+  assert.match(oxlintChecks.typeCheckReports(result(0, "Found 0 warnings")) ?? "", /exit code 0, expected 1/)
+  assert.match(oxlintChecks.typeCheckReports(result(1, "x typescript(TS2304): Cannot find name")) ?? "", /no TS377001/)
+  assert.match(
+    oxlintChecks.typeCheckReports(result(1, `${pluginDiagnostic}\nx effecttsgo(floating-effect): This Effect value`)) ?? "",
+    /effecttsgo\(floating-effect\)/
+  )
+
   assert.equal(oxlintChecks.patchedTsrs(result(0, "Version 7.1.0-beta+effect-tsgo.0.71.0 (tsrs 7.1.0-beta.tsrs2)")), undefined)
   assert.match(oxlintChecks.patchedTsrs(result(0, "Version 7.1.0-beta (tsrs 7.1.0-beta.tsrs2)")) ?? "", /not the Effect-patched/)
 })
