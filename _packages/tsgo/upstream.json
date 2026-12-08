@@ -5,16 +5,16 @@
       "latest": "7.0.2",
       "rc": "7.1.1-rc",
       "beta": "7.1.0-beta",
-      "next": "7.2.0-dev.20261204.2"
+      "next": "7.2.0-dev.20261207.1"
     },
     "oxlint": {
-      "latest": "1.96.0"
+      "latest": "1.97.0"
     },
     "oxlint-tsgolint": {
       "latest": "7.0.2009"
     },
     "tsrs": {
-      "latest": "7.1.0-beta.tsrs9"
+      "latest": "7.1.0-rc.1"
     }
   },
   "components": {
@@ -31,8 +31,8 @@
         "gitHead": "75280642094620aaa7fa01077be1f456d0178655",
         "provider": "typescript"
       },
-      "7.2.0-dev.20261204.2": {
-        "gitHead": "e2be4a6d4dec8c1cf4de2789d2a1e0f09a605a96",
+      "7.2.0-dev.20261207.1": {
+        "gitHead": "7141cc0b494f07bdb0171029644c51ac451e267f",
         "provider": "typescript"
       }
     },
@@ -53,6 +53,9 @@
       },
       "1.96.0": {
         "gitHead": "0601085d91bc88dc2427cac98de5947d074a9ca7"
+      },
+      "1.97.0": {
+        "gitHead": "574b02ecbd6084c438b4b07d73afa7cae43c514c"
       }
     },
     "tsrs": {
@@ -77,11 +80,11 @@
           "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
         }
       },
-      "7.1.0-beta.tsrs9": {
-        "gitHead": "982472047384ee68363d543cdfdb4a3b9c407f95",
+      "7.1.0-rc.1": {
+        "gitHead": "5132f4ea1fa84d7c40b3321047634847a26983d2",
         "typescript": {
-          "version": "7.1.0-beta",
-          "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
+          "version": "7.1.1-rc",
+          "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
         }
       }
     }
@@ -93,6 +96,14 @@
       "dependencies": {
         "oxlint": "1.96.0",
         "tsrs": "7.1.0-beta.tsrs7"
+      }
+    },
+    {
+      "name": "oxlint@1.97.0",
+      "description": "Oxlint 1.97.0 compatibility runtime",
+      "dependencies": {
+        "oxlint": "1.97.0",
+        "oxlint-tsgolint": "7.0.2009"
       }
     },
     {
@@ -108,14 +119,6 @@
       "description": "Oxlint 1.95.0 compatibility runtime",
       "dependencies": {
         "oxlint": "1.95.0",
-        "oxlint-tsgolint": "7.0.2009"
-      }
-    },
-    {
-      "name": "oxlint@1.94.0",
-      "description": "Oxlint 1.94.0 compatibility runtime",
-      "dependencies": {
-        "oxlint": "1.94.0",
         "oxlint-tsgolint": "7.0.2009"
       }
     },

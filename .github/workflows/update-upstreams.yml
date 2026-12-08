@@ -17,7 +17,7 @@ jobs:
     if: github.repository_owner == 'Effect-TS'
     # The Go tests (internal/effecttest peaks near 8GB) need more memory than namespace-profile-linux-default (4x8).
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       checks: write
       contents: write
