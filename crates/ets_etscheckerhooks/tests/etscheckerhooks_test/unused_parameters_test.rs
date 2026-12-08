@@ -168,5 +168,9 @@ fn unused_parameter_program(
         ets_shim::compiler::new_compiler_host("/", fs, &bundled::lib_path(), None, None, None),
     );
     program_options.single_threaded = Tristate::True;
-    ets_shim::compiler::new_program(program_options)
+    ets_shim::compiler::new_program(
+        &ets_shim::core::context::Context::background(),
+        program_options,
+    )
+    .unwrap_or_else(|err| panic!("{err}"))
 }

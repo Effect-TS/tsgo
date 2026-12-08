@@ -250,7 +250,11 @@ pub(crate) fn collect_diagnostic_strings_from_content(t: &T, content: &str) -> V
     program_options.checker_diagnostic_regions = true;
     let loader_regions = Arc::new(ProgramRegions::default());
     program_options.regions = Some(Arc::clone(&loader_regions));
-    let program = ets_shim::compiler::new_program(program_options);
+    let program = ets_shim::compiler::new_program(
+        &ets_shim::core::context::Context::background(),
+        program_options,
+    )
+    .unwrap_or_else(|err| panic!("{err}"));
 
     let ctx = Context::background();
     let mut diagnostics = Vec::new();

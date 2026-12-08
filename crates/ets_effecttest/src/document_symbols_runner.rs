@@ -289,11 +289,11 @@ impl project::Client for NoopProjectClient {
         Ok(())
     }
 
-    // go test: internal/effecttest/document_symbols_runner.go:249 noopProjectClient.RegisterContentMapperExtensions 0aabe3acb283399d
-    fn register_content_mapper_extensions(
+    // go test: internal/effecttest/document_symbols_runner.go:244 noopProjectClient.RegisterContentMapperSelectors 037d2844dff59b27
+    fn register_content_mapper_selectors(
         &self,
         _ctx: &Context,
-        _extensions: Vec<String>,
+        _selectors: Vec<project::ContentMapperSelector>,
     ) -> Result<(), lsproto::Error> {
         Ok(())
     }

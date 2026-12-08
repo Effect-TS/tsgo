@@ -31,13 +31,11 @@ pub(crate) fn verify_local_baseline_inlay_hints(
         character: u32::try_from(file_content[last_line_start as usize..].len()).unwrap(),
     };
 
-    let params = lsproto::InlayHintParams {
-        text_document: lsproto::TextDocumentIdentifier {
-            uri: lsconv::file_name_to_document_uri(file_name),
-        },
-        range: lsproto::Range { start: lsproto::Position { line: 0, character: 0 }, end },
-        ..Default::default()
-    };
+    // tsrs keeps `partial_result_token` private, so the params start from `Default` (Go's zero value).
+    let mut params = lsproto::InlayHintParams::default();
+    params.text_document =
+        lsproto::TextDocumentIdentifier { uri: lsconv::file_name_to_document_uri(file_name) };
+    params.range = lsproto::Range { start: lsproto::Position { line: 0, character: 0 }, end };
 
     let (resp, result) = f.client().send_request(lsproto::TEXT_DOCUMENT_INLAY_HINT_INFO, params);
     if let Some(error) = &resp.error {

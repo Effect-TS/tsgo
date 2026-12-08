@@ -565,7 +565,11 @@ fn test_project_references_and_shared_extends() {
         ),
     );
     program_options.single_threaded = Tristate::True;
-    let program = ets_shim::compiler::new_program(program_options);
+    let program = ets_shim::compiler::new_program(
+        &ets_shim::core::context::Context::background(),
+        program_options,
+    )
+    .unwrap_or_else(|err| panic!("{err}"));
     let refs = program.get_resolved_project_references();
     assert_eq!(refs.len(), 3, "expected three resolved references, got {}", refs.len());
     for (i, ref_) in refs.iter().enumerate() {

@@ -377,7 +377,11 @@ fn new_piping_flow_rewrite_fixture(
         ets_shim::compiler::new_compiler_host("/", fs, &bundled::lib_path(), None, None, None);
     let mut program_options = ProgramOptions::new(P::new(config), host);
     program_options.single_threaded = Tristate::True;
-    let program = ets_shim::compiler::new_program(program_options);
+    let program = ets_shim::compiler::new_program(
+        &ets_shim::core::context::Context::background(),
+        program_options,
+    )
+    .unwrap_or_else(|err| panic!("{err}"));
     let ctx = Context::background();
     let mut c = program.get_type_checker(&ctx);
     let sf = program.get_source_file("/test.ts").expect("the test file");

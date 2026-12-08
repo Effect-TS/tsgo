@@ -3618,7 +3618,9 @@ impl ApiStabilityAnalysis {
             reference_subst =
                 self.extend_parameters_substitution(&empty, Some(reference), parameters, arguments);
         }
-        if let Some(members) = get_resolved_members_of_type_if_materialized(Some(reference)) {
+        if let Some(members) =
+            get_resolved_members_of_type_if_materialized(tp.checker, Some(reference))
+        {
             self.collect_resolved_member_table(tp, surface, members, owner, &empty);
         } else {
             let structured_safe =
@@ -4293,7 +4295,8 @@ impl ApiStabilityAnalysis {
             // of its own surface. A nested `typeof C` keeps the shallow boundary:
             // its declared symbol and directly exposed call and construct
             // signatures are inspected, but its static members are not expanded.
-            if let Some(members) = get_resolved_members_of_type_if_materialized(Some(t)) {
+            if let Some(members) = get_resolved_members_of_type_if_materialized(tp.checker, Some(t))
+            {
                 for name in sorted_symbol_table_keys(members) {
                     if name == "prototype" {
                         continue;
@@ -4497,7 +4500,7 @@ impl ApiStabilityAnalysis {
         owner: Option<P<Symbol>>,
         subst: &ApiStabilitySubstitution,
     ) -> bool {
-        if let Some(members) = get_resolved_members_of_type_if_materialized(Some(t)) {
+        if let Some(members) = get_resolved_members_of_type_if_materialized(tp.checker, Some(t)) {
             self.collect_resolved_member_table(tp, surface, members, owner, subst);
             return true;
         }
@@ -6010,7 +6013,7 @@ impl ApiStabilityAnalysis {
         represented: Option<P<Type>>,
         subst: &ApiStabilitySubstitution,
     ) {
-        let mut members = get_resolved_members_of_type_if_materialized(represented);
+        let mut members = get_resolved_members_of_type_if_materialized(tp.checker, represented);
         if members.is_none()
             && let Some(represented) = represented
             && let Some(symbol) = represented.symbol()

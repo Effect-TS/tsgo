@@ -20,7 +20,11 @@ pub(crate) fn new_test_program(t: &T, mut program_options: ProgramOptions) -> &'
     program_options.checker_diagnostic_regions = true;
     let loader_regions = Arc::new(ProgramRegions::default());
     program_options.regions = Some(Arc::clone(&loader_regions));
-    let program = ets_shim::compiler::new_program(program_options);
+    let program = ets_shim::compiler::new_program(
+        &ets_shim::core::context::Context::background(),
+        program_options,
+    )
+    .unwrap_or_else(|err| panic!("{err}"));
     t.cleanup(move || {
         // SAFETY: a full build from `new_program`, never the source or result of `update_program`; cleanups run
         // after the test's body returned, so its checker handles and everything it read from the program are gone
