@@ -116,7 +116,11 @@ const fixtureFiles = [
   "related-diagnostic.ts",
   "strict-boolean-expressions-duplicates.ts",
   "tsconfig.json",
-  ".oxlintrc.json"
+  ".oxlintrc.json",
+  // A project of its own whose tsconfig enables the Effect plugin's diagnostics, for `--type-check` (see
+  // oxlintChecks.typeCheckReports).
+  "type-check/tsconfig.json",
+  "type-check/floating.ts"
 ] as const
 
 const vitePlusConfig = `import { defineConfig } from "vite-plus"
@@ -143,6 +147,7 @@ export interface OxlintVerifyCheck {
 }
 
 const floatingEffect = /effecttsgo\(floating-effect\)/
+const pluginFloatingEffect = /TS377001/
 
 const excerpt = (result: ProxyResult) => {
   const output = result.output.trim()
@@ -220,6 +225,15 @@ export const oxlintChecks = {
       ? undefined
       : "the two diagnostics do not share a span"
   },
+  // `--type-check` with no Effect rule enabled in Oxlint: the type check reports the diagnostics of the tsconfig's
+  // Effect plugin, as `tsc` does (#1171).
+  typeCheckReports: (result: ProxyResult) =>
+    expectExit(result, 1) ??
+      (!pluginFloatingEffect.test(result.output)
+        ? `no TS377001 from the tsconfig plugin:\n${excerpt(result)}`
+        : floatingEffect.test(result.output)
+        ? "unexpected effecttsgo(floating-effect): no Effect rule is enabled in Oxlint"
+        : undefined),
   // A patched tsrs reports `+effect-tsgo.<version>` in its version (_patches/tsrs/021-core-version-suffix.patch).
   patchedTsrs: (result: ProxyResult) =>
     expectExit(result, 0) ??
@@ -289,6 +303,7 @@ const createProject = Effect.fnUntraced(function*(
   const fixture = path.join(repositoryRoot, "testdata", "tests", "oxlint")
   yield* fs.makeDirectory(project, { recursive: true })
   for (const file of fixtureFiles) {
+    yield* fs.makeDirectory(path.dirname(path.join(project, file)), { recursive: true })
     yield* fs.copyFile(path.join(fixture, file), path.join(project, file))
   }
   const presets = path.join(repositoryRoot, "_packages", "tsgo", "oxlint-presets", "recommended.json")
@@ -299,6 +314,10 @@ const createProject = Effect.fnUntraced(function*(
   yield* fs.writeFileString(
     path.join(project, ".oxlintrc-recommended-override.json"),
     `${JSON.stringify({ extends: [presets], rules: { "effecttsgo/floating-effect": "off" } }, null, 2)}\n`
+  )
+  yield* fs.writeFileString(
+    path.join(project, ".oxlintrc-type-check.json"),
+    `${JSON.stringify({ categories: { correctness: "off" } }, null, 2)}\n`
   )
   if (verifyCase.runner === "vp") {
     yield* fs.writeFileString(path.join(project, "vite.config.ts"), vitePlusConfig)
@@ -433,6 +452,19 @@ const runCase = Effect.fnUntraced(function*(
         oxlintChecks.reports
       )
     } else {
+      // The checker hooks run under `tsrs --lint` too, so the type check carries the tsconfig plugin's diagnostics.
+      // The patched tsgolint does not import them (yet).
+      yield* check(
+        "--type-check reports the tsconfig plugin's diagnostics",
+        run("oxlint", [
+          "--type-aware",
+          "--type-check",
+          "--config",
+          ".oxlintrc-type-check.json",
+          "type-check/floating.ts"
+        ]),
+        oxlintChecks.typeCheckReports
+      )
       // tsrs's linter has no Go profiling flags: the binding refuses them instead of passing them on.
       yield* check(
         "tsrs refuses OXLINT_TSGOLINT_TRACE",
