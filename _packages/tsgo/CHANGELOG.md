@@ -1,5 +1,13 @@
 # @effect/tsgo
 
+## 0.76.1
+
+### Patch Changes
+
+- 9b354ae: Preserve data-first calls with a union containing an empty array inferred as `never[]` when looking for pipeable opportunities. Currying these calls can make downstream array callbacks receive `never`.
+- f321658: CI: the Update Upstreams workflow accepts tsrs releases published as plain semver versions. tsrs 7.1.0-rc.1 (which ports TypeScript 7.1.1-rc) no longer spells the ported TypeScript version out in its npm version, so `repoctl upstream update` rejected it and the nightly run failed. The ported TypeScript now comes from the tag's Cargo.toml metadata, and these releases sort after the `<TypeScript>.tsrs<N>` ones (7.1.0-beta.tsrs9 < 7.1.0-rc.1). The workflow's timeout goes from 30 to 60 minutes.
+- 3c3363d: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261207.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/7141cc0b494f07bdb0171029644c51ac451e267f) commit `7141cc0b494f07bdb0171029644c51ac451e267f`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.0.2). Refresh the Oxlint configuration schema from the selected package.
+
 ## 0.76.0
 
 ### Minor Changes
