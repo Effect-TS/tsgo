@@ -1,24 +1,5 @@
 # @effect/tsgo
 
-## 0.76.2
-
-### Patch Changes
-
-- d373b03: Ship compatibility runtimes for the two newest Oxlint and Vite+ releases instead of the three newest. After the next upstream update, the oldest Oxlint and Vite+ releases are no longer supported, along with the oxlint/tsrs builds only they pinned. This cuts the release binaries from 82 to 70 with the current upstreams.
-- ea3e4ab: Report the Effect diagnostics of the tsconfig plugin again in Oxlint's type check on tsrs (`effect-tsgo vp check` from Vite+ 1.7, `--tsrs-lint`), as 0.74 did (#1171). Since 0.75.0, `tsrs --lint` skipped the Effect checker hooks, so a project relying on `typeCheck: true` and the `@effect/language-service` plugin got no Effect diagnostics and `vp check` passed:
-  
-  ```ts
-  // tsconfig.json: "plugins": [{ "name": "@effect/language-service" }]
-  // vite.config.ts: lint: { options: { typeAware: true, typeCheck: true } }
-  export const run = () => {
-    Effect.log("floating")
-    // x typescript(TS377001): This Effect value is neither yielded nor used in an assignment.
-  }
-  ```
-  
-  Projects that enable the `effecttsgo/*` Oxlint rules should keep `"diagnostics": false` in the plugin, as the Oxlint setup guide recommends, so the Effect rules do not run twice.
-- a700243: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261208.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/37bcb0e907ba5311a7f012e9d105a3fbe6da7922) commit `37bcb0e907ba5311a7f012e9d105a3fbe6da7922`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.0.2).
-
 ## 0.76.1
 
 ### Patch Changes
