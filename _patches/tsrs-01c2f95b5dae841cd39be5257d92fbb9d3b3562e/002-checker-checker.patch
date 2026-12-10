@@ -97,7 +97,7 @@ index 13c1635e..ea01496e 100644
      // Return the type-only declaration node (if any) for the given alias symbol (non-transitively)
      // checker.go:2174
      pub fn get_type_only_alias_declaration(&mut self, symbol: P<Symbol>) -> Option<P<Node>> {
-@@ -132,11 +160,14 @@ impl Checker {
+@@ -132,6 +160,7 @@ impl Checker {
      ) {
          self.ctx = Some(ctx.clone());
          let links = self.source_file_links.get(source_file);
@@ -105,14 +105,7 @@ index 13c1635e..ea01496e 100644
          if !links.type_checked.get() {
              // tsrs-only: TSRS_TRACE_UNION_REDUCTION (uniontrace.rs) prints each checker's file order.
              if crate::uniontrace::enabled() {
-                 crate::uniontrace::report_check_file(self, source_file, None);
-             }
-+            // Clear any stale relation errors before type checking.
-+            links.relation_errors.borrow_mut().clear();
-             self.run_deferred_type_argument_checks(source_file);
-             // Grammar checking
-             self.check_grammar_source_file(source_file);
-@@ -155,6 +186,8 @@ impl Checker {
+@@ -155,6 +184,8 @@ impl Checker {
              self.produce_deferred_diagnostics();
              self.reported_unreachable_nodes.clear();
              links.type_checked.set(true);
@@ -121,7 +114,7 @@ index 13c1635e..ea01496e 100644
          }
          if check_unused && !links.unused_checked.get() {
              // The unused identifiers check relies on a full type check having first been performed
-@@ -164,6 +197,10 @@ impl Checker {
+@@ -164,6 +195,10 @@ impl Checker {
              }
              links.unused_checked.set(true);
          }
