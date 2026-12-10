@@ -1,0 +1,71 @@
+==== /.src/noStaticLayerOnService_preview.ts (5 flows) ====
+
+=== Piping Flow ===
+Location: 5:29 - 7:16
+Node: Context.Service<Greeter, {\n  readonly greet: (name: string) => Effect.Effect<string>\n}>()("Greeter")
+Node Kind: KindCallExpression
+
+Subject: "Greeter"
+Subject Type: "Greeter"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Service<Greeter, {\n  readonly greet: (name: string) => Effect.Effect<string>\n}>()
+      args: (constant)
+      outType: ServiceClass<Greeter, "Greeter", { readonly greet: (name: string) => Effect<string, never, never>; }>
+
+=== Piping Flow ===
+Location: 9:16 - 9:95
+Node: Layer.succeed(this, { greet: (name: string) => Effect.succeed(`hi ${name}`) })
+Node Kind: KindCallExpression
+
+Subject: { greet: (name: string) => Effect.succeed(`hi ${name}`) }
+Subject Type: { greet: (name: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<Greeter, never, never>
+
+=== Piping Flow ===
+Location: 9:63 - 9:92
+Node: Effect.succeed(`hi ${name}`)
+Node Kind: KindCallExpression
+
+Subject: `hi ${name}`
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 13:27 - 13:109
+Node: Layer.succeed(Greeter, { greet: (name: string) => Effect.succeed(`hi ${name}`) })
+Node Kind: KindCallExpression
+
+Subject: { greet: (name: string) => Effect.succeed(`hi ${name}`) }
+Subject Type: { greet: (name: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Greeter]
+      outType: Layer<Greeter, never, never>
+
+=== Piping Flow ===
+Location: 13:77 - 13:106
+Node: Effect.succeed(`hi ${name}`)
+Node Kind: KindCallExpression
+
+Subject: `hi ${name}`
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>

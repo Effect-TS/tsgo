@@ -1,0 +1,933 @@
+==== /.src/noStaticLayerOnService.ts (64 flows) ====
+
+=== Piping Flow ===
+Location: 6:30 - 6:54
+Node: Context.Tag("Database")
+Node Kind: KindCallExpression
+
+Subject: "Database"
+Subject Type: "Database"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Tag
+      args: (constant)
+      outType: <Self, Shape>() => TagClass<Self, "Database", Shape>
+
+=== Piping Flow ===
+Location: 10:28 - 10:50
+Node: Context.Tag("Config")
+Node Kind: KindCallExpression
+
+Subject: "Config"
+Subject Type: "Config"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Tag
+      args: (constant)
+      outType: <Self, Shape>() => TagClass<Self, "Config", Shape>
+
+=== Piping Flow ===
+Location: 15:30 - 15:54
+Node: Context.Tag("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Tag
+      args: (constant)
+      outType: <Self, Shape>() => TagClass<Self, "UserRepo", Shape>
+
+=== Piping Flow ===
+Location: 19:16 - 25:4
+Node: Layer.effect(\n    this,\n    Effect.gen(function*() {\n      const db = yield* Database\n      return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n    })\n  )
+Node Kind: KindCallExpression
+
+Subject: function*() {\n      const db = yield* Database\n      return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n    }
+Subject Type: () => Generator<YieldWrap<Tag<Database, { readonly query: (sql: string) => Effect<readonly unknown[], never, never>; }>>, { findById: (id: string) => Effect<string, never, never>; }, any>
+
+Transformations (2):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<{ findById: (id: string) => Effect<string, never, never>; }, never, Database>
+  [1] kind: dataLast
+      callee: Layer.effect
+      args: [this]
+      outType: Layer<UserRepo, never, Database>
+
+=== Piping Flow ===
+Location: 23:41 - 23:74
+Node: db.query(id).pipe(Effect.as(id))
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (2):
+  [0] kind: call
+      callee: db.query
+      args: (constant)
+      outType: Effect<readonly unknown[], never, never>
+  [1] kind: pipeable
+      callee: Effect.as
+      args: [id]
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 28:16 - 28:96
+Node: Layer.succeed(this, { findById: (id: string) => Effect.succeed(`test-${id}`) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(`test-${id}`) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 28:64 - 28:93
+Node: Effect.succeed(`test-${id}`)
+Node Kind: KindCallExpression
+
+Subject: `test-${id}`
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 31:48 - 33:6
+Node: Layer.sync(UserRepo, () => ({\n    findById: (id: string) => Effect.succeed(id)\n  }))
+Node Kind: KindCallExpression
+
+Subject: () => ({\n    findById: (id: string) => Effect.succeed(id)\n  })
+Subject Type: () => { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.sync
+      args: [UserRepo]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 32:30 - 32:49
+Node: Effect.succeed(id)
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 36:28 - 42:86
+Node: Layer.effect(\n    this,\n    Effect.gen(function*() {\n      const db = yield* Database\n      return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n    })\n  ).pipe(Layer.provide(Layer.succeed(Database, { query: () => Effect.succeed([]) })))
+Node Kind: KindCallExpression
+
+Subject: function*() {\n      const db = yield* Database\n      return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n    }
+Subject Type: () => Generator<YieldWrap<Tag<Database, { readonly query: (sql: string) => Effect<readonly unknown[], never, never>; }>>, { findById: (id: string) => Effect<string, never, never>; }, any>
+
+Transformations (3):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<{ findById: (id: string) => Effect<string, never, never>; }, never, Database>
+  [1] kind: dataLast
+      callee: Layer.effect
+      args: [this]
+      outType: Layer<UserRepo, never, Database>
+  [2] kind: pipeable
+      callee: Layer.provide
+      args: [Layer.succeed(Database, { query: () => Effect.succeed([]) })]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 40:41 - 40:74
+Node: db.query(id).pipe(Effect.as(id))
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (2):
+  [0] kind: call
+      callee: db.query
+      args: (constant)
+      outType: Effect<readonly unknown[], never, never>
+  [1] kind: pipeable
+      callee: Effect.as
+      args: [id]
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 42:24 - 42:84
+Node: Layer.succeed(Database, { query: () => Effect.succeed([]) })
+Node Kind: KindCallExpression
+
+Subject: { query: () => Effect.succeed([]) }
+Subject Type: { query: () => Effect<never[], never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Database]
+      outType: Layer<Database, never, never>
+
+=== Piping Flow ===
+Location: 42:62 - 42:81
+Node: Effect.succeed([])
+Node Kind: KindCallExpression
+
+Subject: []
+Subject Type: never[]
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<never[], never, never>
+
+=== Piping Flow ===
+Location: 45:17 - 48:4
+Node: pipe(\n    Layer.succeed(this, { findById: (id: string) => Effect.succeed(id) }),\n    Layer.provide(Layer.succeed(Database, { query: () => Effect.succeed([]) }))\n  )
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (2):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+  [1] kind: pipe
+      callee: Layer.provide
+      args: [Layer.succeed(Database, { query: () => Effect.succeed([]) })]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 46:52 - 46:71
+Node: Effect.succeed(id)
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 47:19 - 47:79
+Node: Layer.succeed(Database, { query: () => Effect.succeed([]) })
+Node Kind: KindCallExpression
+
+Subject: { query: () => Effect.succeed([]) }
+Subject Type: { query: () => Effect<never[], never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Database]
+      outType: Layer<Database, never, never>
+
+=== Piping Flow ===
+Location: 47:57 - 47:76
+Node: Effect.succeed([])
+Node Kind: KindCallExpression
+
+Subject: []
+Subject Type: never[]
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<never[], never, never>
+
+=== Piping Flow ===
+Location: 51:23 - 51:78
+Node: Layer.succeed(Config, { url: "postgres://localhost" })
+Node Kind: KindCallExpression
+
+Subject: { url: "postgres://localhost" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 54:41 - 54:120
+Node: Layer.succeed(this, { findById: (id: string) => Effect.succeed(prefix + id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(prefix + id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 54:89 - 54:117
+Node: Effect.succeed(prefix + id)
+Node Kind: KindCallExpression
+
+Subject: prefix + id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 58:11 - 58:94
+Node: Layer.succeed(UserRepo, { findById: (id: string) => Effect.succeed(prefix + id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(prefix + id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [UserRepo]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 58:63 - 58:91
+Node: Effect.succeed(prefix + id)
+Node Kind: KindCallExpression
+
+Subject: prefix + id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 62:81 - 63:87
+Node: Layer.succeed(UserRepo, { findById: (id: string) => Effect.succeed(prefix + id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(prefix + id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [UserRepo]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 63:56 - 63:84
+Node: Effect.succeed(prefix + id)
+Node Kind: KindCallExpression
+
+Subject: prefix + id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 67:11 - 67:90
+Node: Layer.succeed(this, { findById: (id: string) => Effect.succeed(prefix + id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(prefix + id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 67:59 - 67:87
+Node: Effect.succeed(prefix + id)
+Node Kind: KindCallExpression
+
+Subject: prefix + id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 72:11 - 72:91
+Node: Layer.succeed(this, { findById: (id: string) => Effect.succeed(`mock-${id}`) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(`mock-${id}`) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 72:59 - 72:88
+Node: Effect.succeed(`mock-${id}`)
+Node Kind: KindCallExpression
+
+Subject: `mock-${id}`
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 76:18 - 76:61
+Node: Layer.succeed(Config, { url: "instance" })
+Node Kind: KindCallExpression
+
+Subject: { url: "instance" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 80:11 - 80:42
+Node: Layer.succeed(Config, { url })
+Node Kind: KindCallExpression
+
+Subject: { url }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 85:11 - 85:52
+Node: Layer.succeed(Config, { url: "getter" })
+Node Kind: KindCallExpression
+
+Subject: { url: "getter" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 95:19 - 95:84
+Node: Effect.succeed({ findById: (id: string) => Effect.succeed(id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<{ findById: (id: string) => Effect<string, never, never>; }, never, never>
+
+=== Piping Flow ===
+Location: 95:62 - 95:81
+Node: Effect.succeed(id)
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 98:25 - 98:69
+Node: Effect.succeed([] as ReadonlyArray<string>)
+Node Kind: KindCallExpression
+
+Subject: [] as ReadonlyArray<string>
+Subject Type: readonly string[]
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<readonly string[], never, never>
+
+=== Piping Flow ===
+Location: 102:11 - 102:65
+Node: Effect.flatMap(UserRepo, (repo) => repo.findById(id))
+Node Kind: KindCallExpression
+
+Subject: UserRepo
+Subject Type: typeof UserRepo
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Effect.flatMap
+      args: [(repo) => repo.findById(id)]
+      outType: Effect<string, never, UserRepo>
+
+=== Piping Flow ===
+Location: 102:46 - 102:64
+Node: repo.findById(id)
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: repo.findById
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 107:18 - 107:58
+Node: Layer.succeed(Config, { url: "local" })
+Node Kind: KindCallExpression
+
+Subject: { url: "local" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 108:11 - 108:25
+Node: String(local)
+Node Kind: KindCallExpression
+
+Subject: local
+Subject Type: Layer<Config, never, never>
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string
+
+=== Piping Flow ===
+Location: 112:59 - 112:107
+Node: Layer.succeed(Config, { url: prefix + suffix })
+Node Kind: KindCallExpression
+
+Subject: { url: prefix + suffix }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 115:19 - 115:82
+Node: ManagedRuntime.make(Layer.succeed(Config, { url: "runtime" }))
+Node Kind: KindCallExpression
+
+Subject: { url: "runtime" }
+Subject Type: { url: string; }
+
+Transformations (2):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+  [1] kind: call
+      callee: ManagedRuntime.make
+      args: (constant)
+      outType: ManagedRuntime<Config, never>
+
+=== Piping Flow ===
+Location: 119:12 - 119:54
+Node: Layer.succeed(Config, { url: "grouped" })
+Node Kind: KindCallExpression
+
+Subject: { url: "grouped" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 127:30 - 127:53
+Node: Effect.Tag("Notifier")
+Node Kind: KindCallExpression
+
+Subject: "Notifier"
+Subject Type: "Notifier"
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.Tag
+      args: (constant)
+      outType: <Self, Type extends Tag.AllowedType>() => TagClass<Self, "Notifier", Type> & (Type extends Record<PropertyKey, any> ? Proxy<Self, Type> : {}) & { use: <X>(body: (_: Type) => X) => [X] extends [Effect<infer A, infer E, infer R>] ? Effect<A, E, R | Self> : [X] extends [PromiseLike<infer A>] ? Effect<A, UnknownException, Self> : Effect<X, never, Self>; }
+
+=== Piping Flow ===
+Location: 131:16 - 131:67
+Node: Layer.succeed(this, { notify: () => Effect.void })
+Node Kind: KindCallExpression
+
+Subject: { notify: () => Effect.void }
+Subject Type: { notify: () => Effect<void, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<Notifier, never, never>
+
+=== Piping Flow ===
+Location: 134:41 - 135:87
+Node: Layer.succeed(this, { notify: (message: string) => Effect.log(prefix + message) })
+Node Kind: KindCallExpression
+
+Subject: { notify: (message: string) => Effect.log(prefix + message) }
+Subject Type: { notify: (message: string) => Effect<void, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<Notifier, never, never>
+
+=== Piping Flow ===
+Location: 135:55 - 135:84
+Node: Effect.log(prefix + message)
+Node Kind: KindCallExpression
+
+Subject: prefix + message
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.log
+      args: (constant)
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 138:16 - 138:39
+Node: Effect.succeed("pong")
+Node Kind: KindCallExpression
+
+Subject: "pong"
+Subject Type: "pong"
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 143:39 - 143:59
+Node: Effect.log(message)
+Node Kind: KindCallExpression
+
+Subject: message
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.log
+      args: (constant)
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 148:10 - 151:5
+Node: Effect.gen(function*() {\n    const logger = yield* Logger\n    return { send: (to: string) => logger.log(to) }\n  })
+Node Kind: KindCallExpression
+
+Subject: function*() {\n    const logger = yield* Logger\n    return { send: (to: string) => logger.log(to) }\n  }
+Subject Type: () => Generator<YieldWrap<Tag<Logger, Logger>>, { send: (to: string) => Effect<void, never, never>; }, any>
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<{ send: (to: string) => Effect<void, never, never>; }, never, Logger>
+
+=== Piping Flow ===
+Location: 150:35 - 150:50
+Node: logger.log(to)
+Node Kind: KindCallExpression
+
+Subject: to
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: logger.log
+      args: (constant)
+      outType: Effect<void, never, never>
+
+=== Piping Flow ===
+Location: 161:39 - 161:59
+Node: Effect.succeed(key)
+Node Kind: KindCallExpression
+
+Subject: key
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 164:16 - 164:104
+Node: Layer.succeed(this, new Cache({ get: (key: string) => Effect.succeed(`test-${key}`) }))
+Node Kind: KindCallExpression
+
+Subject: new Cache({ get: (key: string) => Effect.succeed(`test-${key}`) })
+Subject Type: Cache
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<Cache, never, never>
+
+=== Piping Flow ===
+Location: 164:70 - 164:100
+Node: Effect.succeed(`test-${key}`)
+Node Kind: KindCallExpression
+
+Subject: `test-${key}`
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 168:11 - 168:98
+Node: Layer.succeed(this, new Cache({ get: (key: string) => Effect.succeed(prefix + key) }))
+Node Kind: KindCallExpression
+
+Subject: new Cache({ get: (key: string) => Effect.succeed(prefix + key) })
+Subject Type: Cache
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<Cache, never, never>
+
+=== Piping Flow ===
+Location: 168:65 - 168:94
+Node: Effect.succeed(prefix + key)
+Node Kind: KindCallExpression
+
+Subject: prefix + key
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 176:28 - 182:2
+Node: Layer.effect(\n  UserRepo,\n  Effect.gen(function*() {\n    const db = yield* Database\n    return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: function*() {\n    const db = yield* Database\n    return { findById: (id: string) => db.query(id).pipe(Effect.as(id)) }\n  }
+Subject Type: () => Generator<YieldWrap<Tag<Database, { readonly query: (sql: string) => Effect<readonly unknown[], never, never>; }>>, { findById: (id: string) => Effect<string, never, never>; }, any>
+
+Transformations (2):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<{ findById: (id: string) => Effect<string, never, never>; }, never, Database>
+  [1] kind: dataLast
+      callee: Layer.effect
+      args: [UserRepo]
+      outType: Layer<UserRepo, never, Database>
+
+=== Piping Flow ===
+Location: 180:39 - 180:72
+Node: db.query(id).pipe(Effect.as(id))
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (2):
+  [0] kind: call
+      callee: db.query
+      args: (constant)
+      outType: Effect<readonly unknown[], never, never>
+  [1] kind: pipeable
+      callee: Effect.as
+      args: [id]
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 183:53 - 184:85
+Node: Layer.succeed(UserRepo, { findById: (id: string) => Effect.succeed(prefix + id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(prefix + id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [UserRepo]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 184:54 - 184:82
+Node: Effect.succeed(prefix + id)
+Node Kind: KindCallExpression
+
+Subject: prefix + id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 188:17 - 188:57
+Node: Layer.succeed(Config, { url: "plain" })
+Node Kind: KindCallExpression
+
+Subject: { url: "plain" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 189:38 - 189:69
+Node: Layer.succeed(Config, { url })
+Node Kind: KindCallExpression
+
+Subject: { url }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 191:11 - 191:42
+Node: Layer.succeed(Config, { url })
+Node Kind: KindCallExpression
+
+Subject: { url }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 194:11 - 194:50
+Node: Layer.succeed(Config, { url: "mock" })
+Node Kind: KindCallExpression
+
+Subject: { url: "mock" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>
+
+=== Piping Flow ===
+Location: 199:26 - 199:76
+Node: Schema.Class<User>("User")({ id: Schema.String })
+Node Kind: KindCallExpression
+
+Subject: { id: Schema.String }
+Subject Type: { id: typeof String$; }
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.Class<User>("User")
+      args: (constant)
+      outType: Class<User, { id: typeof String$; }, Encoded<{ id: typeof String$; }>, never, { readonly id: string; }, {}, {}>
+
+=== Piping Flow ===
+Location: 200:17 - 200:58
+Node: Layer.succeed(Config, { url: "schema" })
+Node Kind: KindCallExpression
+
+Subject: { url: "schema" }
+Subject Type: { url: string; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Config]
+      outType: Layer<Config, never, never>

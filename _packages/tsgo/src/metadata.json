@@ -382,6 +382,7 @@
         "multipleCatchTag": "warning",
         "nestedEffectGenYield": "warning",
         "newSchemaClass": "warning",
+        "noStaticLayerOnService": "warning",
         "onExitFailureToOnError": "warning",
         "optionMatchToFromOption": "warning",
         "preferBarrelImport": "warning",
@@ -3366,6 +3367,30 @@
             "start": 135,
             "end": 139,
             "text": "This Schema class is constructed with `new`. `User.make(...)` can be used to construct the Schema class instance. effect(newSchemaClass)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "noStaticLayerOnService",
+      "group": "style",
+      "description": "Reports Effect layers stored as static members of service classes, which bundlers cannot tree-shake",
+      "defaultSeverity": "off",
+      "fixable": false,
+      "supportedEffect": [
+        "v3",
+        "v4"
+      ],
+      "codes": [
+        377236
+      ],
+      "preview": {
+        "sourceText": "import { Context, Effect, Layer } from \"effect\"\n\nexport class Greeter extends Context.Service\u003cGreeter, {\n  readonly greet: (name: string) =\u003e Effect.Effect\u003cstring\u003e\n}\u003e()(\"Greeter\") {\n  // A static layer ships with every import of Greeter\n  static Test = Layer.succeed(this, { greet: (name: string) =\u003e Effect.succeed(`hi ${name}`) })\n}\n\n// Preferred: a module-level layer tree-shakes cleanly\nexport const GreeterTest = Layer.succeed(Greeter, { greet: (name: string) =\u003e Effect.succeed(`hi ${name}`) })\n",
+        "diagnostics": [
+          {
+            "start": 245,
+            "end": 249,
+            "text": "This layer is a static member of the service class 'Greeter', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)"
           }
         ]
       }

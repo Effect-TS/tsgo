@@ -1,0 +1,43 @@
+==== /.src/noStaticLayerOnServiceAdversarial3.ts (3 flows) ====
+
+=== Piping Flow ===
+Location: 5:30 - 7:17
+Node: Context.Service<Notifier, {\n  readonly notify: (msg: string) => Effect.Effect<void>\n}>()("Notifier")
+Node Kind: KindCallExpression
+
+Subject: "Notifier"
+Subject Type: "Notifier"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Service<Notifier, {\n  readonly notify: (msg: string) => Effect.Effect<void>\n}>()
+      args: (constant)
+      outType: ServiceClass<Notifier, "Notifier", { readonly notify: (msg: string) => Effect<void, never, never>; }>
+
+=== Piping Flow ===
+Location: 9:42 - 12:7
+Node: Layer.succeed(Notifier, {\n      notify: (msg: string) => Effect.log(prefix + msg)\n    })
+Node Kind: KindCallExpression
+
+Subject: {\n      notify: (msg: string) => Effect.log(prefix + msg)\n    }
+Subject Type: { notify: (msg: string) => Effect<void, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [Notifier]
+      outType: Layer<Notifier, never, never>
+
+=== Piping Flow ===
+Location: 11:31 - 11:56
+Node: Effect.log(prefix + msg)
+Node Kind: KindCallExpression
+
+Subject: prefix + msg
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.log
+      args: (constant)
+      outType: Effect<void, never, never>

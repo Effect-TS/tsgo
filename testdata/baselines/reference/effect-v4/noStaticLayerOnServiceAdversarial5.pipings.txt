@@ -1,0 +1,43 @@
+==== /.src/noStaticLayerOnServiceAdversarial5.ts (3 flows) ====
+
+=== Piping Flow ===
+Location: 8:30 - 10:17
+Node: Context.Service<UserRepo, {\n  readonly findById: (id: string) => Effect.Effect<string>\n}>()("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Service<UserRepo, {\n  readonly findById: (id: string) => Effect.Effect<string>\n}>()
+      args: (constant)
+      outType: ServiceClass<UserRepo, "UserRepo", { readonly findById: (id: string) => Effect<string, never, never>; }>
+
+=== Piping Flow ===
+Location: 12:16 - 12:36
+Node: makeTestLayer(this)
+Node Kind: KindCallExpression
+
+Subject: this
+Subject Type: typeof UserRepo
+
+Transformations (1):
+  [0] kind: call
+      callee: makeTestLayer
+      args: (constant)
+      outType: unknown
+
+=== Piping Flow ===
+Location: 14:16 - 14:45
+Node: layersByName.get("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: layersByName.get
+      args: (constant)
+      outType: Layer<UserRepo, never, never> | undefined

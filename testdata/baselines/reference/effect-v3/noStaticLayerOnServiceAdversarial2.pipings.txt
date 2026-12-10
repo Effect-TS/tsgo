@@ -1,0 +1,43 @@
+==== /.src/noStaticLayerOnServiceAdversarial2.ts (3 flows) ====
+
+=== Piping Flow ===
+Location: 8:21 - 8:45
+Node: Context.Tag("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Tag
+      args: (constant)
+      outType: <Self, Shape>() => TagClass<Self, "UserRepo", Shape>
+
+=== Piping Flow ===
+Location: 14:16 - 14:86
+Node: Layer.succeed(this, { findById: (id: string) => Effect.succeed(id) })
+Node Kind: KindCallExpression
+
+Subject: { findById: (id: string) => Effect.succeed(id) }
+Subject Type: { findById: (id: string) => Effect<string, never, never>; }
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<UserRepo, never, never>
+
+=== Piping Flow ===
+Location: 14:64 - 14:83
+Node: Effect.succeed(id)
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<string, never, never>

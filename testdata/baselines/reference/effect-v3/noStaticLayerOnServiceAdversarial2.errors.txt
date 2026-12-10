@@ -1,0 +1,25 @@
+=== Metadata ===
+Effect version: 3.19.19
+
+/.src/noStaticLayerOnServiceAdversarial2.ts(14,10): warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+
+
+==== /.src/noStaticLayerOnServiceAdversarial2.ts (1 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics noStaticLayerOnService:warning
+    import { Context, Effect, Layer } from "effect"
+    
+    // The Context.Tag base is built first and stored in a module-level constant;
+    // the class type is still a Context.Tag (ContextTag on the class type)
+    const UserRepoBase = Context.Tag("UserRepo")<UserRepo, {
+      readonly findById: (id: string) => Effect.Effect<string>
+    }>()
+    
+    export class UserRepo extends UserRepoBase {
+      // MUST TRIGGER: static Layer on a service class whose Context.Tag base is held in a constant
+      static Test = Layer.succeed(this, { findById: (id: string) => Effect.succeed(id) })
+             ~~~~
+!!! warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+    }
+    
