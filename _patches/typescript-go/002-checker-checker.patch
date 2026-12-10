@@ -51,7 +51,7 @@ index 2e1622418..66059cab4 100644
  	GetProjectReferenceFromOutputDts(path tspath.Path) *tsoptions.SourceOutputAndProjectReference
  	GetRedirectForResolution(file ast.HasFileName) *tsoptions.ParsedCommandLine
  	CommonSourceDirectory() string
-@@ -2182,11 +2217,14 @@
+@@ -2182,6 +2217,7 @@
  func (c *Checker) checkSourceFile(ctx context.Context, sourceFile *ast.SourceFile, checkUnused bool) {
  	c.ctx = ctx
  	links := c.sourceFileLinks.Get(sourceFile)
@@ -59,14 +59,7 @@ index 2e1622418..66059cab4 100644
  	if !links.typeChecked {
  		c.saveDeferredDiagnostics = true
  		if tr := c.tracer; tr != nil {
- 			defer tr.Push(tracing.PhaseCheck, "checkSourceFile", map[string]any{"path": sourceFile.FileName()}, true)()
- 		}
-+		// Clear any stale relation errors before type checking.
-+		links.relationErrors = nil
- 		// Grammar checking
- 		c.checkGrammarSourceFile(sourceFile)
- 		c.renamedBindingElementsInTypes = nil
-@@ -2203,6 +2241,8 @@
+@@ -2203,6 +2239,8 @@
  		c.produceDeferredDiagnostics()
  		c.reportedUnreachableNodes.Clear()
  		links.typeChecked = true
@@ -75,7 +68,7 @@ index 2e1622418..66059cab4 100644
  	}
  	if checkUnused && !links.unusedChecked {
  		// The unused identifiers check relies on a full type check having first been performed
-@@ -2210,6 +2250,9 @@
+@@ -2210,6 +2248,9 @@
  			c.checkUnusedIdentifiers(links.identifierCheckNodes)
  		}
  		links.unusedChecked = true

@@ -13,6 +13,8 @@ mod quickfix_baseline;
 mod quickfix_runner;
 mod refactor_baseline;
 mod refactor_runner;
+#[cfg(test)]
+mod relation_errors_before_check_source_file_test;
 mod runner;
 mod sharedfs;
 mod vfs;
