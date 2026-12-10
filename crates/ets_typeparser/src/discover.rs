@@ -5,7 +5,7 @@ use rustc_hash::FxHashSet;
 
 use crate::*;
 
-// go: internal/typeparser/discover.go:10 DiscoveredPackage ac9b67d94f35c327
+// go: internal/typeparser/discover.go:12 DiscoveredPackage ac9b67d94f35c327
 // DiscoveredPackage represents a package found in the program's source files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiscoveredPackage {
@@ -17,35 +17,37 @@ pub struct DiscoveredPackage {
 }
 
 impl DiscoveredPackage {
-    // go: internal/typeparser/discover.go:18 DiscoveredPackage.Name b484f8ce366d7987
+    // go: internal/typeparser/discover.go:20 DiscoveredPackage.Name b484f8ce366d7987
     pub fn name(&self) -> &str {
         &self.name
     }
 
-    // go: internal/typeparser/discover.go:20 DiscoveredPackage.Version 4c4d1ee28730119f
+    // go: internal/typeparser/discover.go:22 DiscoveredPackage.Version 4c4d1ee28730119f
     pub fn version(&self) -> Option<&str> {
         self.version.as_deref()
     }
 
-    // go: internal/typeparser/discover.go:27 DiscoveredPackage.DependsOnEffect 95f4728783cb280c
+    // go: internal/typeparser/discover.go:29 DiscoveredPackage.DependsOnEffect 95f4728783cb280c
     pub fn depends_on_effect(&self) -> bool {
         self.depends_on_effect
     }
 
-    // go: internal/typeparser/discover.go:31 DiscoveredPackage.ReferencesReact 97090d435c1ec63c
+    // go: internal/typeparser/discover.go:35 DiscoveredPackage.ReferencesReact 6b0776ea0292b187
     // ReferencesReact reports whether the package is React (`react` or
-    // `@types/react`) or lists `react` among its dependencies of any kind.
+    // `@types/react`) or lists `react` among its dependencies. devDependencies
+    // only count for packages outside node_modules, since an installed package's
+    // devDependencies never reach the program.
     pub fn references_react(&self) -> bool {
         self.references_react
     }
 
-    // go: internal/typeparser/discover.go:33 DiscoveredPackage.PackageDirectory e5100f6a06d197d7
+    // go: internal/typeparser/discover.go:37 DiscoveredPackage.PackageDirectory e5100f6a06d197d7
     pub fn package_directory(&self) -> &str {
         &self.package_directory
     }
 }
 
-// go: internal/typeparser/discover.go:36 packageKey 7255f0686dfc2d5c
+// go: internal/typeparser/discover.go:40 packageKey 7255f0686dfc2d5c
 // packageKey is used for deduplication of discovered packages.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) struct PackageKey {
@@ -54,8 +56,8 @@ pub(crate) struct PackageKey {
     has_ver: bool,
 }
 
-// go: internal/typeparser/discover.go:43 EffectMajorVersion 87b9e2c45dd651d2
-// go: internal/typeparser/discover.go:45 EffectMajorUnknown 0268237f075c828e
+// go: internal/typeparser/discover.go:47 EffectMajorVersion 87b9e2c45dd651d2
+// go: internal/typeparser/discover.go:49 EffectMajorUnknown 0268237f075c828e
 // EffectMajorVersion represents the detected major version of the Effect library.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum EffectMajorVersion {
@@ -65,7 +67,7 @@ pub enum EffectMajorVersion {
     V4 = 4,
 }
 
-// go: internal/typeparser/discover.go:52 EffectMajorVersion.String 2fb47a39dd31f7d1
+// go: internal/typeparser/discover.go:56 EffectMajorVersion.String 2fb47a39dd31f7d1
 // String returns the string representation of the Effect major version.
 //
 // Rust: Go's `String` method is `Display` (`to_string()`).
@@ -80,7 +82,7 @@ impl std::fmt::Display for EffectMajorVersion {
 }
 
 impl TypeParser<'_> {
-    // go: internal/typeparser/discover.go:66 TypeParser.DetectEffectVersion 18940f33e739d55e
+    // go: internal/typeparser/discover.go:70 TypeParser.DetectEffectVersion 18940f33e739d55e
     // DetectEffectVersion detects the major version of the Effect library from the program's
     // source files. Returns EffectMajorUnknown if no Effect dependency is found or if
     // conflicting versions are detected. The result is cached per checker lifetime.
@@ -98,7 +100,7 @@ impl TypeParser<'_> {
         result
     }
 
-    // go: internal/typeparser/discover.go:80 TypeParser.detectEffectVersionUncached 417a9af6270a37bd
+    // go: internal/typeparser/discover.go:84 TypeParser.detectEffectVersionUncached 417a9af6270a37bd
     // detectEffectVersionUncached performs the actual version detection logic.
     pub(crate) fn detect_effect_version_uncached(&mut self) -> EffectMajorVersion {
         let packages = self.discover_packages();
@@ -135,7 +137,7 @@ impl TypeParser<'_> {
         detected
     }
 
-    // go: internal/typeparser/discover.go:126 TypeParser.SupportedEffectVersion 9f7af95d9c87592a
+    // go: internal/typeparser/discover.go:130 TypeParser.SupportedEffectVersion 9f7af95d9c87592a
     // SupportedEffectVersion returns the normalized supported Effect major version.
     // It returns EffectMajorV4 when v4 is detected, and EffectMajorV3 for all other
     // outcomes (including unknown). This is the central extension point for future
@@ -147,7 +149,7 @@ impl TypeParser<'_> {
         EffectMajorVersion::V3
     }
 
-    // go: internal/typeparser/discover.go:139 TypeParser.DetectEffectVersionString 9fbd333b6b27435a
+    // go: internal/typeparser/discover.go:143 TypeParser.DetectEffectVersionString 9fbd333b6b27435a
     // DetectEffectVersionString returns the exact version string of the Effect library.
     // Returns "unknown" if no Effect dependency is found, if the version is nil, or if
     // conflicting versions are detected.
@@ -181,7 +183,7 @@ impl TypeParser<'_> {
         detected
     }
 
-    // go: internal/typeparser/discover.go:170 TypeParser.ReferencesReact 6e4b7d59613a63f4
+    // go: internal/typeparser/discover.go:174 TypeParser.ReferencesReact 6e4b7d59613a63f4
     // ReferencesReact reports whether any package discovered in the program,
     // including the project's own package.json, is React or depends on it.
     // The result is cached per checker lifetime.
@@ -208,7 +210,7 @@ impl TypeParser<'_> {
         result
     }
 
-    // go: internal/typeparser/discover.go:194 TypeParser.DiscoverPackages eb533152fed0885f
+    // go: internal/typeparser/discover.go:198 TypeParser.DiscoverPackages eb533152fed0885f
     // DiscoverPackages iterates all source files in the program, resolves each one's
     // nearest package.json, and returns a deduplicated list of discovered packages.
     // Results are cached per checker so repeated calls within the same check cycle
@@ -232,7 +234,7 @@ impl TypeParser<'_> {
         result
     }
 
-    // go: internal/typeparser/discover.go:210 TypeParser.discoverPackagesUncached 80590558502492af
+    // go: internal/typeparser/discover.go:214 TypeParser.discoverPackagesUncached d8ae12cc0e035f9b
     // discoverPackagesUncached performs the actual source file scan.
     //
     // Rust: Go's assertions to `sourceFileProgram` and `packageJsonProgram` succeed for the compiler program (see
@@ -272,8 +274,10 @@ impl TypeParser<'_> {
                 depends_on_effect = peer_deps.contains_key("effect");
             }
 
-            let references_react =
-                name == "react" || name == "@types/react" || package_depends_on(&pkg, "react");
+            let installed = sf.file_name().contains("/node_modules/");
+            let references_react = name == "react"
+                || name == "@types/react"
+                || package_depends_on(&pkg, "react", !installed);
 
             let meta = pj_prog.get_source_file_meta_data(sf.path());
             let pkg_dir = meta.package_json_directory;
@@ -291,16 +295,16 @@ impl TypeParser<'_> {
     }
 }
 
-// go: internal/typeparser/discover.go:276 packageDependsOn f097e6397b52a788
+// go: internal/typeparser/discover.go:282 packageDependsOn 96b63ca5b0f20ac2
 // packageDependsOn reports whether name is listed in the dependencies,
-// devDependencies, peerDependencies or optionalDependencies of pkg.
-fn package_depends_on(pkg: &PackageJson, name: &str) -> bool {
-    for field in [
-        &pkg.dependencies,
-        &pkg.dev_dependencies,
-        &pkg.peer_dependencies,
-        &pkg.optional_dependencies,
-    ] {
+// peerDependencies or optionalDependencies of pkg, or in its devDependencies
+// when includeDev is set.
+fn package_depends_on(pkg: &PackageJson, name: &str, include_dev: bool) -> bool {
+    let mut fields = vec![&pkg.dependencies, &pkg.peer_dependencies, &pkg.optional_dependencies];
+    if include_dev {
+        fields.push(&pkg.dev_dependencies);
+    }
+    for field in fields {
         if let Some(deps) = field.get_value() {
             if deps.contains_key(name) {
                 return true;

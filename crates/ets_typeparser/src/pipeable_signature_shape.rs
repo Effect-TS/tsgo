@@ -969,7 +969,7 @@ impl SignatureTypeMatcher {
         self.extra_binder_target = branch.extra_binder_target;
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:619 signatureTypeMatcher.validateBinders ce2945db684267ac
+    // go: internal/typeparser/pipeable_signature_shape.go:619 signatureTypeMatcher.validateBinders 4caa2ec03cf99d68
     // Rust: the binder pairs are compared through `bounds`, which owns its state (see `bounds_comparer`); `self`
     // is not read again after the pairs are listed.
     pub(crate) fn validate_binders(&self, tp: &mut TypeParser<'_>) -> bool {
@@ -1001,7 +1001,14 @@ impl SignatureTypeMatcher {
             }
             let mut left_default = tp.checker.get_default_from_type_parameter_exported(left);
             let mut right_default = tp.checker.get_default_from_type_parameter_exported(right);
-            if self.self_dual && left_default.is_none() != right_default.is_none() {
+            if left_default.is_none() != right_default.is_none() {
+                if !self.self_dual {
+                    // A default declared on one overload only (Effect 4.2 catchTag's
+                    // data-first `E = any, R = unknown, ...`) applies only when a
+                    // binder is neither inferred nor given, so it does not make the
+                    // two overloads different call shapes.
+                    continue;
+                }
                 (left_default, right_default) = (
                     default_or_constraint(left_default, left_constraint),
                     default_or_constraint(right_default, right_constraint),
@@ -1014,7 +1021,7 @@ impl SignatureTypeMatcher {
         true
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:646 signatureTypeMatcher.extraBinderCount aabc71f5c341f2b9
+    // go: internal/typeparser/pipeable_signature_shape.go:653 signatureTypeMatcher.extraBinderCount aabc71f5c341f2b9
     pub(crate) fn extra_binder_count(&self) -> i64 {
         if self.extra_binder.is_none() {
             return 0;
@@ -1022,7 +1029,7 @@ impl SignatureTypeMatcher {
         1
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:653 signatureTypeMatcher.hasUnconstrainedExtraBinder 4bb3b280dea5b2f9
+    // go: internal/typeparser/pipeable_signature_shape.go:660 signatureTypeMatcher.hasUnconstrainedExtraBinder 4bb3b280dea5b2f9
     pub(crate) fn has_unconstrained_extra_binder(&self, tp: &mut TypeParser<'_>) -> bool {
         let Some(extra_binder) = self.extra_binder else {
             return false;
@@ -1031,7 +1038,7 @@ impl SignatureTypeMatcher {
             && tp.checker.get_default_from_type_parameter_exported(extra_binder).is_none()
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:659 signatureTypeMatcher.boundsComparer 35078ee1d7fe27b1
+    // go: internal/typeparser/pipeable_signature_shape.go:666 signatureTypeMatcher.boundsComparer 35078ee1d7fe27b1
     // Rust: Go's struct copy shares the binder maps with `m` until a union branch commits; `validateBinders` reads
     // `m` only for the binder pairs, listed before any comparison, so a clone (whose counters stay shared) behaves
     // the same.
@@ -1042,7 +1049,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:665 defaultOrConstraint dc11c47a632ac7fb
+// go: internal/typeparser/pipeable_signature_shape.go:672 defaultOrConstraint dc11c47a632ac7fb
 pub(crate) fn default_or_constraint(
     default_type: Option<P<Type>>,
     constraint: Option<P<Type>>,
@@ -1054,7 +1061,7 @@ pub(crate) fn default_or_constraint(
 }
 
 impl SignatureTypeMatcher {
-    // go: internal/typeparser/pipeable_signature_shape.go:672 signatureTypeMatcher.compareOptionalType 49b35c450d67e6f5
+    // go: internal/typeparser/pipeable_signature_shape.go:679 signatureTypeMatcher.compareOptionalType 49b35c450d67e6f5
     pub(crate) fn compare_optional_type(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -1064,7 +1071,7 @@ impl SignatureTypeMatcher {
         self.compare_optional_type_at(tp, left, right, 0)
     }
 
-    // go: internal/typeparser/pipeable_signature_shape.go:676 signatureTypeMatcher.compareOptionalTypeAt 1629d1827c0d2487
+    // go: internal/typeparser/pipeable_signature_shape.go:683 signatureTypeMatcher.compareOptionalTypeAt 1629d1827c0d2487
     pub(crate) fn compare_optional_type_at(
         &mut self,
         tp: &mut TypeParser<'_>,
@@ -1079,7 +1086,7 @@ impl SignatureTypeMatcher {
     }
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:683 sameOptionalSymbol 3c934e5c82765a47
+// go: internal/typeparser/pipeable_signature_shape.go:690 sameOptionalSymbol 3c934e5c82765a47
 // Rust: Go's checker argument is `tp.checker`.
 pub(crate) fn same_optional_symbol(
     tp: &mut TypeParser<'_>,
@@ -1092,7 +1099,7 @@ pub(crate) fn same_optional_symbol(
     same_symbol_reference(tp.checker, left, right)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:690 noInferBaseType 7a5798d14505ea63
+// go: internal/typeparser/pipeable_signature_shape.go:697 noInferBaseType 7a5798d14505ea63
 pub(crate) fn no_infer_base_type(tp: &mut TypeParser<'_>, t: Option<P<Type>>) -> Option<P<Type>> {
     let t = t?;
     if is_no_infer_type(t) {
@@ -1111,7 +1118,7 @@ pub(crate) fn no_infer_base_type(tp: &mut TypeParser<'_>, t: Option<P<Type>>) ->
     None
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:712 isNoInferAliasDeclaration 306c6a0200eb9781
+// go: internal/typeparser/pipeable_signature_shape.go:719 isNoInferAliasDeclaration 306c6a0200eb9781
 // Effect supported NoInfer before it became a TypeScript intrinsic with the
 // standard tuple/indexed-access encoding. Recognize only those two exact
 // declarations so an unrelated alias named NoInfer is not made transparent.
@@ -1162,7 +1169,7 @@ pub(crate) fn is_no_infer_alias_declaration(
         && is_type_parameter_type_node(tp, Some(conditional.check_type), binder)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:745 isTypeParameterTypeNode f3c297dd656e5b8d
+// go: internal/typeparser/pipeable_signature_shape.go:752 isTypeParameterTypeNode f3c297dd656e5b8d
 pub(crate) fn is_type_parameter_type_node(
     tp: &mut TypeParser<'_>,
     node: Option<P<Node>>,
@@ -1182,7 +1189,7 @@ pub(crate) fn is_type_parameter_type_node(
     same_symbol_reference(tp.checker, symbol, binder)
 }
 
-// go: internal/typeparser/pipeable_signature_shape.go:753 isNumericLiteralTypeNode 824dc65cf8141862
+// go: internal/typeparser/pipeable_signature_shape.go:760 isNumericLiteralTypeNode 824dc65cf8141862
 pub(crate) fn is_numeric_literal_type_node(node: Option<P<Node>>, value: &str) -> bool {
     let Some(node) = node else {
         return false;
