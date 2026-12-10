@@ -89,6 +89,6 @@ index 5714d438..c719be17 100644
 +            .extend(callback(parsed_config.options.as_ref(), tsconfig_to_source_file(source_file)));
 +    }
 +
-     let (file_names, literal_file_names_len) =
+     let (file_names, literal_file_names_len, extension_shadowed_file_names) =
          get_file_names(&base_path_for_file_names, &mut errors);
      let mut compile_on_save = false;

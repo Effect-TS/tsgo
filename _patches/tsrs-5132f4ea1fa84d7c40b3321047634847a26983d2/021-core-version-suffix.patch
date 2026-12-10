@@ -3,13 +3,12 @@ Port of _patches/typescript/021-core-version-suffix.patch (tsc/internal/core/ver
 - SetVersionSuffix: tsrs_core::set_version_suffix; version() returns the version with the suffix. tsrs-only: the
   full string is stored (behind a RwLock) so that version() keeps returning `&'static str`; each call to
   set_version_suffix leaks one string (it is called once at startup).
-
 diff --git a/crates/tsrs_core/src/version.rs b/crates/tsrs_core/src/version.rs
-index 6010c65a..f0e1167f 100644
+index 067796fe..0fb7f7a0 100644
 --- a/crates/tsrs_core/src/version.rs
 +++ b/crates/tsrs_core/src/version.rs
 @@ -7,8 +7,17 @@ const VERSION: &str = match option_env!("TSRS_TS_VERSION") {
-     None => "7.1.0-beta",
+     None => "7.1.1-rc",
  };
  
 +// effect-tsgo patch 021: Go's `version + versionSuffix`, stored whole (the suffix is set once at startup).

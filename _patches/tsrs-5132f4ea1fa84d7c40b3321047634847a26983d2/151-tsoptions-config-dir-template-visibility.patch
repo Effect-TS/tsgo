@@ -6,10 +6,10 @@ substitute `${configDir}` in plugin `overrides` include/exclude specs the way Ty
 `exclude` (Effect-TS/tsgo#1179). Only the visibility changes.
 
 diff --git a/crates/tsrs_tsoptions/src/tsconfigparsing.rs b/crates/tsrs_tsoptions/src/tsconfigparsing.rs
-index 2a497ec..522b0f5 100644
+index 9a72388..1aaa69b 100644
 --- a/crates/tsrs_tsoptions/src/tsconfigparsing.rs
 +++ b/crates/tsrs_tsoptions/src/tsconfigparsing.rs
-@@ -605,7 +605,7 @@ fn convert_json_option_of_list_type(
+@@ -654,7 +654,7 @@ fn convert_json_option_of_list_type(
  
  const CONFIG_DIR_TEMPLATE: &str = "${configDir}";
  
@@ -18,7 +18,7 @@ index 2a497ec..522b0f5 100644
      tsrs_core::stringutil::go_strings_to_lower(value)
          .starts_with(&tsrs_core::stringutil::go_strings_to_lower(CONFIG_DIR_TEMPLATE))
  }
-@@ -2867,7 +2867,7 @@ fn get_ts_config_object_literal_expression(
+@@ -3116,7 +3116,7 @@ fn get_ts_config_object_literal_expression(
      None
  }
  
