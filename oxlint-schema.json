@@ -2631,6 +2631,9 @@
         "effecttsgo/new-schema-class": {
           "$ref": "#/definitions/RuleNoConfig"
         },
+        "effecttsgo/no-static-layer-on-service": {
+          "$ref": "#/definitions/RuleNoConfig"
+        },
         "effecttsgo/node-builtin-import": {
           "$ref": "#/definitions/RuleNoConfig"
         },

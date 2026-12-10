@@ -1,0 +1,43 @@
+==== /.src/noStaticLayerOnServiceAdversarial4.ts (3 flows) ====
+
+=== Piping Flow ===
+Location: 9:30 - 9:54
+Node: Context.Tag("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: Context.Tag
+      args: (constant)
+      outType: <Self, Shape>() => TagClass<Self, "UserRepo", Shape>
+
+=== Piping Flow ===
+Location: 13:16 - 13:36
+Node: makeTestLayer(this)
+Node Kind: KindCallExpression
+
+Subject: this
+Subject Type: typeof UserRepo
+
+Transformations (1):
+  [0] kind: call
+      callee: makeTestLayer
+      args: (constant)
+      outType: unknown
+
+=== Piping Flow ===
+Location: 15:16 - 15:45
+Node: layersByName.get("UserRepo")
+Node Kind: KindCallExpression
+
+Subject: "UserRepo"
+Subject Type: "UserRepo"
+
+Transformations (1):
+  [0] kind: call
+      callee: layersByName.get
+      args: (constant)
+      outType: Layer<UserRepo, never, never> | undefined

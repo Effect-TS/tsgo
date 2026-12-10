@@ -1,0 +1,23 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/noStaticLayerOnServiceAdversarial3.ts(9,10): warning TS377236: This layer is a static member of the service class 'Notifier', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const makeLayer = ...'). effect(noStaticLayerOnService)
+
+
+==== /.src/noStaticLayerOnServiceAdversarial3.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics noStaticLayerOnService:warning
+    import { Context, Effect, Layer } from "effect"
+    
+    export class Notifier extends Context.Service<Notifier, {
+      readonly notify: (msg: string) => Effect.Effect<void>
+    }>()("Notifier") {
+      // MUST TRIGGER: static property whose value is an arrow function returning a Layer, checked with `satisfies`
+      static makeLayer = ((prefix: string) =>
+             ~~~~~~~~~
+!!! warning TS377236: This layer is a static member of the service class 'Notifier', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const makeLayer = ...'). effect(noStaticLayerOnService)
+        Layer.succeed(Notifier, {
+          notify: (msg: string) => Effect.log(prefix + msg)
+        })) satisfies (prefix: string) => Layer.Layer<Notifier>
+    }
+    

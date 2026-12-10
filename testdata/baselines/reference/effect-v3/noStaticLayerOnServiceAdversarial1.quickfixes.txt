@@ -1,0 +1,13 @@
+=== Quick Fix Inventory ===
+
+[D1] (11:10-11:14) TS377236: This layer is a static member of the service class 'SpecialNumber', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+  Fix 0: "Disable noStaticLayerOnService for this line"
+  Fix 1: "Disable noStaticLayerOnService for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable noStaticLayerOnService for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable noStaticLayerOnService for entire file" ===
+skipped by default

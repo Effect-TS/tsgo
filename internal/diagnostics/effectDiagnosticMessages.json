@@ -714,5 +714,9 @@
     "Consider {0} instead of {1}. {2} effect(preferEffectNumber)": {
         "category": "Warning",
         "code": 377230
+    },
+    "This layer is a static member of the service class '{0}', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const {1} = ...'). effect(noStaticLayerOnService)": {
+        "category": "Warning",
+        "code": 377236
     }
 }

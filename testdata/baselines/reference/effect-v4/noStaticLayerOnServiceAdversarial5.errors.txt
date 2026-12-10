@@ -1,0 +1,28 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/noStaticLayerOnServiceAdversarial5.ts(12,10): warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+/.src/noStaticLayerOnServiceAdversarial5.ts(14,10): warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Live = ...'). effect(noStaticLayerOnService)
+
+
+==== /.src/noStaticLayerOnServiceAdversarial5.ts (2 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics noStaticLayerOnService:warning
+    import { Context, Effect, Layer } from "effect"
+    
+    declare const makeTestLayer: (tag: unknown) => unknown
+    declare const layersByName: Map<string, Layer.Layer<UserRepo>>
+    
+    export class UserRepo extends Context.Service<UserRepo, {
+      readonly findById: (id: string) => Effect.Effect<string>
+    }>()("UserRepo") {
+      // MUST TRIGGER: static property whose type is a Layer through an `as` type assertion
+      static Test = makeTestLayer(this) as Layer.Layer<UserRepo>
+             ~~~~
+!!! warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+      // MUST TRIGGER: static property whose type is a Layer through a non-null assertion
+      static Live = layersByName.get("UserRepo")!
+             ~~~~
+!!! warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Live = ...'). effect(noStaticLayerOnService)
+    }
+    

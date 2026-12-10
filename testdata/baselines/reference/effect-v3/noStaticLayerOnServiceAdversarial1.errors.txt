@@ -1,0 +1,22 @@
+=== Metadata ===
+Effect version: 3.19.19
+
+/.src/noStaticLayerOnServiceAdversarial1.ts(11,10): warning TS377236: This layer is a static member of the service class 'SpecialNumber', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+
+
+==== /.src/noStaticLayerOnServiceAdversarial1.ts (1 errors) ====
+    // @effect-v3
+    // @effect-diagnostics *:off
+    // @effect-diagnostics noStaticLayerOnService:warning
+    import { Context, Layer } from "effect"
+    
+    // Context.Reference class: a context tag with a default value (ContextTag on the class type)
+    export class SpecialNumber extends Context.Reference<SpecialNumber>()("SpecialNumber", {
+      defaultValue: () => 2048
+    }) {
+      // MUST TRIGGER: static Layer on a Context.Reference service class
+      static Test = Layer.succeed(this, 42)
+             ~~~~
+!!! warning TS377236: This layer is a static member of the service class 'SpecialNumber', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+    }
+    
