@@ -20,6 +20,21 @@ const copyPackageFiles = () => {
     const oxlintSchemaJson = yield* fs.readFileString("../../oxlint-schema.json")
     yield* fs.writeFileString(path.join("oxlint-schema.json"), oxlintSchemaJson)
 
+    // User docs keep the repository layout so their relative links (to ../README.md and
+    // ../../README.md) resolve inside the package. docs/agents is contributor material.
+    const docsDirectory = path.join("docs")
+    yield* fs.remove(docsDirectory, { recursive: true, force: true })
+    yield* fs.makeDirectory(path.join(docsDirectory, "rules"), { recursive: true })
+    yield* fs.copyFile(path.join("../../docs/README.md"), path.join(docsDirectory, "README.md"))
+    const ruleDocSourceDirectory = path.join("../../docs/rules")
+    const ruleDocFiles = (yield* fs.readDirectory(ruleDocSourceDirectory)).filter((name) => name.endsWith(".md"))
+    for (const ruleDocFile of ruleDocFiles) {
+      yield* fs.copyFile(
+        path.join(ruleDocSourceDirectory, ruleDocFile),
+        path.join(docsDirectory, "rules", ruleDocFile)
+      )
+    }
+
     const presetDirectory = path.join("oxlint-presets")
     yield* fs.remove(presetDirectory, { recursive: true, force: true })
     yield* fs.makeDirectory(presetDirectory)

@@ -43,6 +43,7 @@
   },
   "files": [
     "dist/",
+    "docs/",
     "lib/",
     "README.md",
     "oxlint-presets/",
