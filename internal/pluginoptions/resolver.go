@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/effect-ts/tsgo/etscore"
+	"github.com/microsoft/TypeScript/tsc/shim/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/shim/tspath"
 	"github.com/microsoft/TypeScript/tsc/shim/vfs/vfsmatch"
 )
@@ -72,20 +73,39 @@ func matchesOverride(override etscore.Override, fileName string, basePath string
 	}
 	rootedBasePath := tspath.RootedDirectoryPathFromAbsolute(basePath)
 	if len(override.Include) > 0 {
-		matcher := vfsmatch.NewSpecMatcher(override.Include, rootedBasePath, vfsmatch.UsageFiles, sensitivity)
+		matcher := vfsmatch.NewSpecMatcher(substituteConfigDirTemplate(override.Include, rootedBasePath), rootedBasePath, vfsmatch.UsageFiles, sensitivity)
 		if matcher == nil || !matcher.MatchString(fileName) {
 			return false
 		}
 	}
 
 	if len(override.Exclude) > 0 {
-		matcher := vfsmatch.NewSpecMatcher(override.Exclude, rootedBasePath, vfsmatch.UsageExclude, sensitivity)
+		matcher := vfsmatch.NewSpecMatcher(substituteConfigDirTemplate(override.Exclude, rootedBasePath), rootedBasePath, vfsmatch.UsageExclude, sensitivity)
 		if matcher != nil && matcher.MatchString(fileName) {
 			return false
 		}
 	}
 
 	return true
+}
+
+// substituteConfigDirTemplate resolves a leading "${configDir}" in each spec against the directory of the tsconfig
+// being compiled, the way TypeScript substitutes it in "include" and "exclude".
+func substituteConfigDirTemplate(specs []string, basePath tspath.RootedDirectoryPath) []string {
+	var result []string
+	for i, spec := range specs {
+		if !tsoptions.StartsWithConfigDirTemplate(spec) {
+			continue
+		}
+		if result == nil {
+			result = slices.Clone(specs)
+		}
+		result[i] = tsoptions.GetSubstitutedPathWithConfigDirTemplate(spec, basePath)
+	}
+	if result == nil {
+		return specs
+	}
+	return result
 }
 
 func applyOverride(target *etscore.ResolvedEffectPluginOptions, override etscore.Override) {

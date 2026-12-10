@@ -1,0 +1,51 @@
+=== Metadata ===
+Effect version: unknown
+
+/repo/packages/a/src/main.ts(3,21): warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
+/repo/packages/a/src/other.ts(3,23): error TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
+
+
+==== /repo/packages/a/tsconfig.json (0 errors) ====
+    { "extends": "../../base.json" }
+    
+
+==== /repo/base.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "plugins": [{
+          "name": "@effect/language-service",
+          "diagnosticSeverity": { "processEnv": "warning" },
+          "overrides": [{
+            "include": ["${configDir}/src/?*.ts"],
+            "exclude": ["${configDir}/src/main.ts"],
+            "options": { "diagnosticSeverity": { "processEnv": "error" } }
+          }, {
+            "include": ["${configDir}/src/config.ts"],
+            "options": { "diagnosticSeverity": { "processEnv": "off" } }
+          }]
+        }]
+      }
+    }
+    
+
+==== /repo/packages/a/src/config.ts (0 errors) ====
+    /// <reference types="node" />
+    // not reported: "${configDir}/src/config.ts" resolves against packages/a and turns processEnv off
+    export const port = process.env.PORT
+    
+
+==== /repo/packages/a/src/main.ts (1 errors) ====
+    /// <reference types="node" />
+    // reported as a warning: "${configDir}/src/main.ts" is excluded from the error override
+    export const host = process.env.HOST
+                        ~~~~~~~~~~~~~~~~
+!!! warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
+    
+
+==== /repo/packages/a/src/other.ts (1 errors) ====
+    /// <reference types="node" />
+    // reported as an error: matched by "${configDir}/src/?*.ts"
+    export const secret = process.env.SECRET
+                          ~~~~~~~~~~~~~~~~~~
+!!! error TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
+    
