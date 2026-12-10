@@ -1,0 +1,29 @@
+tsrs-only: makes `tsrs_tsoptions::tsconfigparsing::{starts_with_config_dir_template,
+get_substituted_path_with_config_dir_template}` public. They mirror the Go shim accessors
+`tsoptions.StartsWithConfigDirTemplate` and `tsoptions.GetSubstitutedPathWithConfigDirTemplate`
+(`_tools/gen_shims/config/tsoptions/extra-shim.json`), which internal/pluginoptions matchesOverride uses to
+substitute `${configDir}` in plugin `overrides` include/exclude specs the way TypeScript does for `include` and
+`exclude` (Effect-TS/tsgo#1179). Only the visibility changes.
+
+diff --git a/crates/tsrs_tsoptions/src/tsconfigparsing.rs b/crates/tsrs_tsoptions/src/tsconfigparsing.rs
+index 2a497ec..522b0f5 100644
+--- a/crates/tsrs_tsoptions/src/tsconfigparsing.rs
++++ b/crates/tsrs_tsoptions/src/tsconfigparsing.rs
+@@ -605,7 +605,7 @@ fn convert_json_option_of_list_type(
+ 
+ const CONFIG_DIR_TEMPLATE: &str = "${configDir}";
+ 
+-fn starts_with_config_dir_template(value: &str) -> bool {
++pub fn starts_with_config_dir_template(value: &str) -> bool {
+     tsrs_core::stringutil::go_strings_to_lower(value)
+         .starts_with(&tsrs_core::stringutil::go_strings_to_lower(CONFIG_DIR_TEMPLATE))
+ }
+@@ -2867,7 +2867,7 @@ fn get_ts_config_object_literal_expression(
+     None
+ }
+ 
+-fn get_substituted_path_with_config_dir_template(value: &str, base_path: &str) -> String {
++pub fn get_substituted_path_with_config_dir_template(value: &str, base_path: &str) -> String {
+     tspath::get_normalized_absolute_path(&value.replacen(CONFIG_DIR_TEMPLATE, "./", 1), base_path)
+ }
+ 

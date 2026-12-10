@@ -4,13 +4,14 @@ use ets_etscore::{
     EffectPluginOptions, KeyPattern, Override, ResolvedEffectPluginOptions, Severity,
 };
 use ets_shim::core::tspath;
+use ets_shim::tsoptions::tsconfigparsing;
 use ets_shim::vfs::vfsmatch;
 use rustc_hash::FxHashMap;
 
 // Rust: Go's `tspath.RootedFilePath` arguments are plain file names (porting/TSRS_API.md: tsrs has no rooted path
 // types), so `tspath.RootedDirectoryPathFromAbsolute` drops out.
 
-// go: internal/pluginoptions/resolver.go:13 ResolveEffectPluginOptionsForSourceFile 7d38bd40f9880eee
+// go: internal/pluginoptions/resolver.go:14 ResolveEffectPluginOptionsForSourceFile 7d38bd40f9880eee
 // ResolveEffectPluginOptionsForSourceFile resolves ordered path-scoped diagnostic overrides for a file.
 pub fn resolve_effect_plugin_options_for_source_file(
     config: Option<&EffectPluginOptions>,
@@ -43,7 +44,7 @@ pub fn resolve_effect_plugin_options_for_source_file(
     effective
 }
 
-// go: internal/pluginoptions/resolver.go:41 ResolveDiagnosticSeverityForFile 0effa833ac3413da
+// go: internal/pluginoptions/resolver.go:42 ResolveDiagnosticSeverityForFile 0effa833ac3413da
 // ResolveDiagnosticSeverityForFile resolves ordered diagnostic severity overrides for a file.
 //
 // Rust: Go returns `config.DiagnosticSeverity` itself when there are no overrides (borrowed here) and a fresh map
@@ -79,7 +80,7 @@ pub fn resolve_diagnostic_severity_for_file<'a>(
     Some(Cow::Owned(resolved))
 }
 
-// go: internal/pluginoptions/resolver.go:68 matchesOverride 68e4edc52efeccc9
+// go: internal/pluginoptions/resolver.go:69 matchesOverride feb726b68797af0e
 pub(crate) fn matches_override(
     override_: &Override,
     file_name: &str,
@@ -89,7 +90,7 @@ pub(crate) fn matches_override(
     let include = override_.include.as_deref().unwrap_or_default();
     if !include.is_empty() {
         let matcher = vfsmatch::new_spec_matcher(
-            include,
+            &substitute_config_dir_template(include, base_path),
             base_path,
             vfsmatch::Usage::Files,
             use_case_sensitive_file_names,
@@ -102,7 +103,7 @@ pub(crate) fn matches_override(
     let exclude = override_.exclude.as_deref().unwrap_or_default();
     if !exclude.is_empty() {
         let matcher = vfsmatch::new_spec_matcher(
-            exclude,
+            &substitute_config_dir_template(exclude, base_path),
             base_path,
             vfsmatch::Usage::Exclude,
             use_case_sensitive_file_names,
@@ -115,7 +116,25 @@ pub(crate) fn matches_override(
     true
 }
 
-// go: internal/pluginoptions/resolver.go:91 applyOverride 27e032cbc3703576
+// go: internal/pluginoptions/resolver.go:94 substituteConfigDirTemplate eecff2a4e7036a42
+/// Resolves a leading `${configDir}` in each spec against the directory of the tsconfig being compiled, the way
+/// TypeScript substitutes it in `include` and `exclude`.
+fn substitute_config_dir_template<'a>(specs: &'a [String], base_path: &str) -> Cow<'a, [String]> {
+    let mut result: Option<Vec<String>> = None;
+    for (i, spec) in specs.iter().enumerate() {
+        if !tsconfigparsing::starts_with_config_dir_template(spec) {
+            continue;
+        }
+        let result = result.get_or_insert_with(|| specs.to_vec());
+        result[i] = tsconfigparsing::get_substituted_path_with_config_dir_template(spec, base_path);
+    }
+    match result {
+        Some(result) => Cow::Owned(result),
+        None => Cow::Borrowed(specs),
+    }
+}
+
+// go: internal/pluginoptions/resolver.go:111 applyOverride 27e032cbc3703576
 pub(crate) fn apply_override(
     target: Option<&mut ResolvedEffectPluginOptions>,
     override_: &Override,
@@ -162,7 +181,7 @@ pub(crate) fn apply_override(
     }
 }
 
-// go: internal/pluginoptions/resolver.go:134 cloneOptions 72b2679991789e06
+// go: internal/pluginoptions/resolver.go:154 cloneOptions 72b2679991789e06
 pub(crate) fn clone_options(
     config: Option<&EffectPluginOptions>,
 ) -> Option<ResolvedEffectPluginOptions> {
@@ -186,7 +205,7 @@ pub(crate) fn clone_options(
     Some(cloned)
 }
 
-// go: internal/pluginoptions/resolver.go:157 cloneDiagnosticSeverity ec59d3fe5b86a170
+// go: internal/pluginoptions/resolver.go:177 cloneDiagnosticSeverity ec59d3fe5b86a170
 pub(crate) fn clone_diagnostic_severity(
     input: Option<&FxHashMap<String, Severity>>,
 ) -> Option<FxHashMap<String, Severity>> {
@@ -196,7 +215,7 @@ pub(crate) fn clone_diagnostic_severity(
     Some(cloned)
 }
 
-// go: internal/pluginoptions/resolver.go:166 cloneStringMap 1eb570f6c2e7f6d5
+// go: internal/pluginoptions/resolver.go:186 cloneStringMap 1eb570f6c2e7f6d5
 pub(crate) fn clone_string_map(
     input: Option<&FxHashMap<String, String>>,
 ) -> Option<FxHashMap<String, String>> {
@@ -206,7 +225,7 @@ pub(crate) fn clone_string_map(
     Some(cloned)
 }
 
-// go: internal/pluginoptions/resolver.go:175 cloneKeyPatterns 67cd1e32945e9565
+// go: internal/pluginoptions/resolver.go:195 cloneKeyPatterns 67cd1e32945e9565
 pub(crate) fn clone_key_patterns(patterns: &[KeyPattern]) -> Vec<KeyPattern> {
     if patterns.is_empty() {
         return Vec::new();
