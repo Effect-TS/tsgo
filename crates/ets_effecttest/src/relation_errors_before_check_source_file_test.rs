@@ -6,7 +6,8 @@ use std::sync::Arc;
 use ets_bundledeffect::EffectVersion;
 use ets_etscore::EffectPluginOptions;
 use ets_go::testing::on_checker_stack;
-use ets_shim::compiler::{CompilerHost, EmitOnly, EmitOptions, ProgramOptions, ProgramRegions};
+use ets_shim::ast;
+use ets_shim::compiler::{CompilerHost, ProgramOptions, ProgramRegions};
 use ets_shim::core::arena::Region;
 use ets_shim::core::context::Context;
 use ets_shim::core::tspath::ComparePathsOptions;
@@ -18,7 +19,7 @@ use ets_shim::vfs::{FS, bundled, vfstest};
 
 use crate::*;
 
-// go test: internal/effecttest/relation_errors_before_check_source_file_test.go:21 TestRelationErrorsPreservedWhenCheckedBeforeCheckSourceFile b014fda9e545b583
+// go test: internal/effecttest/relation_errors_before_check_source_file_test.go:22 TestRelationErrorsPreservedWhenCheckedBeforeCheckSourceFile d459bf83e436022a
 //
 // Rust: registers Effect hooks first (Go's blank import of `etscheckerhooks`) and frees the program
 // and scratch region at the end (Go: the GC).
@@ -124,15 +125,23 @@ export const lyr = sinkLayer(lyrNeedFoo)
 
             // Incremental builds compute the file's .d.ts signature on the same Checker before
             // checkSourceFile runs, evaluating and caching unannotated exported call expressions.
-            let _ = program.emit(
-                &ctx,
-                &EmitOptions {
-                    target_source_files: Some(vec![source_file]),
-                    emit_only: EmitOnly::EmitOnlyBuilderSignature,
-                    write_file: Some(&|_, _, _| Ok(())),
-                    ..EmitOptions::default()
-                },
-            );
+            // Resolving the type of each exported declaration does the same, on every TypeScript version.
+            let mut c = program.get_type_checker(&ctx);
+            let mut tp = ets_typeparser::new_type_parser(program, &mut c);
+            for &statement in source_file.statements().nodes() {
+                if !ast::is_variable_statement(statement) {
+                    continue;
+                }
+                let declaration_list = statement.as_variable_statement().declaration_list();
+                for &declaration in
+                    declaration_list.as_variable_declaration_list().declarations().nodes()
+                {
+                    let name = declaration.name().expect("a variable declaration has a name");
+                    let _ = tp.get_type_at_location(name);
+                }
+            }
+            drop(tp);
+            drop(c);
 
             for request in 0..2 {
                 let diags = program.get_semantic_diagnostics(&ctx, Some(source_file));

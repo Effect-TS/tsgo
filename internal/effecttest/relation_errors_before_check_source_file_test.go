@@ -9,6 +9,7 @@ import (
 	_ "github.com/effect-ts/tsgo/etscheckerhooks"
 	"github.com/effect-ts/tsgo/etscore"
 	"github.com/effect-ts/tsgo/internal/bundledeffect"
+	"github.com/effect-ts/tsgo/internal/typeparser"
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/microsoft/TypeScript/tsc/shim/bundled"
 	"github.com/microsoft/TypeScript/tsc/shim/compiler"
@@ -95,13 +96,18 @@ export const lyr = sinkLayer(lyrNeedFoo)
 
 	// Incremental builds compute the file's .d.ts signature on the same Checker before
 	// checkSourceFile runs, evaluating and caching unannotated exported call expressions.
-	_ = program.Emit(ctx, compiler.EmitOptions{
-		TargetSourceFiles: []*ast.SourceFile{sourceFile},
-		EmitOnly:          compiler.EmitOnlyBuilderSignature,
-		WriteFile: func(_ tspath.RootedFilePath, _ string, _ *compiler.WriteFileData) error {
-			return nil
-		},
-	})
+	// Resolving the type of each exported declaration does the same, on every TypeScript version.
+	c, done := program.GetTypeChecker(ctx)
+	tp := typeparser.NewTypeParser(program, c)
+	for _, statement := range sourceFile.Statements.Nodes {
+		if !ast.IsVariableStatement(statement) {
+			continue
+		}
+		for _, declaration := range statement.AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes {
+			_ = tp.GetTypeAtLocation(declaration.Name())
+		}
+	}
+	done()
 
 	for request := range 2 {
 		diags := program.GetSemanticDiagnostics(ctx, sourceFile)
