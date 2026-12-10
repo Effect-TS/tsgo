@@ -13,8 +13,8 @@ diff --git a/crates/tsrs_ls/src/lib.rs b/crates/tsrs_ls/src/lib.rs
 index 4f479dc0..f4ef63f9 100644
 --- a/crates/tsrs_ls/src/lib.rs
 +++ b/crates/tsrs_ls/src/lib.rs
-@@ -71,4 +71,7 @@ pub use languageservice::*;
- pub use rename::{RenameInfo, client_supports_document_changes, client_supports_will_rename_files};
+@@ -75,4 +75,7 @@ pub use rename::{
+ };
  pub use semantictokens::semantic_tokens_legend;
  pub use signaturehelp::{SIGNATURE_HELP_RETRIGGER_CHARACTERS, SIGNATURE_HELP_TRIGGER_CHARACTERS};
 -pub use symbols::provide_workspace_symbols;

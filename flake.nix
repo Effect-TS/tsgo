@@ -6,7 +6,7 @@
     nixpkgsUnstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     /* Source of truth: the next profile in `_packages/tsgo/upstream.json`. */
     typescript-src = {
-      url = "github:microsoft/TypeScript/37bcb0e907ba5311a7f012e9d105a3fbe6da7922";
+      url = "github:microsoft/TypeScript/c567069899acb5d37eaa07276a17f281f8004210";
       flake = false;
     };
   };
