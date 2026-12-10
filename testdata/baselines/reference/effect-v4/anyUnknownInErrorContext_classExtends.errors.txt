@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/anyUnknownInErrorContext_classExtends.ts(7,12): warning TS377030: This has unknown in the error channel which is not recommended.
 Having an unknown or any error type is not useful. Consider instead using specific error types baked by Data.TaggedError for example. effect(anyUnknownInErrorContext)

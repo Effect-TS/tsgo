@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/promiseAllInEffect_callShapes.ts(25,50): warning TS377198: `Promise.all` starts every promise at once with no concurrency bound, and they keep running when the fiber is interrupted. Use `Effect.forEach` with a concurrency option instead. effect(promiseAllInEffect)
 /.src/promiseAllInEffect_callShapes.ts(30,3): warning TS377198: `Promise.all` starts every promise at once with no concurrency bound, and they keep running when the fiber is interrupted. Use `Effect.forEach` with a concurrency option instead. effect(promiseAllInEffect)

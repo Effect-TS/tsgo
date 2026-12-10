@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/flatMapMapToZipWithAdversarial2.ts(9,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWithAdversarial2.ts(14,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)

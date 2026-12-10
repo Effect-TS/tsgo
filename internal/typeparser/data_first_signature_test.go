@@ -387,6 +387,31 @@ export const result = operation(value, 1)
 	}
 }
 
+func TestPipeableSignatureShapeIgnoresOneSidedTypeParameterDefaults(t *testing.T) {
+	t.Parallel()
+
+	source := `
+declare function oneSided<A, E = any, R = unknown>(self: { a: A; e: E; r: R }, size: number): A
+declare function oneSided(size: number): <A, E, R>(self: { a: A; e: E; r: R }) => A
+declare function conflicting<A, E = string>(self: { a: A; e: E }, size: number): A
+declare function conflicting<E = number>(size: number): <A>(self: { a: A; e: E }) => A
+declare const value: { a: number; e: string; r: boolean }
+export const oneSidedResult = oneSided(value, 1)
+export const conflictingResult = conflicting(value, 1)
+`
+
+	_, tp, sf, done := compileAndGetCheckerAndSourceFileInternal(t, source)
+	defer done()
+	oneSided := findVariableInitializerCallByName(t, sf, "oneSidedResult")
+	if result := tp.DataFirstOrLastCall(oneSided.AsNode()); result == nil || result.SubjectIndex() != 0 {
+		t.Fatal("expected a default declared on one overload only to keep the dual pair")
+	}
+	conflicting := findVariableInitializerCallByName(t, sf, "conflictingResult")
+	if result := tp.DataFirstOrLastCall(conflicting.AsNode()); result != nil {
+		t.Fatal("expected different defaults on both overloads to break the dual pair")
+	}
+}
+
 func findFlowByNode(t *testing.T, sf *ast.SourceFile, flows readonly.Slice[*PipingFlow], node *ast.Node) *PipingFlow {
 	t.Helper()
 	for _, flow := range flows.All() {

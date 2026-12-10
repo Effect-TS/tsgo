@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/sqlTaggedRowTypeToSqlSchemaAdversarial1.ts(19,30): warning TS377224: The sql tagged template only asserts its row type Row and does not validate it at runtime; use SqlSchema (findAll, findOne, findOneOption, findNonEmpty, void) with a Schema for Result to decode rows. effect(sqlTaggedRowTypeToSqlSchema)
 

@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/onExitFailureToOnError.ts(19,3): suggestion TS377184: Effect.onError expresses this failure-only Effect.onExit callback more directly. effect(onExitFailureToOnError)
 /.src/onExitFailureToOnError.ts(29,3): suggestion TS377184: Effect.onError expresses this failure-only Effect.onExit callback more directly. effect(onExitFailureToOnError)

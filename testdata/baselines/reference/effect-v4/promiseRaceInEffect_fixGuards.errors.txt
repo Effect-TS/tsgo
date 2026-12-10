@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/promiseRaceInEffect_fixGuards.ts(14,57): warning TS377212: This Effect code races promises with `Promise.race`; the losing promises keep running and are not interrupted. Use `Effect.raceAllFirst` over Effect values instead. effect(promiseRaceInEffect)
 /.src/promiseRaceInEffect_fixGuards.ts(18,61): warning TS377212: This Effect code races promises with `Promise.race`; the losing promises keep running and are not interrupted. Use `Effect.raceAllFirst` over Effect values instead. effect(promiseRaceInEffect)

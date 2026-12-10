@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/preferEffectNumberAdversarial1.ts(17,3): warning TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)
 /.src/preferEffectNumberAdversarial1.ts(20,41): warning TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)

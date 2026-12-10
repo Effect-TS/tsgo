@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/provideLayerSucceedToProvideService_typeArguments.ts(15,3): warning TS377124: `Effect.provideService` provides this inline single-service layer directly. effect(provideLayerSucceedToProvideService)
 /.src/provideLayerSucceedToProvideService_typeArguments.ts(20,3): warning TS377124: `Effect.provideServiceEffect` provides this inline single-service layer directly. effect(provideLayerSucceedToProvideService)

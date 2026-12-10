@@ -1,5 +1,7 @@
 package typeparser
 
+import "strings"
+
 import "github.com/effect-ts/tsgo/internal/readonly"
 
 import "github.com/microsoft/TypeScript/tsc/shim/ast"
@@ -27,7 +29,9 @@ func (r DiscoveredPackage) Version() (string, bool) {
 func (r DiscoveredPackage) DependsOnEffect() bool { return r.dependsOnEffect }
 
 // ReferencesReact reports whether the package is React (`react` or
-// `@types/react`) or lists `react` among its dependencies of any kind.
+// `@types/react`) or lists `react` among its dependencies. devDependencies
+// only count for packages outside node_modules, since an installed package's
+// devDependencies never reach the program.
 func (r DiscoveredPackage) ReferencesReact() bool { return r.referencesReact }
 
 func (r DiscoveredPackage) PackageDirectory() string { return r.packageDirectory }
@@ -251,7 +255,8 @@ func (tp *TypeParser) discoverPackagesUncached() []DiscoveredPackage {
 			_, dependsOnEffect = peerDeps["effect"]
 		}
 
-		referencesReact := name == "react" || name == "@types/react" || packageDependsOn(pkg, "react")
+		installed := strings.Contains(string(sf.FileName()), "/node_modules/")
+		referencesReact := name == "react" || name == "@types/react" || packageDependsOn(pkg, "react", !installed)
 
 		var pkgDir string
 		if hasPjProg {
@@ -272,14 +277,18 @@ func (tp *TypeParser) discoverPackagesUncached() []DiscoveredPackage {
 }
 
 // packageDependsOn reports whether name is listed in the dependencies,
-// devDependencies, peerDependencies or optionalDependencies of pkg.
-func packageDependsOn(pkg *packagejson.PackageJson, name string) bool {
-	for _, field := range []packagejson.Expected[map[string]string]{
+// peerDependencies or optionalDependencies of pkg, or in its devDependencies
+// when includeDev is set.
+func packageDependsOn(pkg *packagejson.PackageJson, name string, includeDev bool) bool {
+	fields := []packagejson.Expected[map[string]string]{
 		pkg.Dependencies,
-		pkg.DevDependencies,
 		pkg.PeerDependencies,
 		pkg.OptionalDependencies,
-	} {
+	}
+	if includeDev {
+		fields = append(fields, pkg.DevDependencies)
+	}
+	for _, field := range fields {
 		if deps, ok := field.GetValue(); ok {
 			if _, ok := deps[name]; ok {
 				return true
