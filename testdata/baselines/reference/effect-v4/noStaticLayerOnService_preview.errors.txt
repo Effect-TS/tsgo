@@ -1,0 +1,23 @@
+=== Metadata ===
+Effect version: 4.1.2
+
+/.src/noStaticLayerOnService_preview.ts(9,10): warning TS377236: This layer is a static member of the service class 'Greeter', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+
+
+==== /.src/noStaticLayerOnService_preview.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics noStaticLayerOnService:warning
+    import { Context, Effect, Layer } from "effect"
+    
+    export class Greeter extends Context.Service<Greeter, {
+      readonly greet: (name: string) => Effect.Effect<string>
+    }>()("Greeter") {
+      // A static layer ships with every import of Greeter
+      static Test = Layer.succeed(this, { greet: (name: string) => Effect.succeed(`hi ${name}`) })
+             ~~~~
+!!! warning TS377236: This layer is a static member of the service class 'Greeter', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
+    }
+    
+    // Preferred: a module-level layer tree-shakes cleanly
+    export const GreeterTest = Layer.succeed(Greeter, { greet: (name: string) => Effect.succeed(`hi ${name}`) })
+    

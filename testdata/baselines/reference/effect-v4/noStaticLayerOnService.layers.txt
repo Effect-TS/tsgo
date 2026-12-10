@@ -1,0 +1,94 @@
+==== /.src/noStaticLayerOnService.ts (3 layer exports) ====
+
+=== UserRepoLayer ===
+
+--- output ---
+flowchart TD
+  0["Layer.effect#40;<br/>  UserRepo,<br/>  Effect.gen#40;function*#40;#41; #123;<br/>    const db = yield* Database<br/>    return #123; findById: #40;id: string#41; =#gt; db.query#40;id#41;.pipe#40;Effect.as#40;id#41;#41; #125;<br/>  #125;#41;<br/>#41;<br/>provides: UserRepo<br/>requires: Database"]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`UserRepoLayer<br/><small>_ln 170 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_requires [Requires]
+        0_requires_0["Database"]
+      end
+      style 0_requires stroke:none
+      subgraph 0_provides [Provides]
+        0_provides_0["UserRepo"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["UserRepoLayer"]
+
+--- quickinfo ---
+/**
+ * - UserRepo provided at ln 170 col 13 by `UserRepoLayer`
+ * 
+ * - Database required at ln 170 col 13 by `UserRepoLayer`
+ */
+
+=== UserRepoTest ===
+
+--- output ---
+flowchart TD
+  0["Layer.succeed#40;UserRepo, #123; findById: #40;id: string#41; =#gt; Effect.succeed#40;id#41; #125;#41;<br/>provides: UserRepo<br/>requires: "]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`UserRepoTest<br/><small>_ln 177 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_provides [Provides]
+        0_provides_0["UserRepo"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["UserRepoTest"]
+
+--- quickinfo ---
+/**
+ * - UserRepo provided at ln 177 col 13 by `UserRepoTest`
+ */
+
+=== ClockLayer ===
+
+--- output ---
+flowchart TD
+  0["Layer.effect#40;Clock, Clock.make#41;<br/>provides: Clock<br/>requires: "]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`ClockLayer<br/><small>_ln 180 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_provides [Provides]
+        0_provides_0["Clock"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["ClockLayer"]
+
+--- quickinfo ---
+/**
+ * - Clock provided at ln 180 col 13 by `ClockLayer`
+ */

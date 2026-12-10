@@ -1,0 +1,15 @@
+==== /.src/noStaticLayerOnServiceAdversarial1.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 11:16 - 11:40
+Node: Layer.succeed(this, 42)
+Node Kind: KindCallExpression
+
+Subject: 42
+Subject Type: 42
+
+Transformations (1):
+  [0] kind: dataLast
+      callee: Layer.succeed
+      args: [this]
+      outType: Layer<SpecialNumber, never, never>

@@ -1,0 +1,100 @@
+==== /.src/noStaticLayerOnService.ts (3 layer exports) ====
+
+=== MailerLive ===
+
+--- output ---
+flowchart TD
+  0["Mailer.Default<br/>provides: Mailer<br/>requires: "]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`MailerLive<br/><small>_ln 156 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_provides [Provides]
+        0_provides_0["Mailer"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["MailerLive"]
+
+--- quickinfo ---
+/**
+ * - Mailer provided at ln 156 col 13 by `MailerLive`
+ */
+
+=== MailerWithoutDependencies ===
+
+--- output ---
+flowchart TD
+  0["Mailer.DefaultWithoutDependencies<br/>provides: Mailer<br/>requires: Logger"]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`MailerWithoutDependencies<br/><small>_ln 157 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_requires [Requires]
+        0_requires_0["Logger"]
+      end
+      style 0_requires stroke:none
+      subgraph 0_provides [Provides]
+        0_provides_0["Mailer"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["MailerWithoutDependencies"]
+
+--- quickinfo ---
+/**
+ * - Mailer provided at ln 157 col 13 by `MailerWithoutDependencies`
+ * 
+ * - Logger required at ln 157 col 13 by `MailerWithoutDependencies`
+ */
+
+=== UserRepoLive ===
+
+--- output ---
+flowchart TD
+  0["Layer.effect#40;<br/>  UserRepo,<br/>  Effect.gen#40;function*#40;#41; #123;<br/>    const db = yield* Database<br/>    return #123; findById: #40;id: string#41; =#gt; db.query#40;id#41;.pipe#40;Effect.as#40;id#41;#41; #125;<br/>  #125;#41;<br/>#41;<br/>provides: UserRepo<br/>requires: Database"]
+
+--- nested ---
+flowchart TB
+  subgraph 0 ["`UserRepoLive<br/><small>_ln 176 col 13_</small>`"]
+    subgraph 0_wrap[" "]
+      subgraph 0_requires [Requires]
+        0_requires_0["Database"]
+      end
+      style 0_requires stroke:none
+      subgraph 0_provides [Provides]
+        0_provides_0["UserRepo"]
+      end
+      style 0_provides stroke:none
+    end
+    style 0_wrap fill:transparent
+    style 0_wrap stroke:none
+  end
+  style 0 fill:transparent
+
+--- outline ---
+flowchart TD
+  0["UserRepoLive"]
+
+--- quickinfo ---
+/**
+ * - UserRepo provided at ln 176 col 13 by `UserRepoLive`
+ * 
+ * - Database required at ln 176 col 13 by `UserRepoLive`
+ */

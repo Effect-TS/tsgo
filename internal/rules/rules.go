@@ -96,6 +96,7 @@ var All = []rule.Rule{
 	SchemaUnionOfLiterals,
 	NewSchemaClass,
 	MissingEffectServiceDependency,
+	NoStaticLayerOnService,
 	LeakingRequirements,
 	LazyEffect,
 	LazyPromiseInEffectSync,

@@ -2824,6 +2824,11 @@
           "default": "off",
           "description": "Suggests using Schema make instead of new for Schema classes"
         },
+        "noStaticLayerOnService": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Reports Effect layers stored as static members of service classes, which bundlers cannot tree-shake"
+        },
         "nodeBuiltinImport": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
