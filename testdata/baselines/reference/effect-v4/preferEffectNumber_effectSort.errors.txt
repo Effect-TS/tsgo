@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/preferEffectNumber_effectSort.ts(16,41): error TS2769: No overload matches this call.
 /.src/preferEffectNumber_effectSort.ts(16,41): warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.flip for descending order. effect(preferEffectNumber)

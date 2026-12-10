@@ -520,7 +520,36 @@ export const result = operation(value, 1)
     });
 }
 
-// go test: internal/typeparser/data_first_signature_test.go:390 findFlowByNode 5bba96255b38ad8b
+// go test: internal/typeparser/data_first_signature_test.go:390 TestPipeableSignatureShapeIgnoresOneSidedTypeParameterDefaults e8b5453f7e6026d8
+#[test]
+fn test_pipeable_signature_shape_ignores_one_sided_type_parameter_defaults() {
+    run(|t| {
+        t.parallel();
+
+        let source = "
+declare function oneSided<A, E = any, R = unknown>(self: { a: A; e: E; r: R }, size: number): A
+declare function oneSided(size: number): <A, E, R>(self: { a: A; e: E; r: R }) => A
+declare function conflicting<A, E = string>(self: { a: A; e: E }, size: number): A
+declare function conflicting<E = number>(size: number): <A>(self: { a: A; e: E }) => A
+declare const value: { a: number; e: string; r: boolean }
+export const oneSidedResult = oneSided(value, 1)
+export const conflictingResult = conflicting(value, 1)
+";
+
+        let (mut compiled, sf) = compile_and_get_checker_and_source_file_internal(t, source);
+        let mut tp = compiled.type_parser();
+        let one_sided = find_variable_initializer_call_by_name(t, sf, "oneSidedResult");
+        if tp.data_first_or_last_call(one_sided).is_none_or(|result| result.subject_index() != 0) {
+            t.fatal("expected a default declared on one overload only to keep the dual pair");
+        }
+        let conflicting = find_variable_initializer_call_by_name(t, sf, "conflictingResult");
+        if tp.data_first_or_last_call(conflicting).is_some() {
+            t.fatal("expected different defaults on both overloads to break the dual pair");
+        }
+    });
+}
+
+// go test: internal/typeparser/data_first_signature_test.go:415 findFlowByNode 5bba96255b38ad8b
 // Rust: Go's read-only view of the cached flows is the cached slice (`None` is a nil view).
 fn find_flow_by_node<'a>(
     t: &T,
@@ -537,7 +566,7 @@ fn find_flow_by_node<'a>(
     t.fatal(sprintf!("flow for node %q not found", node_text(Some(sf), Some(node))));
 }
 
-// go test: internal/typeparser/data_first_signature_test.go:401 assertSingleTransformation dbf445bf1976d331
+// go test: internal/typeparser/data_first_signature_test.go:426 assertSingleTransformation dbf445bf1976d331
 fn assert_single_transformation(
     t: &T,
     sf: P<SourceFile>,
@@ -576,7 +605,7 @@ fn assert_single_transformation(
     }
 }
 
-// go test: internal/typeparser/data_first_signature_test.go:427 ptrTransformations c923db2080feb122
+// go test: internal/typeparser/data_first_signature_test.go:452 ptrTransformations c923db2080feb122
 fn ptr_transformations(input: &[PipingFlowTransformation]) -> Vec<&PipingFlowTransformation> {
     let mut result = Vec::with_capacity(input.len());
     for transformation in input {
@@ -585,12 +614,12 @@ fn ptr_transformations(input: &[PipingFlowTransformation]) -> Vec<&PipingFlowTra
     result
 }
 
-// go test: internal/typeparser/data_first_signature_test.go:435 stripWhitespace d9ea03cd56544e5c
+// go test: internal/typeparser/data_first_signature_test.go:460 stripWhitespace d9ea03cd56544e5c
 fn strip_whitespace(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join("")
 }
 
-// go test: internal/typeparser/data_first_signature_test.go:439 findVariableInitializerCallByName ffa704a956d7c8a1
+// go test: internal/typeparser/data_first_signature_test.go:464 findVariableInitializerCallByName ffa704a956d7c8a1
 // Rust: the call expression node (Go's `*ast.CallExpression`).
 fn find_variable_initializer_call_by_name(t: &T, sf: P<SourceFile>, name: &str) -> P<Node> {
     t.helper();

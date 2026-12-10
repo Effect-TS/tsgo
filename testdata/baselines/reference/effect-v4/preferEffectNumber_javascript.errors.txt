@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/invalid.js(11,35): warning TS377230: Consider effect/Number.Order instead of a subtraction comparator. Wrap it in Order.flip for descending order. effect(preferEffectNumber)
 /.src/invalid.js(13,39): warning TS377230: Consider effect/Number.increment instead of a callback that adds 1. Same result for numbers. effect(preferEffectNumber)

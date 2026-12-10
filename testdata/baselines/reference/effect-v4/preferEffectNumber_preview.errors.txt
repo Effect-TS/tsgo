@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/preferEffectNumber_preview.ts(6,23): warning TS377230: Consider effect/Number.clamp instead of nested min and max calls. It takes the value and a { minimum, maximum } range; a NaN value is clamped to the minimum, while nested Math.min and Math.max return NaN. effect(preferEffectNumber)
 

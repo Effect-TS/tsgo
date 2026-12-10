@@ -1,5 +1,5 @@
 === Metadata ===
-Effect version: 4.1.2
+Effect version: 4.2.1
 
 /.src/noStaticLayerOnServiceAdversarial1.ts(13,10): warning TS377236: This layer is a static member of the service class 'UserRepo', so bundlers cannot tree-shake it and it is bundled wherever the service is imported. Move it to a module-level declaration (e.g. 'export const Test = ...'). effect(noStaticLayerOnService)
 

@@ -1,7 +1,7 @@
 ==== /.src/missedPipeableOpportunity_hooksWithoutReact.ts (1 flows) ====
 
 === Piping Flow ===
-Location: 7:17 - 7:66
+Location: 9:17 - 9:66
 Node: useEffectValue(Effect.asVoid(Effect.succeed(1)))
 Node Kind: KindCallExpression
 

@@ -633,7 +633,14 @@ func (m *signatureTypeMatcher) validateBinders() bool {
 			return false
 		}
 		leftDefault, rightDefault := m.tp.checker.GetDefaultFromTypeParameter(left), m.tp.checker.GetDefaultFromTypeParameter(right)
-		if m.selfDual && (leftDefault == nil) != (rightDefault == nil) {
+		if (leftDefault == nil) != (rightDefault == nil) {
+			if !m.selfDual {
+				// A default declared on one overload only (Effect 4.2 catchTag's
+				// data-first `E = any, R = unknown, ...`) applies only when a
+				// binder is neither inferred nor given, so it does not make the
+				// two overloads different call shapes.
+				continue
+			}
 			leftDefault, rightDefault = defaultOrConstraint(leftDefault, leftConstraint), defaultOrConstraint(rightDefault, rightConstraint)
 		}
 		if !bounds.compareOptionalType(leftDefault, rightDefault) {

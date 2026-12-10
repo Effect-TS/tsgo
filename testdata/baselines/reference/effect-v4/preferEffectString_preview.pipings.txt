@@ -24,6 +24,6 @@ Subject Type: "alice@example.com"
 
 Transformations (1):
   [0] kind: call
-      callee: Str.indexOf("@")
-      args: (constant)
+      callee: Str.indexOf
+      args: ["@"]
       outType: Option<number>
