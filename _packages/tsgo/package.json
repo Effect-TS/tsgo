@@ -2,7 +2,7 @@
   "name": "@effect/tsgo",
   "version": "0.76.2",
   "type": "module",
-  "description": "Effect Language Service for TypeScript-Go — Effect-specific diagnostics and hover features.",
+  "description": "Effect Language Service for TypeScript-Go, tsrs and Oxlint — Effect-specific diagnostics, quick fixes, refactors and completions.",
   "license": "MIT",
   "repository": {
     "type": "git",

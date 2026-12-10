@@ -14,3 +14,5 @@ Two detections that Effect 4.2 broke are fixed:
   ```
 
 - An installed package that lists `react` only in its `devDependencies` no longer marks the program as a React program. `effect` 4.2 does this, which made `missedPipeableOpportunity` treat every `use*` function as a React hook and skip it. `devDependencies` still count for the project's own `package.json`.
+
+The npm package descriptions now mention TypeScript-Go, tsrs and Oxlint, and the platform packages say they hold prebuilt binaries for `@effect/tsgo`.
