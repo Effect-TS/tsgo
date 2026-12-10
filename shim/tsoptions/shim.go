@@ -146,3 +146,7 @@ var TscBuildOption = tsoptions.TscBuildOption
 //go:linkname UnmarshalRawCompilerOptions github.com/microsoft/TypeScript/tsc/internal/tsoptions.UnmarshalRawCompilerOptions
 func UnmarshalRawCompilerOptions(dec *json.Decoder, values *collections.OrderedMap[string, any]) error
 var ValidateCompilerOptionsCallback = tsoptions.ValidateCompilerOptionsCallback
+//go:linkname GetSubstitutedPathWithConfigDirTemplate github.com/microsoft/TypeScript/tsc/internal/tsoptions.getSubstitutedPathWithConfigDirTemplate
+func GetSubstitutedPathWithConfigDirTemplate(value string, basePath tspath.RootedDirectoryPath) string
+//go:linkname StartsWithConfigDirTemplate github.com/microsoft/TypeScript/tsc/internal/tsoptions.startsWithConfigDirTemplate
+func StartsWithConfigDirTemplate(value string) bool
