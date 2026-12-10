@@ -59,21 +59,12 @@ func runFlatMapMapToZipWithFix(ctx *fixable.Context) []ls.CodeAction {
 }
 
 func flatMapMapToZipWithFixIsSafe(ctx *fixable.Context, match *rules.FlatMapMapToZipWithMatch) bool {
-	return flatMapMapToZipWithThatCanRunFirst(ctx.TypeParser, match) &&
-		!flatMapMapToZipWithDropsExplicitTypes(match) &&
+	return !flatMapMapToZipWithDropsExplicitTypes(match) &&
 		!flatMapMapToZipWithCallbacksDeclareTypeParameters(match) &&
 		!flatMapMapToZipWithOuterParameterIsDestructured(match) &&
 		flatMapMapToZipWithParameterListsCanConcatenate(match) &&
 		!flatMapMapToZipWithMapParametersCaptureOuterNames(ctx, match) &&
 		!flatMapMapToZipWithMapCallbackIsTiedToItsFunction(ctx, match)
-}
-
-func flatMapMapToZipWithThatCanRunFirst(tp *typeparser.TypeParser, match *rules.FlatMapMapToZipWithMatch) bool {
-	if match.ReturnedFlow.Transformations().Len() != 1 {
-		return false
-	}
-	that := match.ReturnedFlow.Subject().Node()
-	return tp.IsExpressionValueStableAtLocation(that, match.Step.Callee()) || tp.IsDeclarationFileModuleConstant(that)
 }
 
 func flatMapMapToZipWithDropsExplicitTypes(match *rules.FlatMapMapToZipWithMatch) bool {

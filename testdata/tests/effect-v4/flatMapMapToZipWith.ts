@@ -128,9 +128,8 @@ export const destructuredOuter = Effect.flatMap(getUser, ({ name }) => Effect.ma
 // (the merged combiner is the outer parameter followed by the inner parameter list exactly as written; no `_` is invented)
 export const innerIgnoresParameter = Effect.flatMap(getUser, (user) => Effect.map(getConfig, () => user.name))
 
-// MUST TRIGGER: `that` contains a nested callback whose own parameter shadows the outer name;
-// it is a different binding, so `that` is still independent of the outer result.
-// No quick fix expected: `that` is a call, which zipWith would evaluate eagerly (see below).
+// MUST NOT TRIGGER: `that` contains a nested callback whose own parameter shadows the outer name;
+// it is a different binding, but `that` is a call, which the callback builds after `self` runs.
 export const shadowedInThat = Effect.flatMap(getUser, (user) =>
   Effect.map(Effect.forEach([1, 2], (user) => loadProfile(user)), (profiles) => user.name + profiles.join(",")))
 
@@ -168,16 +167,21 @@ export const tupleAsConst = Effect.flatMap(getUser, (user) => Effect.map(getConf
 // MUST TRIGGER, but the fix is zipWith, not zip: a tuple with an extra element.
 export const tupleExtra = Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => [user, config, 1]))
 
+// MUST TRIGGER, NO FIX: merging the callbacks would declare `name` twice: `({ name, id }, name) => ...`.
+export const mergedBindingClash = Effect.flatMap(getUser, ({ id, name }) =>
+  Effect.map(getConfig, (name) => `${id}:${name.locale}`))
+
 // ---------------------------------------------------------------------------
-// MUST TRIGGER, but NO quick fix: moving `that` out of the callback is not semantics-preserving.
+// MUST NOT TRIGGER: moving `that` out of the callback is not semantics-preserving.
 // In the nested form `that` is evaluated only after `self` succeeds (and on every run);
 // Effect.zipWith(self, that, f) evaluates it once, when the expression is built.
+// The rule reports only a `that` that already exists before the callback runs (issue #1085).
 // ---------------------------------------------------------------------------
 
-// MUST TRIGGER, NO FIX: `that` is a call expression.
+// MUST NOT TRIGGER: `that` is a call expression.
 export const thatIsCall = Effect.flatMap(getUser, (user) => Effect.map(loadSettings(), (config) => user.name + config.locale))
 
-// MUST TRIGGER, NO FIX: `that` is a pipe with earlier steps (a call), independent of the outer result.
+// MUST NOT TRIGGER: `that` is a pipe with earlier steps (a call), independent of the outer result.
 export const thatHasEarlierSteps = getUser.pipe(
   Effect.flatMap((user) =>
     getConfig.pipe(
@@ -187,25 +191,21 @@ export const thatHasEarlierSteps = getUser.pipe(
   )
 )
 
-// MUST TRIGGER, NO FIX: `that` is a mutable binding, which may be reassigned before the callback runs.
+// MUST NOT TRIGGER: `that` is a mutable binding, which may be reassigned before the callback runs.
 export const thatIsMutable = Effect.flatMap(getUser, (user) => Effect.map(mutableConfig, (config) => user.name + config.locale))
 
-// MUST TRIGGER, NO FIX: `that` is declared after this expression (TDZ if evaluated eagerly).
+// MUST NOT TRIGGER: `that` is declared after this expression (TDZ if evaluated eagerly).
 export const thatDeclaredLater = Effect.flatMap(getUser, (user) => Effect.map(laterConfig, (config) => user.name + config.locale))
 const laterConfig = getConfig
 
-// MUST TRIGGER, NO FIX: `that` is a property of a mutable object, not a const exported by a declaration file.
+// MUST NOT TRIGGER: `that` is a property of a mutable object, not a const exported by a declaration file.
 const holder = { effect: getConfig }
 export const thatIsObjectProperty = Effect.flatMap(getUser, (user) =>
   Effect.map(holder.effect, (config) => user.name + config.locale))
 
-// MUST TRIGGER, NO FIX: `that` is a const of a namespace-imported LOCAL module (not a declaration file).
+// MUST NOT TRIGGER: `that` is a const of a namespace-imported LOCAL module (not a declaration file).
 export const thatIsLocalModuleMember = Effect.flatMap(getUser, (user) =>
   Effect.map(Local.localConfig, (config) => user.name + config.locale))
-
-// MUST TRIGGER, NO FIX: merging the callbacks would declare `name` twice: `({ name, id }, name) => ...`.
-export const mergedBindingClash = Effect.flatMap(getUser, ({ id, name }) =>
-  Effect.map(Effect.succeed("x"), (name) => `${id}:${name}`))
 
 // ---------------------------------------------------------------------------
 // MUST NOT TRIGGER
@@ -371,7 +371,7 @@ export const mergedCapture = Effect.flatMap(getPartialUser, ({ name = fallback }
 export const thatIsDeclarationFileConst = Effect.flatMap(getUser, (user) =>
   Effect.map(Ambient.ambientConfig, (config) => user.name + config.locale))
 
-// MUST TRIGGER, NO FIX: `that` is a `let` of a declaration file, which may be reassigned.
+// MUST NOT TRIGGER: `that` is a `let` of a declaration file, which may be reassigned.
 export const thatIsDeclarationFileLet = Effect.flatMap(getUser, (user) =>
   Effect.map(Ambient.ambientMutableConfig, (config) => user.name + config.locale))
 
@@ -546,3 +546,17 @@ export const genericBoth = Effect.flatMap(evalFirst, <A extends number>(a: A) =>
 export const tupleAnnotated = Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config): unknown => [user, config]))
 
 void mutableConfig
+
+// MUST NOT TRIGGER: the callback builds the inner effect from state the outer effect changes, so
+// Effect.zipWith would build it before the outer effect runs and read the old state (issue #1085).
+let issueState = 0
+const issueAdvance = Effect.sync(() => ++issueState)
+export const issueReadsMutatedState = issueAdvance.pipe(
+  Effect.flatMap((value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot)))
+)
+
+// MUST TRIGGER: the inner effect is a constant that exists before the callback runs.
+const issueOther = Effect.succeed(1)
+export const issueConstantInner = issueAdvance.pipe(
+  Effect.flatMap((value) => issueOther.pipe(Effect.map((other) => value + other)))
+)
