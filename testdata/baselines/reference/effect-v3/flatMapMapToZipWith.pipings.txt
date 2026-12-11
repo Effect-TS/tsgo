@@ -1,4 +1,4 @@
-==== /.src/flatMapMapToZipWith.ts (95 flows) ====
+==== /.src/flatMapMapToZipWith.ts (101 flows) ====
 
 === Piping Flow ===
 Location: 13:23 - 13:47
@@ -1369,3 +1369,91 @@ Transformations (1):
       callee: Effect.map
       args: [(config) => user.name + config.locale]
       outType: Effect<string, "ConfigError", "ConfigRepo">
+
+=== Piping Flow ===
+Location: 245:21 - 245:53
+Node: Effect.sync(() => ++issueState)
+Node Kind: KindCallExpression
+
+Subject: () => ++issueState
+Subject Type: () => number
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.sync
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 246:38 - 248:2
+Node: issueAdvance.pipe(\n  Effect.flatMap((value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot)))\n)
+Node Kind: KindCallExpression
+
+Subject: issueAdvance
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.flatMap
+      args: [(value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot))]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 247:28 - 247:104
+Node: Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot))
+Node Kind: KindCallExpression
+
+Subject: issueState
+Subject Type: number
+
+Transformations (2):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+  [1] kind: pipeable
+      callee: Effect.map
+      args: [(snapshot) => value + snapshot]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 251:19 - 251:37
+Node: Effect.succeed(1)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 252:34 - 254:2
+Node: issueAdvance.pipe(\n  Effect.flatMap((value) => issueOther.pipe(Effect.map((other) => value + other)))\n)
+Node Kind: KindCallExpression
+
+Subject: issueAdvance
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.flatMap
+      args: [(value) => issueOther.pipe(Effect.map((other) => value + other))]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 253:28 - 253:82
+Node: issueOther.pipe(Effect.map((other) => value + other))
+Node Kind: KindCallExpression
+
+Subject: issueOther
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.map
+      args: [(other) => value + other]
+      outType: Effect<number, never, never>

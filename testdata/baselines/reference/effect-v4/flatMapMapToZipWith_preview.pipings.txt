@@ -1,7 +1,7 @@
 ==== /.src/flatMapMapToZipWith_preview.ts (2 flows) ====
 
 === Piping Flow ===
-Location: 13:24 - 14:72
+Location: 15:24 - 16:72
 Node: Effect.flatMap(getUser, (user) =>\n  Effect.map(getConfig, (config) => `${user.name} (${config.locale})`))
 Node Kind: KindCallExpression
 
@@ -15,7 +15,7 @@ Transformations (1):
       outType: Effect<string, never, never>
 
 === Piping Flow ===
-Location: 13:58 - 14:71
+Location: 15:58 - 16:71
 Node: Effect.map(getConfig, (config) => `${user.name} (${config.locale})`)
 Node Kind: KindCallExpression
 

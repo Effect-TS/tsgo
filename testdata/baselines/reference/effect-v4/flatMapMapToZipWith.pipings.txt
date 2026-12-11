@@ -14,7 +14,7 @@ Transformations (1):
       args: (constant)
       outType: Effect<{ locale: string; }, never, never>
 ==== /.src/ambient.d.ts (0 flows) ====
-==== /.src/flatMapMapToZipWith.ts (216 flows) ====
+==== /.src/flatMapMapToZipWith.ts (222 flows) ====
 
 === Piping Flow ===
 Location: 30:25 - 31:72
@@ -453,7 +453,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 122:30 - 123:113
+Location: 121:30 - 122:113
 Node: Effect.flatMap(getUser, (user) =>\n  Effect.map(Effect.forEach([1, 2], (user) => loadProfile(user)), (profiles) => user.name + profiles.join(",")))
 Node Kind: KindCallExpression
 
@@ -467,7 +467,7 @@ Transformations (1):
       outType: Effect<string, "UserError", "UserRepo">
 
 === Piping Flow ===
-Location: 122:64 - 123:112
+Location: 121:64 - 122:112
 Node: Effect.map(Effect.forEach([1, 2], (user) => loadProfile(user)), (profiles) => user.name + profiles.join(","))
 Node Kind: KindCallExpression
 
@@ -485,7 +485,7 @@ Transformations (2):
       outType: Effect<string, never, never>
 
 === Piping Flow ===
-Location: 123:46 - 123:64
+Location: 122:46 - 122:64
 Node: loadProfile(user)
 Node Kind: KindCallExpression
 
@@ -499,7 +499,7 @@ Transformations (1):
       outType: Effect<string, never, never>
 
 === Piping Flow ===
-Location: 123:92 - 123:111
+Location: 122:92 - 122:111
 Node: profiles.join(",")
 Node Kind: KindCallExpression
 
@@ -513,7 +513,7 @@ Transformations (1):
       outType: string
 
 === Piping Flow ===
-Location: 126:30 - 126:116
+Location: 125:30 - 125:116
 Node: E.flatMap(getUser, (user) => E.map(getConfig, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -527,7 +527,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 126:59 - 126:115
+Location: 125:59 - 125:115
 Node: E.map(getConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -541,7 +541,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 127:29 - 127:114
+Location: 126:29 - 126:114
 Node: getUser.pipe(bind((user) => fmap(getConfig, (config) => user.name + config.locale)))
 Node Kind: KindCallExpression
 
@@ -555,7 +555,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 127:57 - 127:112
+Location: 126:57 - 126:112
 Node: fmap(getConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -569,7 +569,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 130:25 - 133:3
+Location: 129:25 - 132:3
 Node: Effect.gen(function*() {\n  yield* Effect.log("start")\n  return yield* Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => user.name + config.locale))\n})
 Node Kind: KindCallExpression
 
@@ -583,7 +583,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 131:9 - 131:29
+Location: 130:9 - 130:29
 Node: Effect.log("start")
 Node Kind: KindCallExpression
 
@@ -597,7 +597,7 @@ Transformations (1):
       outType: Effect<void, never, never>
 
 === Piping Flow ===
-Location: 132:16 - 132:112
+Location: 131:16 - 131:112
 Node: Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -611,7 +611,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 132:50 - 132:111
+Location: 131:50 - 131:111
 Node: Effect.map(getConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -625,7 +625,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 136:24 - 138:3
+Location: 135:24 - 137:3
 Node: Effect.fn("insideFn")(function*() {\n  return yield* getUser.pipe(Effect.flatMap((user) => getConfig.pipe(Effect.map((config) => user.name + config.locale))))\n})
 Node Kind: KindCallExpression
 
@@ -639,7 +639,7 @@ Transformations (1):
       outType: () => Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 137:16 - 137:122
+Location: 136:16 - 136:122
 Node: getUser.pipe(Effect.flatMap((user) => getConfig.pipe(Effect.map((config) => user.name + config.locale))))
 Node Kind: KindCallExpression
 
@@ -653,7 +653,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 137:54 - 137:120
+Location: 136:54 - 136:120
 Node: getConfig.pipe(Effect.map((config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -667,7 +667,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 145:30 - 145:115
+Location: 144:30 - 144:115
 Node: Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => [user, config]))
 Node Kind: KindCallExpression
 
@@ -681,7 +681,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 145:64 - 145:114
+Location: 144:64 - 144:114
 Node: Effect.map(getConfig, (config) => [user, config])
 Node Kind: KindCallExpression
 
@@ -695,7 +695,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 148:29 - 148:124
+Location: 147:29 - 147:124
 Node: getUser.pipe(Effect.flatMap((user) => getConfig.pipe(Effect.map((config) => [user, config]))))
 Node Kind: KindCallExpression
 
@@ -709,7 +709,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 148:67 - 148:122
+Location: 147:67 - 147:122
 Node: getConfig.pipe(Effect.map((config) => [user, config]))
 Node Kind: KindCallExpression
 
@@ -723,7 +723,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 151:28 - 151:113
+Location: 150:28 - 150:113
 Node: Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => [config, user]))
 Node Kind: KindCallExpression
 
@@ -737,7 +737,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 151:62 - 151:112
+Location: 150:62 - 150:112
 Node: Effect.map(getConfig, (config) => [config, user])
 Node Kind: KindCallExpression
 
@@ -751,7 +751,7 @@ Transformations (1):
       outType: Effect<(Config | User)[], "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 154:28 - 154:122
+Location: 153:28 - 153:122
 Node: Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => [user, config] as const))
 Node Kind: KindCallExpression
 
@@ -765,7 +765,7 @@ Transformations (1):
       outType: Effect<readonly [User, Config], "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 154:62 - 154:121
+Location: 153:62 - 153:121
 Node: Effect.map(getConfig, (config) => [user, config] as const)
 Node Kind: KindCallExpression
 
@@ -779,7 +779,7 @@ Transformations (1):
       outType: Effect<readonly [User, Config], "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 157:26 - 157:114
+Location: 156:26 - 156:114
 Node: Effect.flatMap(getUser, (user) => Effect.map(getConfig, (config) => [user, config, 1]))
 Node Kind: KindCallExpression
 
@@ -793,7 +793,7 @@ Transformations (1):
       outType: Effect<(number | Config | User)[], "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 157:60 - 157:113
+Location: 156:60 - 156:113
 Node: Effect.map(getConfig, (config) => [user, config, 1])
 Node Kind: KindCallExpression
 
@@ -807,7 +807,35 @@ Transformations (1):
       outType: Effect<(number | Config | User)[], "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 166:26 - 166:127
+Location: 159:34 - 160:59
+Node: Effect.flatMap(getUser, ({ id, name }) =>\n  Effect.map(getConfig, (name) => `${id}:${name.locale}`))
+Node Kind: KindCallExpression
+
+Subject: getUser
+Subject Type: Effect<User, "UserError", "UserRepo">
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Effect.flatMap
+      args: [({ id, name }) =>\n  Effect.map(getConfig, (name) => `${id}:${name.locale}`)]
+      outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
+
+=== Piping Flow ===
+Location: 159:76 - 160:58
+Node: Effect.map(getConfig, (name) => `${id}:${name.locale}`)
+Node Kind: KindCallExpression
+
+Subject: getConfig
+Subject Type: Effect<Config, "ConfigError", "ConfigRepo">
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Effect.map
+      args: [(name) => `${id}:${name.locale}`]
+      outType: Effect<string, "ConfigError", "ConfigRepo">
+
+=== Piping Flow ===
+Location: 170:26 - 170:127
 Node: Effect.flatMap(getUser, (user) => Effect.map(loadSettings(), (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -821,7 +849,7 @@ Transformations (1):
       outType: Effect<string, "UserError", "UserRepo">
 
 === Piping Flow ===
-Location: 166:60 - 166:126
+Location: 170:60 - 170:126
 Node: Effect.map(loadSettings(), (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -835,7 +863,7 @@ Transformations (1):
       outType: Effect<string, never, never>
 
 === Piping Flow ===
-Location: 169:35 - 176:2
+Location: 173:35 - 180:2
 Node: getUser.pipe(\n  Effect.flatMap((user) =>\n    getConfig.pipe(\n      Effect.tap(() => Effect.log("config")),\n      Effect.map((config) => user.name + config.locale)\n    )\n  )\n)
 Node Kind: KindCallExpression
 
@@ -849,7 +877,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 170:27 - 174:6
+Location: 174:27 - 178:6
 Node: getConfig.pipe(\n      Effect.tap(() => Effect.log("config")),\n      Effect.map((config) => user.name + config.locale)\n    )
 Node Kind: KindCallExpression
 
@@ -867,7 +895,7 @@ Transformations (2):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 172:23 - 172:44
+Location: 176:23 - 176:44
 Node: Effect.log("config")
 Node Kind: KindCallExpression
 
@@ -881,7 +909,7 @@ Transformations (1):
       outType: Effect<void, never, never>
 
 === Piping Flow ===
-Location: 179:29 - 179:129
+Location: 183:29 - 183:129
 Node: Effect.flatMap(getUser, (user) => Effect.map(mutableConfig, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -895,7 +923,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 179:63 - 179:128
+Location: 183:63 - 183:128
 Node: Effect.map(mutableConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -909,7 +937,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 182:33 - 182:131
+Location: 186:33 - 186:131
 Node: Effect.flatMap(getUser, (user) => Effect.map(laterConfig, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -923,7 +951,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 182:67 - 182:130
+Location: 186:67 - 186:130
 Node: Effect.map(laterConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -937,7 +965,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 187:36 - 188:68
+Location: 191:36 - 192:68
 Node: Effect.flatMap(getUser, (user) =>\n  Effect.map(holder.effect, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -951,7 +979,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError" | "UserError", "ConfigRepo" | "UserRepo">
 
 === Piping Flow ===
-Location: 187:70 - 188:67
+Location: 191:70 - 192:67
 Node: Effect.map(holder.effect, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -965,7 +993,7 @@ Transformations (1):
       outType: Effect<string, "ConfigError", "ConfigRepo">
 
 === Piping Flow ===
-Location: 191:39 - 192:72
+Location: 195:39 - 196:72
 Node: Effect.flatMap(getUser, (user) =>\n  Effect.map(Local.localConfig, (config) => user.name + config.locale))
 Node Kind: KindCallExpression
 
@@ -979,7 +1007,7 @@ Transformations (1):
       outType: Effect<string, "UserError", "UserRepo">
 
 === Piping Flow ===
-Location: 191:73 - 192:71
+Location: 195:73 - 196:71
 Node: Effect.map(Local.localConfig, (config) => user.name + config.locale)
 Node Kind: KindCallExpression
 
@@ -990,38 +1018,6 @@ Transformations (1):
   [0] kind: dataFirst
       callee: Effect.map
       args: [(config) => user.name + config.locale]
-      outType: Effect<string, never, never>
-
-=== Piping Flow ===
-Location: 195:34 - 196:62
-Node: Effect.flatMap(getUser, ({ id, name }) =>\n  Effect.map(Effect.succeed("x"), (name) => `${id}:${name}`))
-Node Kind: KindCallExpression
-
-Subject: getUser
-Subject Type: Effect<User, "UserError", "UserRepo">
-
-Transformations (1):
-  [0] kind: dataFirst
-      callee: Effect.flatMap
-      args: [({ id, name }) =>\n  Effect.map(Effect.succeed("x"), (name) => `${id}:${name}`)]
-      outType: Effect<string, "UserError", "UserRepo">
-
-=== Piping Flow ===
-Location: 195:76 - 196:61
-Node: Effect.map(Effect.succeed("x"), (name) => `${id}:${name}`)
-Node Kind: KindCallExpression
-
-Subject: "x"
-Subject Type: "x"
-
-Transformations (2):
-  [0] kind: call
-      callee: Effect.succeed
-      args: (constant)
-      outType: Effect<string, never, never>
-  [1] kind: dataFirst
-      callee: Effect.map
-      args: [(name) => `${id}:${name}`]
       outType: Effect<string, never, never>
 
 === Piping Flow ===
@@ -3135,3 +3131,91 @@ Transformations (1):
       callee: Effect.map
       args: [(config): unknown => [user, config]]
       outType: Effect<unknown, "ConfigError", "ConfigRepo">
+
+=== Piping Flow ===
+Location: 541:21 - 541:53
+Node: Effect.sync(() => ++issueState)
+Node Kind: KindCallExpression
+
+Subject: () => ++issueState
+Subject Type: () => number
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.sync
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 542:38 - 544:2
+Node: issueAdvance.pipe(\n  Effect.flatMap((value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot)))\n)
+Node Kind: KindCallExpression
+
+Subject: issueAdvance
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.flatMap
+      args: [(value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot))]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 543:28 - 543:104
+Node: Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot))
+Node Kind: KindCallExpression
+
+Subject: issueState
+Subject Type: number
+
+Transformations (2):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+  [1] kind: pipeable
+      callee: Effect.map
+      args: [(snapshot) => value + snapshot]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 547:19 - 547:37
+Node: Effect.succeed(1)
+Node Kind: KindCallExpression
+
+Subject: 1
+Subject Type: 1
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 548:34 - 550:2
+Node: issueAdvance.pipe(\n  Effect.flatMap((value) => issueOther.pipe(Effect.map((other) => value + other)))\n)
+Node Kind: KindCallExpression
+
+Subject: issueAdvance
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.flatMap
+      args: [(value) => issueOther.pipe(Effect.map((other) => value + other))]
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 549:28 - 549:82
+Node: issueOther.pipe(Effect.map((other) => value + other))
+Node Kind: KindCallExpression
+
+Subject: issueOther
+Subject Type: Effect<number, never, never>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Effect.map
+      args: [(other) => value + other]
+      outType: Effect<number, never, never>

@@ -96,6 +96,9 @@ func AnalyzeFlatMapMapToZipWith(tp *typeparser.TypeParser, _ *checker.Checker, s
 			if flatMapMapToZipWithReyieldsOuter(tp, flatMapCallback, mapResult) {
 				continue
 			}
+			if !flatMapMapToZipWithThatCanRunFirst(tp, step, returnedFlow) {
+				continue
+			}
 
 			if tp.StrictEffectType(flow.TransformationInputType(i)) == nil ||
 				tp.StrictEffectType(returnedFlow.TransformationInputType(last)) == nil {
@@ -153,4 +156,17 @@ func flatMapMapToZipWithReyieldsOuter(tp *typeparser.TypeParser, flatMapCallback
 		return false
 	}
 	return mapResult.Kind == ast.KindIdentifier && tp.GetSymbolAtLocation(mapResult) == tp.GetSymbolAtLocation(name)
+}
+
+// flatMapMapToZipWithThatCanRunFirst reports whether the inner effect already
+// exists before the callback runs: zipWith builds it when the program is
+// built, while flatMap builds it only after the outer effect has run, so an
+// effect the callback builds (a call, an intermediate pipe step, a mutable
+// binding) could read state the outer effect changes.
+func flatMapMapToZipWithThatCanRunFirst(tp *typeparser.TypeParser, step typeparser.PipingFlowTransformation, returnedFlow *typeparser.PipingFlow) bool {
+	if returnedFlow.Transformations().Len() != 1 {
+		return false
+	}
+	that := returnedFlow.Subject().Node()
+	return tp.IsExpressionValueStableAtLocation(that, step.Callee()) || tp.IsDeclarationFileModuleConstant(that)
 }
