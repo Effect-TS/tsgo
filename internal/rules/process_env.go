@@ -46,7 +46,7 @@ func runProcessEnv(ctx *rule.Context, checkInEffect bool) []*ast.Diagnostic {
 
 	var diags []*ast.Diagnostic
 	for _, node := range ctx.TypeParser.NodeIndex(ctx.SourceFile).All().All() {
-		if processNode := processEnvRoot(node); processNode != nil {
+		if processNode := processEnvRoot(node); processNode != nil && !isProcessEnvWrite(node) {
 			inEffect := ctx.TypeParser.GetEffectContextFlags(node)&typeparser.EffectContextFlagInEffect != 0
 			if inEffect == checkInEffect {
 				if ctx.TypeParser.ResolveToGlobalSymbol(ctx.TypeParser.GetSymbolAtLocation(processNode)) == processSymbol {
@@ -76,6 +76,13 @@ func processEnvRoot(node *ast.Node) *ast.Node {
 		return nil
 	}
 	return access.Expression()
+}
+
+// isProcessEnvWrite reports whether an access sets or deletes an environment
+// variable (`process.env.X = v`, `process.env.X ??= v`, `delete process.env.X`)
+// rather than reading configuration from it.
+func isProcessEnvWrite(node *ast.Node) bool {
+	return ast.IsWriteAccess(node) || node.Parent != nil && node.Parent.Kind == ast.KindDeleteExpression
 }
 
 func isEnvPropertyAccess(node *ast.Node) bool {
