@@ -58,7 +58,7 @@ export const tupleDataFirst = Effect.flatMap(getUser, (user) => Effect.map(getCo
 // MUST TRIGGER: Fix: getUser.pipe(Effect.zip(getConfig))
 export const tuplePipeable = getUser.pipe(Effect.flatMap((user) => getConfig.pipe(Effect.map((config) => [user, config]))))
 
-// MUST TRIGGER, NO FIX: `that` is a call expression; zipWith would evaluate it eagerly, once,
+// MUST NOT TRIGGER: `that` is a call expression; zipWith would evaluate it eagerly, once,
 // instead of after `self` succeeds on every run.
 export const thatIsCall = Effect.flatMap(getUser, (user) => Effect.map(loadSettings(), (config) => user.name + config.locale))
 
@@ -238,3 +238,17 @@ export const optionNested = Option.flatMap(Option.some(1), (a) => Option.map(Opt
 
 // MUST NOT TRIGGER: out-of-scope collapse (andThen outer).
 export const outerAndThen = Effect.andThen(getUser, (user) => Effect.map(getConfig, (config) => user.name + config.locale))
+
+// MUST NOT TRIGGER: the callback builds the inner effect from state the outer effect changes, so
+// Effect.zipWith would build it before the outer effect runs and read the old state (issue #1085).
+let issueState = 0
+const issueAdvance = Effect.sync(() => ++issueState)
+export const issueReadsMutatedState = issueAdvance.pipe(
+  Effect.flatMap((value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot)))
+)
+
+// MUST TRIGGER: the inner effect is a constant that exists before the callback runs.
+const issueOther = Effect.succeed(1)
+export const issueConstantInner = issueAdvance.pipe(
+  Effect.flatMap((value) => issueOther.pipe(Effect.map((other) => value + other)))
+)

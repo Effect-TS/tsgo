@@ -1,6 +1,6 @@
 === Quick Fix Inventory ===
 
-[D1] (13:25-13:39) TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+[D1] (15:25-15:39) TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
   Fix 0: "Disable flatMapMapToZipWith for this line"
   Fix 1: "Disable flatMapMapToZipWith for entire file"
   Fix 2: "Replace with Effect.zipWith"
@@ -24,6 +24,8 @@ import { Effect } from "effect"
 //   because the second effect depends on the first and zipWith does not apply.
 // - When the combiner is exactly `[user, config]`, the fix suggests Effect.zip(getUser, getConfig).
 // - The rule stays silent when the mapper returns the outer value unchanged, because flatMapToTap covers that.
+// - The rule stays silent when the inner effect is built inside the callback (a call such as `loadSettings()`,
+//   a mutable binding, ...): zipWith builds it before the outer effect runs, which can change the result.
 
 declare const getUser: Effect.Effect<{ readonly name: string }>
 declare const getConfig: Effect.Effect<{ readonly locale: string }>
