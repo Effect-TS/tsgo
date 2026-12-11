@@ -4,9 +4,10 @@ Effect version: 4.2.1
 /.src/processEnv.ts(6,26): warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
 /.src/processEnv.ts(9,33): warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
 /.src/processEnv.ts(18,20): warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
+/.src/processEnv.ts(30,20): warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
 
 
-==== /.src/processEnv.ts (3 errors) ====
+==== /.src/processEnv.ts (4 errors) ====
     // @effect-diagnostics processEnv:warning
     /// <reference types="node" />
     import { Effect } from "effect"
@@ -33,4 +34,16 @@ Effect version: 4.2.1
 !!! warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
       return fn
     })
+    
+    // Should NOT trigger - writes and deletes set the environment, they do not read it
+    process.env.NODE_ENV = "production"
+    process.env.LOG_LEVEL ??= "info"
+    process.env["DEBUG"] ||= "0"
+    process.env.PATH += ":/opt/bin"
+    delete process.env.TEMP_TOKEN
+    
+    // Should trigger - only the read on the right-hand side
+    process.env.COPY = process.env.ORIGINAL
+                       ~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377076: This code reads from `process.env`, environment configuration is represented through `Config` from Effect. effect(processEnv)
     

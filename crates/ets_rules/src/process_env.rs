@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use ets_etscore::Severity;
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node, SymbolFlags};
+use ets_shim::ast::{self, Diagnostic, Kind, Node, SymbolFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_typeparser::EffectContextFlags;
 
@@ -39,7 +39,7 @@ pub static PROCESS_ENV_IN_EFFECT: LazyLock<Rule> = LazyLock::new(|| Rule {
     run: |ctx: &mut Context<'_, '_>| -> Vec<P<Diagnostic>> { run_process_env(ctx, true) },
 });
 
-// go: internal/rules/process_env.go:36 runProcessEnv 6f58a134bfef8e8f
+// go: internal/rules/process_env.go:36 runProcessEnv 4bcf006e70b27a86
 pub(crate) fn run_process_env(
     ctx: &mut Context<'_, '_>,
     check_in_effect: bool,
@@ -59,7 +59,9 @@ pub(crate) fn run_process_env(
 
     let index = ctx.type_parser.node_index(ctx.source_file);
     for &node in index.all() {
-        if let Some(process_node) = process_env_root(Some(node)) {
+        if let Some(process_node) = process_env_root(Some(node))
+            && !is_process_env_write(node)
+        {
             let in_effect = ctx
                 .type_parser
                 .get_effect_context_flags(node)
@@ -96,7 +98,16 @@ pub(crate) fn process_env_root(node: Option<P<Node>>) -> Option<P<Node>> {
     access?.expression()
 }
 
-// go: internal/rules/process_env.go:81 isEnvPropertyAccess 19ceeff17045b993
+// go: internal/rules/process_env.go:84 isProcessEnvWrite c465719737da962d
+// isProcessEnvWrite reports whether an access sets or deletes an environment
+// variable (`process.env.X = v`, `process.env.X ??= v`, `delete process.env.X`)
+// rather than reading configuration from it.
+pub(crate) fn is_process_env_write(node: P<Node>) -> bool {
+    ast::is_write_access(node)
+        || node.parent().is_some_and(|parent| parent.kind() == Kind::DeleteExpression)
+}
+
+// go: internal/rules/process_env.go:88 isEnvPropertyAccess 19ceeff17045b993
 pub(crate) fn is_env_property_access(node: Option<P<Node>>) -> bool {
     let Some(node) = node else {
         return false;

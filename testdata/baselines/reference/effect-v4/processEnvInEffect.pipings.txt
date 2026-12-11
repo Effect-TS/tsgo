@@ -1,4 +1,4 @@
-==== /.src/processEnvInEffect.ts (3 flows) ====
+==== /.src/processEnvInEffect.ts (4 flows) ====
 
 === Piping Flow ===
 Location: 6:24 - 8:3
@@ -41,3 +41,17 @@ Transformations (1):
       callee: Effect.gen
       args: (constant)
       outType: Effect<() => string | undefined, never, never>
+
+=== Piping Flow ===
+Location: 28:26 - 31:3
+Node: Effect.gen(function*() {\n  process.env.LOG_LEVEL ??= "info"\n  delete process.env.TEMP_TOKEN\n})
+Node Kind: KindCallExpression
+
+Subject: function*() {\n  process.env.LOG_LEVEL ??= "info"\n  delete process.env.TEMP_TOKEN\n}
+Subject Type: () => Generator<never, void, never>
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.gen
+      args: (constant)
+      outType: Effect<void, never, never>
