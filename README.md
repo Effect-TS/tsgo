@@ -5,13 +5,13 @@ A wrapper for both [TSRS](https://github.com/oxc-project/tsrs) and [TypeScript-G
 <!-- supported-components:start -->
 ## Supported Package Versions
 
-The following target package versions are supported by `@effect/tsgo@0.77.0`:
+The following target package versions are supported by `@effect/tsgo@0.77.1`:
 
 | Component | Supported versions |
 |---|---|
-| TypeScript | `7.0.2`, `7.1.0-beta`, `7.1.1-rc`, `7.2.0-dev.20261208.1` |
-| tsrs | `7.1.0-beta.tsrs4`, `7.1.0-beta.tsrs7`, `7.1.0-rc.2` |
-| Oxlint | `1.94.0`, `1.96.0`, `1.97.0` |
+| TypeScript | `7.0.2`, `7.1.0-beta`, `7.1.1-rc`, `7.2.0-dev.20261210.1` |
+| tsrs | `7.1.0-beta.tsrs7`, `7.1.0-rc.1`, `7.1.0-rc.3` |
+| Oxlint | `1.96.0`, `1.97.0` |
 | oxlint-tsgolint | `7.0.2009` |
 <!-- supported-components:end -->
 
