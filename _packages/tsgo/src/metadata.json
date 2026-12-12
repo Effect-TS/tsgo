@@ -58,6 +58,7 @@
         "effectSleepZeroToYieldNow": "suggestion",
         "effectSucceedWithUndefined": "suggestion",
         "effectSucceedWithVoid": "suggestion",
+        "emptySchemaStructInTool": "suggestion",
         "errorPayloadShadowsName": "suggestion",
         "experimentalApiUsage": "warning",
         "failCauseToConstructor": "suggestion",
@@ -164,6 +165,7 @@
         "effectSleepZeroToYieldNow": "error",
         "effectSucceedWithUndefined": "error",
         "effectSucceedWithVoid": "error",
+        "emptySchemaStructInTool": "error",
         "errorPayloadShadowsName": "error",
         "experimentalApiUsage": "error",
         "failCauseToConstructor": "error",
@@ -247,6 +249,7 @@
         "classSelfMismatch": "warning",
         "duplicatePackage": "warning",
         "effectFnImplicitAny": "warning",
+        "emptySchemaStructInTool": "warning",
         "errorPayloadShadowsName": "warning",
         "experimentalApiUsage": "warning",
         "floatingEffect": "warning",
@@ -523,6 +526,29 @@
             "start": 78,
             "end": 83,
             "text": "Parameter `input` implicitly has type `any` in `Effect.fn`, `Effect.fnUntraced`, or `Effect.fnUntracedEager`. No parameter type is available from an explicit annotation or contextual function type. effect(effectFnImplicitAny)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "emptySchemaStructInTool",
+      "group": "correctness",
+      "description": "Reports Schema.Struct({}) used as AI tool parameters, which breaks structured-output schema generation for some providers",
+      "defaultSeverity": "suggestion",
+      "fixable": true,
+      "supportedEffect": [
+        "v4"
+      ],
+      "codes": [
+        377237
+      ],
+      "preview": {
+        "sourceText": "import { Schema } from \"effect\"\nimport { Tool } from \"effect/ai\"\n\n// Some providers cannot generate structured output for an empty struct\nexport const GetTime = Tool.make(\"GetTime\", {\n  parameters: Schema.Struct({}),\n  success: Schema.String\n})\n",
+        "diagnostics": [
+          {
+            "start": 198,
+            "end": 215,
+            "text": "`Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)"
           }
         ]
       }

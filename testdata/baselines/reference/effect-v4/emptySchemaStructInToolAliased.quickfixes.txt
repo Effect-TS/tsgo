@@ -1,0 +1,87 @@
+=== Quick Fix Inventory ===
+
+[D1] (9:15-9:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
+  Fix 0: "Disable emptySchemaStructInTool for this line"
+  Fix 1: "Disable emptySchemaStructInTool for entire file"
+  Fix 2: "Replace with Tool.EmptyParams"
+
+[D2] (14:15-14:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
+  Fix 0: "Disable emptySchemaStructInTool for this line"
+  Fix 1: "Disable emptySchemaStructInTool for entire file"
+  Fix 2: "Replace with Tool.EmptyParams"
+
+[D3] (20:15-20:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
+  Fix 0: "Disable emptySchemaStructInTool for this line"
+  Fix 1: "Disable emptySchemaStructInTool for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable emptySchemaStructInTool for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable emptySchemaStructInTool for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Replace with Tool.EmptyParams" ===
+
+--- file:///.src/emptySchemaStructInToolAliased.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics emptySchemaStructInTool:warning
+import * as S from "effect/Schema"
+import * as AiTool from "effect/ai/Tool"
+import * as Ai from "effect/ai"
+
+// Reported: the fix keeps the AiTool namespace
+export const GetTime = AiTool.make("GetTime", {
+  parameters: AiTool.EmptyParams
+})
+
+// Reported: the fix keeps the Ai.Tool qualifier
+export const Ping = Ai.Tool.dynamic("Ping", {
+  parameters: S.Struct({})
+})
+
+// Reported without a quick fix: no Tool qualifier to reuse at the call site
+import { make } from "effect/ai/Tool"
+export const Bare = make("Bare", {
+  parameters: S.Struct({})
+})
+
+
+=== [D2] Fix 0: "Disable emptySchemaStructInTool for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable emptySchemaStructInTool for entire file" ===
+skipped by default
+
+=== [D2] Fix 2: "Replace with Tool.EmptyParams" ===
+
+--- file:///.src/emptySchemaStructInToolAliased.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics emptySchemaStructInTool:warning
+import * as S from "effect/Schema"
+import * as AiTool from "effect/ai/Tool"
+import * as Ai from "effect/ai"
+
+// Reported: the fix keeps the AiTool namespace
+export const GetTime = AiTool.make("GetTime", {
+  parameters: S.Struct({})
+})
+
+// Reported: the fix keeps the Ai.Tool qualifier
+export const Ping = Ai.Tool.dynamic("Ping", {
+  parameters: Ai.Tool.EmptyParams
+})
+
+// Reported without a quick fix: no Tool qualifier to reuse at the call site
+import { make } from "effect/ai/Tool"
+export const Bare = make("Bare", {
+  parameters: S.Struct({})
+})
+
+
+=== [D3] Fix 0: "Disable emptySchemaStructInTool for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable emptySchemaStructInTool for entire file" ===
+skipped by default
