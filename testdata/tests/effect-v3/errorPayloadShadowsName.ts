@@ -34,7 +34,7 @@ export class NamedClass extends Schema.Class<NamedClass>("NamedClass")({ name: S
 export class NestedSchemaError extends Schema.TaggedError<NestedSchemaError>()("NestedSchemaError", { meta: Schema.Struct({ name: Schema.String }) }) {}
 export class NestedDataError extends Data.TaggedError("NestedDataError")<{ meta: { name: string } }> {}
 
-// Payloads declared away from the class are read from the payload type: reported on the class name.
+// Payloads declared away from the class are read from the payload type.
 interface P { name: string }
 export class ReferencedDataError extends Data.TaggedError("ReferencedDataError")<P> {}
 export class ReferencedPlainError extends Data.Error<P> {}

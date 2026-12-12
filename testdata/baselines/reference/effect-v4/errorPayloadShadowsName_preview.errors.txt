@@ -1,7 +1,7 @@
 === Metadata ===
 Effect version: 4.2.1
 
-/.src/errorPayloadShadowsName_preview.ts(5,79): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName_preview.ts(5,35): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
 
 
 ==== /.src/errorPayloadShadowsName_preview.ts (1 errors) ====
@@ -10,7 +10,8 @@ Effect version: 4.2.1
     import { Data } from "effect"
     
     export class ToolNotFound extends Data.TaggedError("ToolNotFound")<{ readonly name: string }> {}
-                                                                                  ~~~~
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+!!! related TS377238 /.src/errorPayloadShadowsName_preview.ts(5,79): The payload field `name` is declared here. effect(errorPayloadShadowsName)
     new ToolNotFound({ name: "search" }).name
     

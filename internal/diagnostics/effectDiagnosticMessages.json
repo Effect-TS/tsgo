@@ -587,6 +587,10 @@
         "category": "Suggestion",
         "code": 377145
     },
+    "The payload field `name` is declared here. effect(errorPayloadShadowsName)": {
+        "category": "Message",
+        "code": 377238
+    },
     "'{0}' is imported by name from '{1}', but namespaceImportPackages expects a namespace import. Use '{2}' instead. effect(preferNamespaceImport)": {
         "category": "Suggestion",
         "code": 377146

@@ -1,122 +1,122 @@
 === Quick Fix Inventory ===
 
-[D1] (6:79-6:83) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D1] (6:35-6:94) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D2] (7:46-7:50) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D2] (7:33-7:61) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D3] (8:60-8:64) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D3] (8:45-8:75) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D4] (9:53-9:57) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D4] (9:39-9:68) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D5] (10:103-10:107) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D5] (10:40-10:125) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D6] (11:103-11:109) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D6] (11:40-11:127) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D7] (13:112-13:116) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D7] (13:43-13:119) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D8] (14:64-14:68) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D8] (14:40-14:76) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D9] (15:109-15:113) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D9] (15:42-15:141) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D10] (16:58-16:62) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D10] (16:34-16:73) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D11] (17:51-17:57) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D11] (17:38-17:68) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D12] (18:58-18:62) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D12] (18:45-18:73) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D13] (19:80-19:88) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D13] (19:40-19:99) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D14] (20:109-20:117) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D14] (20:42-20:135) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D15] (21:109-21:117) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D15] (21:42-21:135) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D16] (22:100-22:104) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D16] (22:43-22:132) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D17] (24:55-24:59) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D17] (24:24-24:81) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D18] (39:14-39:33) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D18] (39:42-39:84) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D19] (40:14-40:34) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D19] (40:43-40:56) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D20] (42:14-42:35) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D20] (42:44-42:120) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D21] (43:117-43:121) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D21] (43:40-43:140) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D22] (44:14-44:31) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D22] (44:40-44:115) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D23] (46:124-46:127) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D23] (46:47-46:145) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D24] (49:14-49:36) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D24] (49:45-49:108) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D25] (51:14-51:33) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D25] (51:42-51:98) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D26] (53:14-53:30) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D26] (53:39-53:111) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D27] (54:14-54:29) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D27] (54:38-54:136) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D28] (56:81-56:85) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D28] (56:36-56:103) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D29] (57:14-57:30) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D29] (57:39-57:101) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
-[D30] (58:36-58:41) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+[D30] (58:50-58:63) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 

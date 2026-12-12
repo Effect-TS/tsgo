@@ -17,12 +17,20 @@ var ErrorPayloadShadowsName = rule.Rule{
 	Description:     "Detects error payload fields named `name` that shadow the error's own name",
 	DefaultSeverity: etscore.SeveritySuggestion,
 	SupportedEffect: []string{"v3", "v4"},
-	Codes:           []int32{tsdiag.The_payload_field_name_shadows_this_error_s_own_name_so_logs_and_String_error_show_the_field_value_instead_of_the_error_type_Consider_renaming_it_effect_errorPayloadShadowsName.Code()},
+	Codes: []int32{
+		tsdiag.The_payload_field_name_shadows_this_error_s_own_name_so_logs_and_String_error_show_the_field_value_instead_of_the_error_type_Consider_renaming_it_effect_errorPayloadShadowsName.Code(),
+		tsdiag.The_payload_field_name_is_declared_here_effect_errorPayloadShadowsName.Code(),
+	},
 	Run: func(ctx *rule.Context) []*ast.Diagnostic {
 		matches := AnalyzeErrorPayloadShadowsName(ctx.TypeParser, ctx.Checker, ctx.SourceFile)
 		diags := make([]*ast.Diagnostic, len(matches))
 		for i, match := range matches {
-			diags[i] = ctx.NewDiagnostic(match.SourceFile, match.Location, tsdiag.The_payload_field_name_shadows_this_error_s_own_name_so_logs_and_String_error_show_the_field_value_instead_of_the_error_type_Consider_renaming_it_effect_errorPayloadShadowsName, nil)
+			related := make([]*ast.Diagnostic, len(match.NameDeclarations))
+			for j, declaration := range match.NameDeclarations {
+				declarationFile := ast.GetSourceFileOfNode(declaration)
+				related[j] = ctx.NewDiagnostic(declarationFile, scanner.GetErrorRangeForNode(declarationFile, declaration.Name()), tsdiag.The_payload_field_name_is_declared_here_effect_errorPayloadShadowsName, nil)
+			}
+			diags[i] = ctx.NewDiagnostic(match.SourceFile, match.Location, tsdiag.The_payload_field_name_shadows_this_error_s_own_name_so_logs_and_String_error_show_the_field_value_instead_of_the_error_type_Consider_renaming_it_effect_errorPayloadShadowsName, related)
 		}
 		return diags
 	},
@@ -31,12 +39,14 @@ var ErrorPayloadShadowsName = rule.Rule{
 type ErrorPayloadShadowsNameMatch struct {
 	SourceFile *ast.SourceFile
 	Location   core.TextRange
+	// NameDeclarations are the declarations of the payload's `name` property.
+	NameDeclarations []*ast.Node
 }
 
 // AnalyzeErrorPayloadShadowsName reports classes whose instances are Effect
 // errors and whose constructor payload, as typed by the base constructor, has
-// a `name` property. The match is on the property when it is written inside
-// the class, otherwise on the class name.
+// a `name` property. The match is on the class's `extends` element and carries
+// the declarations of `name`.
 func AnalyzeErrorPayloadShadowsName(tp *typeparser.TypeParser, c *checker.Checker, sf *ast.SourceFile) []ErrorPayloadShadowsNameMatch {
 	var matches []ErrorPayloadShadowsNameMatch
 	for _, node := range tp.NodeIndex(sf).All().All() {
@@ -45,16 +55,16 @@ func AnalyzeErrorPayloadShadowsName(tp *typeparser.TypeParser, c *checker.Checke
 			if nameProperty == nil || errorPayloadNameMatchesErrorName(c, nameProperty, errorPayloadErrorName(tp, node)) {
 				continue
 			}
-			location := node
+			var nameDeclarations []*ast.Node
 			for _, declaration := range ast.TSGetSymbolDeclarations(nameProperty) {
-				if declaration.Name() != nil && ast.GetSourceFileOfNode(declaration) == sf && declaration.Pos() >= node.Pos() && declaration.End() <= node.End() {
-					location = declaration.Name()
-					break
+				if declaration.Name() != nil && ast.GetSourceFileOfNode(declaration) != nil {
+					nameDeclarations = append(nameDeclarations, declaration)
 				}
 			}
 			matches = append(matches, ErrorPayloadShadowsNameMatch{
-				SourceFile: sf,
-				Location:   scanner.GetErrorRangeForNode(sf, location),
+				SourceFile:       sf,
+				Location:         scanner.GetErrorRangeForNode(sf, ast.GetClassExtendsHeritageElement(node)),
+				NameDeclarations: nameDeclarations,
 			})
 		}
 	}
