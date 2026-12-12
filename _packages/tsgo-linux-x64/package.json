@@ -1,6 +1,6 @@
 {
   "name": "@effect/tsgo-linux-x64",
-  "version": "0.77.1",
+  "version": "0.78.0",
   "description": "Prebuilt linux-x64 binaries for @effect/tsgo, the Effect Language Service for TypeScript-Go, tsrs and Oxlint.",
   "license": "MIT",
   "repository": {
