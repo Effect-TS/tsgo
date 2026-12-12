@@ -10,7 +10,7 @@ Detects error payload fields named `name` that shadow the error's own name
 | Default severity | `suggestion` |
 | Fixable | No |
 | Effect versions | v3, v4 |
-| Diagnostic codes | `TS377145` |
+| Diagnostic codes | `TS377145`, `TS377238` |
 | Language Service name | `errorPayloadShadowsName` |
 | Oxlint name | `effecttsgo/error-payload-shadows-name` |
 
@@ -21,7 +21,7 @@ import { Data } from "effect"
 
 export class ToolNotFound extends Data.TaggedError("ToolNotFound")<{ readonly name: string }> {}
 /**
-                                                                              ^^^^ effecttsgo(error-payload-shadows-name): The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it.
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ effecttsgo(error-payload-shadows-name): The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it.
 */
 new ToolNotFound({ name: "search" }).name
 ```
