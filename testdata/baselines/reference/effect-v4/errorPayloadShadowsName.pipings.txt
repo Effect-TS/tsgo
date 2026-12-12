@@ -1,4 +1,4 @@
-==== /.src/errorPayloadShadowsName.ts (26 flows) ====
+==== /.src/errorPayloadShadowsName.ts (30 flows) ====
 
 === Piping Flow ===
 Location: 5:34 - 5:67
@@ -323,7 +323,63 @@ Transformations (1):
       outType: Struct<{ readonly name: String; }>
 
 === Piping Flow ===
-Location: 55:36 - 55:80
+Location: 51:44 - 51:87
+Node: Data.TaggedError("ToolNotFoundReferenced")
+Node Kind: KindCallExpression
+
+Subject: "ToolNotFoundReferenced"
+Subject Type: "ToolNotFoundReferenced"
+
+Transformations (1):
+  [0] kind: call
+      callee: Data.TaggedError
+      args: (constant)
+      outType: new <A extends Record<string, any> = {}>(args: VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => YieldableError & { readonly _tag: "ToolNotFoundReferenced"; } & Readonly<A>
+
+=== Piping Flow ===
+Location: 53:41 - 53:81
+Node: Data.TaggedError("GenericPayloadError")
+Node Kind: KindCallExpression
+
+Subject: "GenericPayloadError"
+Subject Type: "GenericPayloadError"
+
+Transformations (1):
+  [0] kind: call
+      callee: Data.TaggedError
+      args: (constant)
+      outType: new <A extends Record<string, any> = {}>(args: VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => YieldableError & { readonly _tag: "GenericPayloadError"; } & Readonly<A>
+
+=== Piping Flow ===
+Location: 62:38 - 62:75
+Node: Data.TaggedError("LiteralNameError")
+Node Kind: KindCallExpression
+
+Subject: "LiteralNameError"
+Subject Type: "LiteralNameError"
+
+Transformations (1):
+  [0] kind: call
+      callee: Data.TaggedError
+      args: (constant)
+      outType: new <A extends Record<string, any> = {}>(args: VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => YieldableError & { readonly _tag: "LiteralNameError"; } & Readonly<A>
+
+=== Piping Flow ===
+Location: 66:41 - 66:81
+Node: Data.TaggedError("SafeReferencedError")
+Node Kind: KindCallExpression
+
+Subject: "SafeReferencedError"
+Subject Type: "SafeReferencedError"
+
+Transformations (1):
+  [0] kind: call
+      callee: Data.TaggedError
+      args: (constant)
+      outType: new <A extends Record<string, any> = {}>(args: VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => YieldableError & { readonly _tag: "SafeReferencedError"; } & Readonly<A>
+
+=== Piping Flow ===
+Location: 72:36 - 72:80
 Node: UnrelatedData.TaggedError("UnrelatedError")
 Node Kind: KindCallExpression
 
@@ -337,7 +393,7 @@ Transformations (1):
       outType: typeof (Anonymous class)
 
 === Piping Flow ===
-Location: 58:36 - 58:76
+Location: 75:36 - 75:76
 Node: Data.TaggedError("ShadowedTaggedError")
 Node Kind: KindCallExpression
 
@@ -351,7 +407,7 @@ Transformations (1):
       outType: typeof (Anonymous class)
 
 === Piping Flow ===
-Location: 64:37 - 64:73
+Location: 81:37 - 81:73
 Node: Data.TaggedError("SuppressedError")
 Node Kind: KindCallExpression
 

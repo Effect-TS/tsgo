@@ -36,7 +36,7 @@ export class NamedClass extends Schema.Class<NamedClass>("NamedClass")({ name: S
 export class NestedSchemaError extends Schema.TaggedError<NestedSchemaError>()("NestedSchemaError", { meta: Schema.Struct({ name: Schema.String }) }) {}
 export class NestedDataError extends Data.TaggedError("NestedDataError")<{ meta: { name: string } }> {}
 
-// Payload references are outside this AST-only rule's scope.
+// Payloads declared away from the class are read from the payload type: reported on the class name.
 interface P { name: string }
 export class ReferencedDataError extends Data.TaggedError("ReferencedDataError")<P> {}
 export class ReferencedPlainError extends Data.Error<P> {}
@@ -46,7 +46,24 @@ export class StructSchemaError extends Schema.TaggedError<StructSchemaError>()("
 export class SpreadSchemaError extends Schema.TaggedError<SpreadSchemaError>()("SpreadSchemaError", { ...fields }) {}
 const k = "name"
 export class ReferencedKeySchemaError extends Schema.TaggedError<ReferencedKeySchemaError>()("ReferencedKeySchemaError", { [k]: Schema.String }) {}
+interface ToolFailure { readonly name: string }
+interface ExtendedToolFailure extends ToolFailure { readonly tool: string }
+export class ToolNotFoundReferenced extends Data.TaggedError("ToolNotFoundReferenced")<ExtendedToolFailure> {}
+type Payload<T> = { readonly name: T }
+export class GenericPayloadError extends Data.TaggedError("GenericPayloadError")<Payload<string>> {}
+const cookieFields = { name: Schema.String, domain: Schema.String }
+export class CookieWriteError extends Schema.TaggedError<CookieWriteError>()("CookieWriteError", cookieFields) {}
+export class CookieReadError extends Schema.TaggedError<CookieReadError>()("CookieReadError", { ...cookieFields, path: Schema.String }) {}
+const AppError = <Self>() => Schema.TaggedError<Self>()
+export class EnvVarMissing extends AppError<EnvVarMissing>()("EnvVarMissing", { name: Schema.String }) {}
+export class EnvVarReferenced extends AppError<EnvVarReferenced>()("EnvVarReferenced", cookieFields) {}
+export const AnonymousReferenced = class extends Data.Error<P> {}
+interface LiteralName { readonly name: "LiteralNameError" }
+export class LiteralNameError extends Data.TaggedError("LiteralNameError")<LiteralName> {}
 export class NoFields extends Data.Error {}
+export class SubToolNotFound extends ToolNotFound {}
+interface Safe { readonly toolName: string }
+export class SafeReferencedError extends Data.TaggedError("SafeReferencedError")<Safe> {}
 
 const UnrelatedData = {
   TaggedError: (tag: string) => class<Fields> { readonly _tag = tag; declare readonly fields: Fields },

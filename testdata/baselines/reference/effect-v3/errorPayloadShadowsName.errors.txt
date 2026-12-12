@@ -18,9 +18,22 @@ Effect version: 3.19.19
 /.src/errorPayloadShadowsName.ts(21,109): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
 /.src/errorPayloadShadowsName.ts(22,100): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
 /.src/errorPayloadShadowsName.ts(24,55): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(39,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(40,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(42,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(43,117): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(44,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(46,124): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(49,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(51,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(53,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(54,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(56,81): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(57,14): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+/.src/errorPayloadShadowsName.ts(58,36): warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
 
 
-==== /.src/errorPayloadShadowsName.ts (17 errors) ====
+==== /.src/errorPayloadShadowsName.ts (30 errors) ====
     // @effect-v3
     // @effect-diagnostics *:off
     // @effect-diagnostics errorPayloadShadowsName:warning
@@ -91,17 +104,60 @@ Effect version: 3.19.19
     export class NestedSchemaError extends Schema.TaggedError<NestedSchemaError>()("NestedSchemaError", { meta: Schema.Struct({ name: Schema.String }) }) {}
     export class NestedDataError extends Data.TaggedError("NestedDataError")<{ meta: { name: string } }> {}
     
-    // Payload references are outside this AST-only rule's scope.
+    // Payloads declared away from the class are read from the payload type: reported on the class name.
     interface P { name: string }
     export class ReferencedDataError extends Data.TaggedError("ReferencedDataError")<P> {}
+                 ~~~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
     export class ReferencedPlainError extends Data.Error<P> {}
+                 ~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
     const fields = { name: Schema.String }
     export class ReferencedSchemaError extends Schema.TaggedError<ReferencedSchemaError>()("ReferencedSchemaError", fields) {}
+                 ~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
     export class StructSchemaError extends Schema.TaggedError<StructSchemaError>()("StructSchemaError", Schema.Struct({ name: Schema.String })) {}
+                                                                                                                        ~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
     export class SpreadSchemaError extends Schema.TaggedError<SpreadSchemaError>()("SpreadSchemaError", { ...fields }) {}
+                 ~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
     const k = "name"
     export class ReferencedKeySchemaError extends Schema.TaggedError<ReferencedKeySchemaError>()("ReferencedKeySchemaError", { [k]: Schema.String }) {}
+                                                                                                                               ~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    interface ToolFailure { readonly name: string }
+    interface ExtendedToolFailure extends ToolFailure { readonly tool: string }
+    export class ToolNotFoundReferenced extends Data.TaggedError("ToolNotFoundReferenced")<ExtendedToolFailure> {}
+                 ~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    type Payload<T> = { readonly name: T }
+    export class GenericPayloadError extends Data.TaggedError("GenericPayloadError")<Payload<string>> {}
+                 ~~~~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    const cookieFields = { name: Schema.String, domain: Schema.String }
+    export class CookieWriteError extends Schema.TaggedError<CookieWriteError>()("CookieWriteError", cookieFields) {}
+                 ~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    export class CookieReadError extends Schema.TaggedError<CookieReadError>()("CookieReadError", { ...cookieFields, path: Schema.String }) {}
+                 ~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    const AppError = <Self>() => Schema.TaggedError<Self>()
+    export class EnvVarMissing extends AppError<EnvVarMissing>()("EnvVarMissing", { name: Schema.String }) {}
+                                                                                    ~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    export class EnvVarReferenced extends AppError<EnvVarReferenced>()("EnvVarReferenced", cookieFields) {}
+                 ~~~~~~~~~~~~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    export const AnonymousReferenced = class extends Data.Error<P> {}
+                                       ~~~~~
+!!! warning TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+    interface LiteralName { readonly name: "LiteralNameError" }
+    export class LiteralNameError extends Data.TaggedError("LiteralNameError")<LiteralName> {}
     export class NoFields extends Data.Error {}
+    export class SubToolNotFound extends ToolNotFound {}
+    interface Safe { readonly toolName: string }
+    export class SafeReferencedError extends Data.TaggedError("SafeReferencedError")<Safe> {}
     
     const UnrelatedData = {
       TaggedError: (tag: string) => class<Fields> { readonly _tag = tag; declare readonly fields: Fields },
