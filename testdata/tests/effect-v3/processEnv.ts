@@ -19,3 +19,13 @@ export const nestedArrowInGen = Effect.gen(function*() {
   const fn = () => process.env.API_KEY
   return fn
 })
+
+// Should NOT trigger - writes and deletes set the environment, they do not read it
+process.env.NODE_ENV = "production"
+process.env.LOG_LEVEL ??= "info"
+process.env["DEBUG"] ||= "0"
+process.env.PATH += ":/opt/bin"
+delete process.env.TEMP_TOKEN
+
+// Should trigger - only the read on the right-hand side
+process.env.COPY = process.env.ORIGINAL

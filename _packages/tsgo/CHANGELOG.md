@@ -1,5 +1,51 @@
 # @effect/tsgo
 
+## 0.77.1
+
+### Patch Changes
+
+- e3db896: Update the Effect dependencies to 4.2 (`effect`, `@effect/platform-node`, `@effect/platform-node-shared`, `@effect/vitest` 4.2.1).
+  
+  Two detections that Effect 4.2 broke are fixed:
+  
+  - Data-first dual calls are recognized again when only one overload declares type parameter defaults. Effect 4.2 added defaults to the data-first `Effect.catchTag` overload, so rules built on piping flows, such as `timeoutCatchTagToTimeoutOrElse` and `mapSomeCatchNoSuchElement`, missed data-first calls:
+  
+    ```ts
+    Effect.catchTag(Effect.timeout(task, 1), "TimeoutError", () => Effect.succeed("fallback"))
+    // ^^^^^^^^^^^^^ Use `Effect.timeoutOrElse` to handle this timeout directly.
+    ```
+  
+  - An installed package that lists `react` only in its `devDependencies` no longer marks the program as a React program. `effect` 4.2 does this, which made `missedPipeableOpportunity` treat every `use*` function as a React hook and skip it. `devDependencies` still count for the project's own `package.json`.
+  
+  The npm package descriptions now mention TypeScript-Go, tsrs and Oxlint, and the platform packages say they hold prebuilt binaries for `@effect/tsgo`.
+- 85bfe50: `flatMapMapToZipWith` now reports only when the inner effect is a constant that already exists before the `Effect.flatMap` callback runs, such as a `const` declared earlier or a `const` exported by a declaration file. `Effect.zipWith` builds the inner effect when the program is built, while the callback builds it only after the outer effect has run, so the suggested rewrite could change the result when the inner effect is a call, a mutable binding or a pipe with earlier steps. Previously those cases were reported without a quick fix; now the rule stays silent.
+  
+  ```ts
+  let state = 0
+  const advance = Effect.sync(() => ++state)
+  
+  // No longer reported: Effect.succeed(state) reads `state` after `advance` runs.
+  advance.pipe(Effect.flatMap((value) => Effect.succeed(state).pipe(Effect.map((snapshot) => value + snapshot))))
+  
+  // Still reported, with the Effect.zipWith quick fix.
+  const other = Effect.succeed(1)
+  advance.pipe(Effect.flatMap((value) => other.pipe(Effect.map((n) => value + n))))
+  ```
+- 8d4cb24: The `@effect/tsgo` npm package now ships the user documentation: `docs/README.md` (Oxlint setup) and the per-rule pages under `docs/rules/`. The folder keeps the repository layout, so links between the rule pages and the READMEs work inside `node_modules/@effect/tsgo` too.
+- 99d3616: `processEnv` and `processEnvInEffect` no longer report writes to `process.env`. Setting, defaulting, appending to or deleting a variable is not a configuration read, so these are left alone:
+  
+  ```ts
+  process.env.NODE_ENV = "production"
+  process.env.LOG_LEVEL ??= "info"
+  process.env.PATH += ":/opt/bin"
+  delete process.env.TEMP_TOKEN
+  ```
+  
+  Compound and logical assignments (`+=`, `??=`, `||=`) count as writes, whether or not the expression's value is used.
+  
+  A read on the right-hand side of an assignment, such as `process.env.ORIGINAL` in `process.env.COPY = process.env.ORIGINAL`, is still reported.
+- 57acbe5: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261210.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/c567069899acb5d37eaa07276a17f281f8004210) commit `c567069899acb5d37eaa07276a17f281f8004210`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.0.2).
+
 ## 0.77.0
 
 ### Minor Changes

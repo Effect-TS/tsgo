@@ -46,6 +46,7 @@ const (
 	moduleDescriptorNumber
 	moduleDescriptorArray
 	moduleDescriptorOrder
+	moduleDescriptorAiTool
 	moduleDescriptorCount
 )
 

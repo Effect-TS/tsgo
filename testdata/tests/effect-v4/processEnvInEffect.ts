@@ -23,3 +23,9 @@ export const nestedArrowInGen = Effect.gen(function*() {
   const fn = () => process.env.NODE_ENV
   return fn
 })
+
+// Should NOT trigger - writes and deletes inside Effect.gen
+export const writeInGen = Effect.gen(function*() {
+  process.env.LOG_LEVEL ??= "info"
+  delete process.env.TEMP_TOKEN
+})

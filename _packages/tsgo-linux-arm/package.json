@@ -1,6 +1,6 @@
 {
   "name": "@effect/tsgo-linux-arm",
-  "version": "0.77.0",
+  "version": "0.77.1",
   "description": "Prebuilt linux-arm binaries for @effect/tsgo, the Effect Language Service for TypeScript-Go, tsrs and Oxlint.",
   "license": "MIT",
   "repository": {
