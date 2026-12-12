@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices"
 import * as Effect from "effect/Effect"
 import * as FileSystem from "effect/FileSystem"
+import * as Logger from "effect/Logger"
 import * as Path from "effect/Path"
 import { spawnSync } from "node:child_process"
 import { EventEmitter } from "node:events"
@@ -12,7 +13,14 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest"
 import * as pkgJson from "../package.json" with { type: "json" }
 import upstreamJson from "../upstream.json" with { type: "json" }
 import { parseProxyInvocation } from "../src/cli/proxy/argv.js"
-import { type ExecHost, execProxyCommand, forwardedSignals, type ProxyCommand } from "../src/cli/proxy/exec.js"
+import {
+  type ExecHost,
+  execProxyCommand,
+  forwardedSignals,
+  nodeExecHost,
+  type ProxyCommand
+} from "../src/cli/proxy/exec.js"
+import { proxyLogger } from "../src/cli/proxy/index.js"
 import {
   executablePath,
   findOxlintInstallation,
@@ -25,6 +33,7 @@ import {
   tscExecutable,
   tsrsExecutable
 } from "../src/cli/proxy/resolve.js"
+import { supportedVersions } from "../src/patcher/index.js"
 
 const temporaryDirectories: Array<string> = []
 
@@ -193,6 +202,43 @@ describe("proxy version selection", () => {
     expect(await run(selectVersion("tsc", "typescript", undefined, "7.9.9"))).toBe(typescriptTags.latest)
     expect(await run(selectVersion("tsc", "typescript", undefined, undefined))).toBe(typescriptTags.latest)
     expect(await run(selectVersion("tsrs", "tsrs", undefined, "0.0.1"))).toBe(tsrsVersion)
+  })
+
+  it("warns when it runs another version than the installed one", async () => {
+    const logged: Array<{ readonly message: unknown; readonly logLevel: string }> = []
+    const capture = Logger.layer([Logger.make(({ logLevel, message }) => logged.push({ logLevel, message }))])
+    const runLogged = <A, E>(effect: Effect.Effect<A, E>) => run(effect.pipe(Effect.provide(capture)))
+
+    expect(await runLogged(selectVersion("tsrs", "tsrs", undefined, "0.0.1"))).toBe(tsrsVersion)
+    expect(logged).toEqual([{
+      logLevel: "Warn",
+      message: [
+        `Installed tsrs version 0.0.1 has no build in @effect/tsgo version ${pkgJson.version}; `
+        + `running ${tsrsVersion} instead. Supported versions: ${supportedVersions("tsrs").join(", ")}.`
+      ]
+    }])
+
+    logged.length = 0
+    await runLogged(selectVersion("tsc", "typescript", undefined, olderTypescript))
+    await runLogged(selectVersion("tsc", "typescript", undefined, undefined))
+    await runLogged(selectVersion("tsc", "typescript", "latest", undefined))
+    expect(logged).toEqual([])
+  })
+
+  it("prints what resolution logs as one prefixed stderr line", async () => {
+    const reported: Array<string> = []
+    await Effect.runPromise(
+      Effect.logWarning("running 1.0.0 instead.").pipe(
+        Effect.provide(Logger.layer([proxyLogger("tsrs", (message) => reported.push(message))]))
+      )
+    )
+    expect(reported).toEqual(["effect-tsgo tsrs: running 1.0.0 instead."])
+  })
+
+  it("reports a notice without reading process.stderr, so piped stdio stays blocking for execve", () => {
+    const stderr = vi.spyOn(process, "stderr", "get")
+    nodeExecHost.reportNotice("effect-tsgo proxy.test.ts: a notice written with fs.writeSync")
+    expect(stderr).not.toHaveBeenCalled()
   })
 
   it("rejects an unknown requested version with the supported versions and tags", async () => {
@@ -758,6 +804,7 @@ const makeHost = (overrides: Partial<ExecHost> = {}) => {
     spawn: vi.fn(() => child),
     parent,
     reportError: (message) => errors.push(message),
+    reportNotice: vi.fn(),
     ...overrides
   }
   return { child, parent, errors, host }

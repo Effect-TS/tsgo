@@ -1,4 +1,5 @@
 import * as childProcess from "node:child_process"
+import * as fs from "node:fs"
 import { type DiagnosticsParentProcess, propagateDiagnosticsExit } from "../diagnostics.js"
 
 export interface ProxyCommand {
@@ -33,6 +34,9 @@ export interface ExecHost {
   readonly spawn: SpawnProxyProcess
   readonly parent: ProxyParentProcess
   readonly reportError: (message: string) => void
+  // Reports a line on the success path, before execve: it must not touch process.stderr, whose first use sets
+  // O_NONBLOCK on a piped stderr (and stdout, when both share one pipe), which execve hands to the tool.
+  readonly reportNotice: (message: string) => void
 }
 
 export const nodeExecHost: ExecHost = {
@@ -40,7 +44,14 @@ export const nodeExecHost: ExecHost = {
   execve: typeof process.execve === "function" ? (file, args, env) => process.execve!(file, args, env) : undefined,
   spawn: (file, args, options) => childProcess.spawn(file, args, options),
   parent: process,
-  reportError: (message) => process.stderr.write(`${message}\n`)
+  reportError: (message) => process.stderr.write(`${message}\n`),
+  reportNotice: (message) => {
+    try {
+      fs.writeSync(2, `${message}\n`)
+    } catch {
+      // A notice must never stop the tool from running.
+    }
+  }
 }
 
 // The signals a terminal or supervisor sends to stop the proxied tool; Windows can only listen to some of them.
