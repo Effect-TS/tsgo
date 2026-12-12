@@ -1,0 +1,20 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/emptySchemaStructInTool_preview.ts(8,15): warning TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
+
+
+==== /.src/emptySchemaStructInTool_preview.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics emptySchemaStructInTool:warning
+    import { Schema } from "effect"
+    import { Tool } from "effect/ai"
+    
+    // Some providers cannot generate structured output for an empty struct
+    export const GetTime = Tool.make("GetTime", {
+      parameters: Schema.Struct({}),
+                  ~~~~~~~~~~~~~~~~~
+!!! warning TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
+      success: Schema.String
+    })
+    

@@ -76,6 +76,7 @@ var All = []fixable.Fixable{
 	ProvideLayerSucceedToProvideServiceFix,
 	ProvideMergeAllToArrayFix,
 	SchemaStructWithTagFix,
+	EmptySchemaStructInToolFix,
 	SchemaNumberFix,
 	RedundantSchemaTagIdentifierRemoveIdentifierFix,
 	RunEffectInsideEffectFix,
