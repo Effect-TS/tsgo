@@ -72,6 +72,58 @@
   Fix 0: "Disable errorPayloadShadowsName for this line"
   Fix 1: "Disable errorPayloadShadowsName for entire file"
 
+[D19] (41:14-41:33) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D20] (42:14-42:34) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D21] (44:14-44:35) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D22] (45:117-45:121) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D23] (46:14-46:31) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D24] (48:124-48:127) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D25] (51:14-51:36) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D26] (53:14-53:33) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D27] (55:14-55:30) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D28] (56:14-56:29) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D29] (58:81-58:85) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D30] (59:14-59:30) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
+[D31] (60:36-60:41) TS377145: The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)
+  Fix 0: "Disable errorPayloadShadowsName for this line"
+  Fix 1: "Disable errorPayloadShadowsName for entire file"
+
 === Quick Fix Application Results ===
 
 === [D1] Fix 0: "Disable errorPayloadShadowsName for this line" ===
@@ -180,4 +232,82 @@ skipped by default
 skipped by default
 
 === [D18] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D19] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D19] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D20] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D20] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D21] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D21] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D22] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D22] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D23] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D23] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D24] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D24] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D25] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D25] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D26] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D26] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D27] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D27] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D28] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D28] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D29] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D29] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D30] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D30] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
+skipped by default
+
+=== [D31] Fix 0: "Disable errorPayloadShadowsName for this line" ===
+skipped by default
+
+=== [D31] Fix 1: "Disable errorPayloadShadowsName for entire file" ===
 skipped by default
