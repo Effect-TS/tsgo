@@ -15,23 +15,16 @@ Effect version: 4.2.1
 /.src/flatMapMapToZipWith.ts(103,36): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(112,34): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(117,38): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(122,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(126,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(127,43): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(132,17): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(137,30): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(145,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(148,43): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(151,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(154,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(157,27): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(166,27): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(170,3): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(179,30): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(182,34): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(187,37): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(191,40): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(195,35): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(125,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(126,43): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(131,17): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(136,30): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(144,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(147,43): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(150,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(153,29): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(156,27): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(159,35): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(285,63): suggestion TS377100: `Effect.map` expresses this success-value transformation more directly than `Effect.flatMap` followed by `Effect.succeed`. effect(flatMapToMap)
 /.src/flatMapMapToZipWith.ts(292,39): suggestion TS377100: `Effect.map` expresses this success-value transformation more directly than `Effect.flatMap` followed by `Effect.succeed`. effect(flatMapToMap)
 /.src/flatMapMapToZipWith.ts(325,3): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
@@ -39,7 +32,6 @@ Effect version: 4.2.1
 /.src/flatMapMapToZipWith.ts(333,37): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(354,30): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(359,43): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-/.src/flatMapMapToZipWith.ts(363,41): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(367,48): suggestion TS377144: `Effect.tap` expresses this observation more directly than `Effect.flatMap` with a manual re-yield. effect(flatMapToTap)
 /.src/flatMapMapToZipWith.ts(369,47): suggestion TS377144: `Effect.tap` expresses this observation more directly than `Effect.flatMap` with a manual re-yield. effect(flatMapToTap)
 /.src/flatMapMapToZipWith.ts(400,38): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
@@ -61,6 +53,7 @@ Effect version: 4.2.1
 /.src/flatMapMapToZipWith.ts(524,34): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(529,28): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 /.src/flatMapMapToZipWith.ts(534,31): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+/.src/flatMapMapToZipWith.ts(549,3): suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
 
 
 ==== /.src/local.ts (0 errors) ====
@@ -76,7 +69,7 @@ Effect version: 4.2.1
     export declare let ambientMutableConfig: Effect.Effect<{ readonly locale: string }>
     
 
-==== /.src/flatMapMapToZipWith.ts (60 errors) ====
+==== /.src/flatMapMapToZipWith.ts (53 errors) ====
     import { Clock, Context, DateTime, Effect, FileSystem, Option, pipe, Stream } from "effect"
     import * as E from "effect/Effect"
     import { flatMap as bind, map as fmap } from "effect/Effect"
@@ -223,12 +216,9 @@ Effect version: 4.2.1
                                          ~~~~~~~~~~~~~~
 !!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     
-    // MUST TRIGGER: `that` contains a nested callback whose own parameter shadows the outer name;
-    // it is a different binding, so `that` is still independent of the outer result.
-    // No quick fix expected: `that` is a call, which zipWith would evaluate eagerly (see below).
+    // MUST NOT TRIGGER: `that` contains a nested callback whose own parameter shadows the outer name;
+    // it is a different binding, but `that` is a call, which the callback builds after `self` runs.
     export const shadowedInThat = Effect.flatMap(getUser, (user) =>
-                                  ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
       Effect.map(Effect.forEach([1, 2], (user) => loadProfile(user)), (profiles) => user.name + profiles.join(",")))
     
     // MUST TRIGGER: module namespace and imported aliases.
@@ -283,22 +273,25 @@ Effect version: 4.2.1
                               ~~~~~~~~~~~~~~
 !!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     
+    // MUST TRIGGER, NO FIX: merging the callbacks would declare `name` twice: `({ name, id }, name) => ...`.
+    export const mergedBindingClash = Effect.flatMap(getUser, ({ id, name }) =>
+                                      ~~~~~~~~~~~~~~
+!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+      Effect.map(getConfig, (name) => `${id}:${name.locale}`))
+    
     // ---------------------------------------------------------------------------
-    // MUST TRIGGER, but NO quick fix: moving `that` out of the callback is not semantics-preserving.
+    // MUST NOT TRIGGER: moving `that` out of the callback is not semantics-preserving.
     // In the nested form `that` is evaluated only after `self` succeeds (and on every run);
     // Effect.zipWith(self, that, f) evaluates it once, when the expression is built.
+    // The rule reports only a `that` that already exists before the callback runs (issue #1085).
     // ---------------------------------------------------------------------------
     
-    // MUST TRIGGER, NO FIX: `that` is a call expression.
+    // MUST NOT TRIGGER: `that` is a call expression.
     export const thatIsCall = Effect.flatMap(getUser, (user) => Effect.map(loadSettings(), (config) => user.name + config.locale))
-                              ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     
-    // MUST TRIGGER, NO FIX: `that` is a pipe with earlier steps (a call), independent of the outer result.
+    // MUST NOT TRIGGER: `that` is a pipe with earlier steps (a call), independent of the outer result.
     export const thatHasEarlierSteps = getUser.pipe(
       Effect.flatMap((user) =>
-      ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
         getConfig.pipe(
           Effect.tap(() => Effect.log("config")),
           Effect.map((config) => user.name + config.locale)
@@ -306,35 +299,21 @@ Effect version: 4.2.1
       )
     )
     
-    // MUST TRIGGER, NO FIX: `that` is a mutable binding, which may be reassigned before the callback runs.
+    // MUST NOT TRIGGER: `that` is a mutable binding, which may be reassigned before the callback runs.
     export const thatIsMutable = Effect.flatMap(getUser, (user) => Effect.map(mutableConfig, (config) => user.name + config.locale))
-                                 ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     
-    // MUST TRIGGER, NO FIX: `that` is declared after this expression (TDZ if evaluated eagerly).
+    // MUST NOT TRIGGER: `that` is declared after this expression (TDZ if evaluated eagerly).
     export const thatDeclaredLater = Effect.flatMap(getUser, (user) => Effect.map(laterConfig, (config) => user.name + config.locale))
-                                     ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     const laterConfig = getConfig
     
-    // MUST TRIGGER, NO FIX: `that` is a property of a mutable object, not a const exported by a declaration file.
+    // MUST NOT TRIGGER: `that` is a property of a mutable object, not a const exported by a declaration file.
     const holder = { effect: getConfig }
     export const thatIsObjectProperty = Effect.flatMap(getUser, (user) =>
-                                        ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
       Effect.map(holder.effect, (config) => user.name + config.locale))
     
-    // MUST TRIGGER, NO FIX: `that` is a const of a namespace-imported LOCAL module (not a declaration file).
+    // MUST NOT TRIGGER: `that` is a const of a namespace-imported LOCAL module (not a declaration file).
     export const thatIsLocalModuleMember = Effect.flatMap(getUser, (user) =>
-                                           ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
       Effect.map(Local.localConfig, (config) => user.name + config.locale))
-    
-    // MUST TRIGGER, NO FIX: merging the callbacks would declare `name` twice: `({ name, id }, name) => ...`.
-    export const mergedBindingClash = Effect.flatMap(getUser, ({ id, name }) =>
-                                      ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
-      Effect.map(Effect.succeed("x"), (name) => `${id}:${name}`))
     
     // ---------------------------------------------------------------------------
     // MUST NOT TRIGGER
@@ -514,10 +493,8 @@ Effect version: 4.2.1
 !!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
       Effect.map(Ambient.ambientConfig, (config) => user.name + config.locale))
     
-    // MUST TRIGGER, NO FIX: `that` is a `let` of a declaration file, which may be reassigned.
+    // MUST NOT TRIGGER: `that` is a `let` of a declaration file, which may be reassigned.
     export const thatIsDeclarationFileLet = Effect.flatMap(getUser, (user) =>
-                                            ~~~~~~~~~~~~~~
-!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
       Effect.map(Ambient.ambientMutableConfig, (config) => user.name + config.locale))
     
     // MUST NOT TRIGGER: the mapper re-yields the outer result unchanged; that is Effect.tap (flatMapToTap), not a combination.
@@ -733,4 +710,20 @@ Effect version: 4.2.1
 !!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
     
     void mutableConfig
+    
+    // MUST NOT TRIGGER: the callback builds the inner effect from state the outer effect changes, so
+    // Effect.zipWith would build it before the outer effect runs and read the old state (issue #1085).
+    let issueState = 0
+    const issueAdvance = Effect.sync(() => ++issueState)
+    export const issueReadsMutatedState = issueAdvance.pipe(
+      Effect.flatMap((value) => Effect.succeed(issueState).pipe(Effect.map((snapshot) => value + snapshot)))
+    )
+    
+    // MUST TRIGGER: the inner effect is a constant that exists before the callback runs.
+    const issueOther = Effect.succeed(1)
+    export const issueConstantInner = issueAdvance.pipe(
+      Effect.flatMap((value) => issueOther.pipe(Effect.map((other) => value + other)))
+      ~~~~~~~~~~~~~~
+!!! suggestion TS377218: `Effect.zipWith` combines these two independent effects directly instead of `Effect.flatMap` nesting an `Effect.map` over an effect that does not use the outer result. effect(flatMapMapToZipWith)
+    )
     

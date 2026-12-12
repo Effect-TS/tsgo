@@ -81,13 +81,12 @@ fn run_flat_map_map_to_zip_with_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAction
     Vec::new()
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:61 flatMapMapToZipWithFixIsSafe a3657184dfe7b10f
+// go: internal/fixables/flat_map_map_to_zip_with.go:61 flatMapMapToZipWithFixIsSafe 6e96ed662781d85c
 fn flat_map_map_to_zip_with_fix_is_safe(
     ctx: &mut Context<'_, '_>,
     m: &FlatMapMapToZipWithMatch,
 ) -> bool {
-    flat_map_map_to_zip_with_that_can_run_first(&mut ctx.type_parser, m)
-        && !flat_map_map_to_zip_with_drops_explicit_types(m)
+    !flat_map_map_to_zip_with_drops_explicit_types(m)
         && !flat_map_map_to_zip_with_callbacks_declare_type_parameters(m)
         && !flat_map_map_to_zip_with_outer_parameter_is_destructured(m)
         && flat_map_map_to_zip_with_parameter_lists_can_concatenate(m)
@@ -95,27 +94,14 @@ fn flat_map_map_to_zip_with_fix_is_safe(
         && !flat_map_map_to_zip_with_map_callback_is_tied_to_its_function(ctx, m)
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:71 flatMapMapToZipWithThatCanRunFirst 61bfd76ea29a530d
-fn flat_map_map_to_zip_with_that_can_run_first(
-    tp: &mut TypeParser<'_>,
-    m: &FlatMapMapToZipWithMatch,
-) -> bool {
-    if m.returned_flow.transformations().len() != 1 {
-        return false;
-    }
-    let that = m.returned_flow.subject().node();
-    tp.is_expression_value_stable_at_location(that, m.step.callee())
-        || tp.is_declaration_file_module_constant(that)
-}
-
-// go: internal/fixables/flat_map_map_to_zip_with.go:79 flatMapMapToZipWithDropsExplicitTypes cfaeed473bd7067f
+// go: internal/fixables/flat_map_map_to_zip_with.go:70 flatMapMapToZipWithDropsExplicitTypes cfaeed473bd7067f
 fn flat_map_map_to_zip_with_drops_explicit_types(m: &FlatMapMapToZipWithMatch) -> bool {
     m.step.type_arguments().is_some()
         || m.returned_flow.transformations().at(0).type_arguments().is_some()
         || m.flat_map_callback.type_node().is_some()
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:85 flatMapMapToZipWithCallbacksDeclareTypeParameters eddeb5ab5ab86c47
+// go: internal/fixables/flat_map_map_to_zip_with.go:76 flatMapMapToZipWithCallbacksDeclareTypeParameters eddeb5ab5ab86c47
 fn flat_map_map_to_zip_with_callbacks_declare_type_parameters(
     m: &FlatMapMapToZipWithMatch,
 ) -> bool {
@@ -123,7 +109,7 @@ fn flat_map_map_to_zip_with_callbacks_declare_type_parameters(
         || !m.map_callback.type_parameters().is_empty()
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:89 flatMapMapToZipWithOuterParameterIsDestructured b41ee41df8755550
+// go: internal/fixables/flat_map_map_to_zip_with.go:80 flatMapMapToZipWithOuterParameterIsDestructured b41ee41df8755550
 //
 // Rust: the outer parameter's name is set (the rule accepts only plain parameters), as Go assumes.
 fn flat_map_map_to_zip_with_outer_parameter_is_destructured(m: &FlatMapMapToZipWithMatch) -> bool {
@@ -134,7 +120,7 @@ fn flat_map_map_to_zip_with_outer_parameter_is_destructured(m: &FlatMapMapToZipW
         != Kind::Identifier
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:93 flatMapMapToZipWithParameterListsCanConcatenate 51a99839ccd19e74
+// go: internal/fixables/flat_map_map_to_zip_with.go:84 flatMapMapToZipWithParameterListsCanConcatenate 51a99839ccd19e74
 fn flat_map_map_to_zip_with_parameter_lists_can_concatenate(m: &FlatMapMapToZipWithMatch) -> bool {
     let outer_parameter = m.flat_map_callback.parameters()[0];
     let map_parameters = m.map_callback.parameters();
@@ -158,7 +144,7 @@ fn flat_map_map_to_zip_with_parameter_lists_can_concatenate(m: &FlatMapMapToZipW
     true
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:113 flatMapMapToZipWithMapParametersCaptureOuterNames 9513a020b4dd42c9
+// go: internal/fixables/flat_map_map_to_zip_with.go:104 flatMapMapToZipWithMapParametersCaptureOuterNames 9513a020b4dd42c9
 //
 // Rust: Go ranges over the map callback's locals (a map); the result does not depend on the order, since any hit
 // returns true.
@@ -184,7 +170,7 @@ fn flat_map_map_to_zip_with_map_parameters_capture_outer_names(
     false
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:128 flatMapMapToZipWithMapCallbackIsTiedToItsFunction fcdce97e32e6c3c3
+// go: internal/fixables/flat_map_map_to_zip_with.go:119 flatMapMapToZipWithMapCallbackIsTiedToItsFunction fcdce97e32e6c3c3
 fn flat_map_map_to_zip_with_map_callback_is_tied_to_its_function(
     ctx: &mut Context<'_, '_>,
     m: &FlatMapMapToZipWithMatch,
@@ -213,7 +199,7 @@ fn flat_map_map_to_zip_with_map_callback_is_tied_to_its_function(
     false
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:145 flatMapMapToZipWithMapCallbackIsZip ca905bfb05873de1
+// go: internal/fixables/flat_map_map_to_zip_with.go:136 flatMapMapToZipWithMapCallbackIsZip ca905bfb05873de1
 //
 // Rust: the parameters' names are set (the rule accepts only plain parameters), as Go assumes; an array literal's
 // element list is never nil in tsrs, so that check drops.
@@ -258,7 +244,7 @@ fn flat_map_map_to_zip_with_map_callback_is_zip(
     true
 }
 
-// go: internal/fixables/flat_map_map_to_zip_with.go:178 flatMapMapToZipWithCombiner 1dd6b3aa0624875e
+// go: internal/fixables/flat_map_map_to_zip_with.go:169 flatMapMapToZipWithCombiner 1dd6b3aa0624875e
 //
 // Rust: Go's tracker is used only to build nodes, so the helper takes the factory (callers pass the tracker).
 fn flat_map_map_to_zip_with_combiner(

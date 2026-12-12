@@ -47,7 +47,7 @@ pub struct FlatMapMapToZipWithMatch {
     pub map_result: P<Node>,
 }
 
-// go: internal/rules/flat_map_map_to_zip_with.go:46 AnalyzeFlatMapMapToZipWith 28803c66d58fee94
+// go: internal/rules/flat_map_map_to_zip_with.go:46 AnalyzeFlatMapMapToZipWith 2b3ae5339d00f7c2
 //
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`). Go's `isEffectApiStep` and `isFlatMap`
 // closures capture the parser, so they are nested functions that take it; a transformation's callee is never nil,
@@ -140,6 +140,9 @@ pub fn analyze_flat_map_map_to_zip_with(
             if flat_map_map_to_zip_with_reyields_outer(tp, flat_map_callback, map_result) {
                 continue;
             }
+            if !flat_map_map_to_zip_with_that_can_run_first(tp, &step, &returned_flow) {
+                continue;
+            }
 
             let input_type = PipingFlow::transformation_input_type(Some(flow), tp, i);
             if tp.strict_effect_type(input_type).is_none() {
@@ -165,7 +168,7 @@ pub fn analyze_flat_map_map_to_zip_with(
     matches
 }
 
-// go: internal/rules/flat_map_map_to_zip_with.go:119 flatMapMapToZipWithPlainParameter 25e62a13050d6c8b
+// go: internal/rules/flat_map_map_to_zip_with.go:122 flatMapMapToZipWithPlainParameter 25e62a13050d6c8b
 //
 // Rust: the parameter is a node of a parameter list, never nil, so Go's nil check drops.
 pub(crate) fn flat_map_map_to_zip_with_plain_parameter(parameter: P<Node>) -> bool {
@@ -184,7 +187,7 @@ pub(crate) fn flat_map_map_to_zip_with_plain_parameter(parameter: P<Node>) -> bo
         || name.kind() == Kind::ArrayBindingPattern
 }
 
-// go: internal/rules/flat_map_map_to_zip_with.go:137 flatMapMapToZipWithOnlyMapperUsesOuter 8ef4454430488d95
+// go: internal/rules/flat_map_map_to_zip_with.go:140 flatMapMapToZipWithOnlyMapperUsesOuter 8ef4454430488d95
 // flatMapMapToZipWithOnlyMapperUsesOuter reports whether the outer parameter is
 // used in returned, and only inside mapper: everything else in returned becomes
 // the independent effect that zipWith runs on its own.
@@ -206,7 +209,7 @@ pub(crate) fn flat_map_map_to_zip_with_only_mapper_uses_outer(
     used
 }
 
-// go: internal/rules/flat_map_map_to_zip_with.go:150 flatMapMapToZipWithReyieldsOuter 18d76e458c8bccf0
+// go: internal/rules/flat_map_map_to_zip_with.go:153 flatMapMapToZipWithReyieldsOuter 18d76e458c8bccf0
 //
 // Rust: the outer parameter's name is set (checked by `flat_map_map_to_zip_with_plain_parameter`), as Go assumes.
 pub(crate) fn flat_map_map_to_zip_with_reyields_outer(
@@ -221,4 +224,24 @@ pub(crate) fn flat_map_map_to_zip_with_reyields_outer(
     }
     map_result.kind() == Kind::Identifier
         && tp.get_symbol_at_location(map_result) == tp.get_symbol_at_location(name)
+}
+
+// go: internal/rules/flat_map_map_to_zip_with.go:166 flatMapMapToZipWithThatCanRunFirst 227f619b51836ed0
+//
+// flatMapMapToZipWithThatCanRunFirst reports whether the inner effect already
+// exists before the callback runs: zipWith builds it when the program is
+// built, while flatMap builds it only after the outer effect has run, so an
+// effect the callback builds (a call, an intermediate pipe step, a mutable
+// binding) could read state the outer effect changes.
+pub(crate) fn flat_map_map_to_zip_with_that_can_run_first(
+    tp: &mut TypeParser<'_>,
+    step: &PipingFlowTransformation,
+    returned_flow: &PipingFlow,
+) -> bool {
+    if returned_flow.transformations().len() != 1 {
+        return false;
+    }
+    let that = returned_flow.subject().node();
+    tp.is_expression_value_stable_at_location(that, step.callee())
+        || tp.is_declaration_file_module_constant(that)
 }
