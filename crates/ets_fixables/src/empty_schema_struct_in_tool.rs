@@ -5,12 +5,10 @@ use ets_shim::ast::{self, NodeFlags};
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_shim::ls::CodeAction;
 
-use crate::*;
-
 /// Rust-only: the fixable's message (Go spells it out in `ErrorCodes`).
 static MESSAGE: &Message = &tsdiag::SCHEMA_STRUCT_AS_TOOL_PARAMETERS_BREAKS_STRUCTURED_OUTPUT_SCHEMA_GENERATION_FOR_SOME_PROVIDERS_USE_TOOL_EMPTY_PARAMS_INSTEAD_EFFECT_EMPTY_SCHEMA_STRUCT_IN_TOOL;
 
-// go: internal/fixables/empty_schema_struct_in_tool.go:12 EmptySchemaStructInToolFix bcfd6f6ab3853a25
+// go: internal/fixables/empty_schema_struct_in_tool.go:13 EmptySchemaStructInToolFix bcfd6f6ab3853a25
 pub static EMPTY_SCHEMA_STRUCT_IN_TOOL_FIX: LazyLock<Fixable> = LazyLock::new(|| Fixable {
     name: "emptySchemaStructInTool",
     description: "Replace with Tool.EmptyParams",
@@ -19,10 +17,11 @@ pub static EMPTY_SCHEMA_STRUCT_IN_TOOL_FIX: LazyLock<Fixable> = LazyLock::new(||
     run: run_empty_schema_struct_in_tool_fix,
 });
 
-// go: internal/fixables/empty_schema_struct_in_tool.go:25 runEmptySchemaStructInToolFix cf07656484574d30
+// go: internal/fixables/empty_schema_struct_in_tool.go:27 runEmptySchemaStructInToolFix 0fb67f9f2fd68121
 // runEmptySchemaStructInToolFix replaces Schema.Struct({}) with EmptyParams on
 // the qualifier of the Tool.make or Tool.dynamic call, such as Tool or AiTool.
-// A callee without a Tool module qualifier gets no fix.
+// A callee without a Tool module qualifier gets no fix. The module check
+// already requires an EmptyParams export, so the member is not checked again.
 fn run_empty_schema_struct_in_tool_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAction> {
     let sf = ctx.source_file;
     for m in ets_rules::analyze_empty_schema_struct_in_tool(&mut ctx.type_parser, sf) {
@@ -36,12 +35,10 @@ fn run_empty_schema_struct_in_tool_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAct
         if !ctx.type_parser.is_expression_effect_ai_tool_module(qualifier) {
             continue;
         }
-        let qualifier_type = ctx.type_parser.get_type_at_location(qualifier);
-        if !type_has_member(ctx, qualifier_type, &ai_tool_module_member("EmptyParams")) {
-            continue;
-        }
         if let Some(action) = ctx.new_fix_action(FixAction {
-            description: "Replace with Tool.EmptyParams".to_string(),
+            description: "Replace with ".to_string()
+                + &ets_shim::scanner::get_text_of_node(qualifier)
+                + ".EmptyParams",
             run: Box::new(move |tracker| {
                 let replacement = tracker.new_property_access_expression(
                     tracker.deep_clone_node(Some(qualifier)).unwrap(),
@@ -57,21 +54,4 @@ fn run_empty_schema_struct_in_tool_fix(ctx: &mut Context<'_, '_>) -> Vec<CodeAct
         }
     }
     Vec::new()
-}
-
-// go: internal/fixables/empty_schema_struct_in_tool.go:53 aiToolModuleMember e43e04b49165f882
-//
-// Rust: the predicates get the type parser as an argument, so Go's `ctx` parameter drops.
-#[expect(
-    clippy::redundant_closure_for_method_calls,
-    reason = "the method path is not general over the parser's lifetime"
-)]
-fn ai_tool_module_member(name: &'static str) -> ModuleMember {
-    ModuleMember {
-        name,
-        is_module: Box::new(|tp, node| tp.is_expression_effect_ai_tool_module(node)),
-        is_member: Box::new(move |tp, node| {
-            tp.is_node_reference_to_effect_ai_tool_module_api(node, name)
-        }),
-    }
 }

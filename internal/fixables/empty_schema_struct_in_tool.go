@@ -7,6 +7,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	tsdiag "github.com/microsoft/TypeScript/tsc/shim/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/shim/ls"
+	"github.com/microsoft/TypeScript/tsc/shim/scanner"
 )
 
 var EmptySchemaStructInToolFix = fixable.Fixable{
@@ -21,7 +22,8 @@ var EmptySchemaStructInToolFix = fixable.Fixable{
 
 // runEmptySchemaStructInToolFix replaces Schema.Struct({}) with EmptyParams on
 // the qualifier of the Tool.make or Tool.dynamic call, such as Tool or AiTool.
-// A callee without a Tool module qualifier gets no fix.
+// A callee without a Tool module qualifier gets no fix. The module check
+// already requires an EmptyParams export, so the member is not checked again.
 func runEmptySchemaStructInToolFix(ctx *fixable.Context) []ls.CodeAction {
 	sf := ctx.SourceFile
 	for _, match := range rules.AnalyzeEmptySchemaStructInTool(ctx.TypeParser, sf) {
@@ -32,12 +34,11 @@ func runEmptySchemaStructInToolFix(ctx *fixable.Context) []ls.CodeAction {
 			continue
 		}
 		qualifier := match.ToolCallee.AsPropertyAccessExpression().Expression
-		if !ctx.TypeParser.IsExpressionEffectAiToolModule(qualifier) ||
-			!typeHasMember(ctx, ctx.TypeParser.GetTypeAtLocation(qualifier), aiToolModuleMember(ctx, "EmptyParams")) {
+		if !ctx.TypeParser.IsExpressionEffectAiToolModule(qualifier) {
 			continue
 		}
 		if action := ctx.NewFixAction(fixable.FixAction{
-			Description: "Replace with Tool.EmptyParams",
+			Description: "Replace with " + scanner.GetTextOfNode(qualifier) + ".EmptyParams",
 			Run: func(tracker *rewriter.Tracker) {
 				replacement := tracker.NewPropertyAccessExpression(tracker.DeepCloneNode(qualifier), nil, tracker.NewIdentifier("EmptyParams"), ast.NodeFlagsNone)
 				ast.SetParentInChildren(replacement)
@@ -48,12 +49,4 @@ func runEmptySchemaStructInToolFix(ctx *fixable.Context) []ls.CodeAction {
 		}
 	}
 	return nil
-}
-
-func aiToolModuleMember(ctx *fixable.Context, name string) moduleMember {
-	return moduleMember{
-		name:     name,
-		isModule: ctx.TypeParser.IsExpressionEffectAiToolModule,
-		isMember: func(node *ast.Node) bool { return ctx.TypeParser.IsNodeReferenceToEffectAiToolModuleApi(node, name) },
-	}
 }

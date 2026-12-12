@@ -94,7 +94,7 @@ pub(crate) fn is_empty_object_literal(node: Option<P<Node>>) -> bool {
     node.as_object_literal_expression().properties().nodes().is_empty()
 }
 
-// go: internal/rules/empty_schema_struct_in_tool.go:85 toolParametersCallee cb8c05244f5a3be5
+// go: internal/rules/empty_schema_struct_in_tool.go:85 toolParametersCallee 30e84dd688ef9787
 // toolParametersCallee returns the callee of Tool.make(name, options) or
 // Tool.dynamic(name, options) when value is the `parameters` property of
 // options, or nil otherwise. This is a context check on the enclosing call,
@@ -105,9 +105,7 @@ pub(crate) fn tool_parameters_callee(tp: &mut TypeParser<'_>, value: P<Node>) ->
         return None;
     }
     let name = property.name()?;
-    if (name.kind() != Kind::Identifier && name.kind() != Kind::StringLiteral)
-        || name.text() != "parameters"
-    {
+    if name.kind() != Kind::Identifier || name.text() != "parameters" {
         return None;
     }
     let options = property.parent()?;

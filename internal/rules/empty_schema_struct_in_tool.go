@@ -88,7 +88,7 @@ func toolParametersCallee(tp *typeparser.TypeParser, value *ast.Node) *ast.Node 
 		return nil
 	}
 	name := property.Name()
-	if name == nil || (name.Kind != ast.KindIdentifier && name.Kind != ast.KindStringLiteral) || name.Text() != "parameters" {
+	if name == nil || name.Kind != ast.KindIdentifier || name.Text() != "parameters" {
 		return nil
 	}
 	options := property.Parent

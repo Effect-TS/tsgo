@@ -3,12 +3,12 @@
 [D1] (9:15-9:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
   Fix 0: "Disable emptySchemaStructInTool for this line"
   Fix 1: "Disable emptySchemaStructInTool for entire file"
-  Fix 2: "Replace with Tool.EmptyParams"
+  Fix 2: "Replace with AiTool.EmptyParams"
 
 [D2] (14:15-14:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
   Fix 0: "Disable emptySchemaStructInTool for this line"
   Fix 1: "Disable emptySchemaStructInTool for entire file"
-  Fix 2: "Replace with Tool.EmptyParams"
+  Fix 2: "Replace with Ai.Tool.EmptyParams"
 
 [D3] (20:15-20:27) TS377237: `Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)
   Fix 0: "Disable emptySchemaStructInTool for this line"
@@ -22,7 +22,7 @@ skipped by default
 === [D1] Fix 1: "Disable emptySchemaStructInTool for entire file" ===
 skipped by default
 
-=== [D1] Fix 2: "Replace with Tool.EmptyParams" ===
+=== [D1] Fix 2: "Replace with AiTool.EmptyParams" ===
 
 --- file:///.src/emptySchemaStructInToolAliased.ts ---
 // @effect-diagnostics *:off
@@ -54,7 +54,7 @@ skipped by default
 === [D2] Fix 1: "Disable emptySchemaStructInTool for entire file" ===
 skipped by default
 
-=== [D2] Fix 2: "Replace with Tool.EmptyParams" ===
+=== [D2] Fix 2: "Replace with Ai.Tool.EmptyParams" ===
 
 --- file:///.src/emptySchemaStructInToolAliased.ts ---
 // @effect-diagnostics *:off
