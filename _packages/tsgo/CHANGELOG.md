@@ -1,5 +1,38 @@
 # @effect/tsgo
 
+## 0.78.0
+
+### Minor Changes
+
+- d4a207e: Add the `emptySchemaStructInTool` diagnostic in `correctness` (Effect v4, default severity suggestion). It reports `Schema.Struct({})` used as the `parameters` of `Tool.make` or `Tool.dynamic` from Effect's AI Tool module, which breaks structured-output schema generation for some providers.
+  
+  ```ts
+  import { Schema } from "effect"
+  import { Tool } from "effect/ai"
+  
+  export const GetTime = Tool.make("GetTime", {
+    parameters: Schema.Struct({}), // reported
+    success: Schema.String
+  })
+  ```
+  
+  A quick fix replaces the empty struct with `Tool.EmptyParams`, reusing the qualifier of the call (`Tool`, an aliased namespace such as `AiTool`, or `Ai.Tool`). When the constructor is imported by name and has no qualifier to reuse, only the suppression quick fixes are offered.
+
+### Patch Changes
+
+- 2162157: `errorPayloadShadowsName` now reads the payload from its type instead of the syntax, so it also reports a `name` field when the payload is declared away from the class: a payload interface or type alias, a fields constant, a spread, or a project helper over `Schema.TaggedError`. The diagnostic is now on the class's `extends` element, with related information pointing at each declaration of `name`, so a payload shared by several errors is reported once per error and still leads to the field.
+  
+  ```ts
+  interface ToolFailure { readonly name: string }
+  class ToolNotFound extends Data.TaggedError("ToolNotFound")<ToolFailure> {} // now reported on `Data.TaggedError(...)<ToolFailure>`, related to `name` in `ToolFailure`
+  
+  const cookieFields = { name: Schema.String, domain: Schema.String }
+  class CookieWriteError extends Schema.TaggedError<CookieWriteError>()("CookieWriteError", cookieFields) {} // now reported
+  
+  const AppError = <Self>() => Schema.TaggedError<Self>()
+  class EnvVarMissing extends AppError<EnvVarMissing>()("EnvVarMissing", { name: Schema.String }) {} // now reported
+  ```
+
 ## 0.77.1
 
 ### Patch Changes

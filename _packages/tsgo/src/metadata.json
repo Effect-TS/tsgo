@@ -564,14 +564,15 @@
         "v4"
       ],
       "codes": [
-        377145
+        377145,
+        377238
       ],
       "preview": {
         "sourceText": "import { Data } from \"effect\"\n\nexport class ToolNotFound extends Data.TaggedError(\"ToolNotFound\")\u003c{ readonly name: string }\u003e {}\nnew ToolNotFound({ name: \"search\" }).name\n",
         "diagnostics": [
           {
-            "start": 109,
-            "end": 113,
+            "start": 65,
+            "end": 124,
             "text": "The payload field `name` shadows this error's own `name`, so logs and `String(error)` show the field value instead of the error type. Consider renaming it. effect(errorPayloadShadowsName)"
           }
         ]

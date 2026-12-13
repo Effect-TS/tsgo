@@ -1,6 +1,6 @@
 {
   "name": "@effect/tsgo",
-  "version": "0.77.1",
+  "version": "0.78.0",
   "type": "module",
   "description": "Effect Language Service for TypeScript-Go, tsrs and Oxlint — Effect-specific diagnostics, quick fixes, refactors and completions.",
   "license": "MIT",
