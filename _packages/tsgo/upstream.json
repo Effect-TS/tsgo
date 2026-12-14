@@ -5,7 +5,7 @@
       "latest": "7.0.2",
       "rc": "7.1.1-rc",
       "beta": "7.1.0-beta",
-      "next": "7.2.0-dev.20261213.1"
+      "next": "7.2.0-dev.20261214.1"
     },
     "oxlint": {
       "latest": "1.97.0"
@@ -31,7 +31,7 @@
         "gitHead": "75280642094620aaa7fa01077be1f456d0178655",
         "provider": "typescript"
       },
-      "7.2.0-dev.20261213.1": {
+      "7.2.0-dev.20261214.1": {
         "gitHead": "9cb19ed126c7a88004cb64ef52b2ecbf26f56b42",
         "provider": "typescript"
       }
