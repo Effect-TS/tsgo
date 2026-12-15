@@ -206,7 +206,14 @@ const packagedTsrsBuild = (context: ProxyContext, version: string) => Effect.gen
       }.`
     })
   }
-  const executable = yield* requireArtifact(yield* tsrsExecutable(context, version))
+  // A distributor can relocate the Effect builds without changing which version the proxy selects.
+  const directory = context.env.EFFECT_TSGO_TSRS_DIR
+  if (directory && !path.isAbsolute(directory)) {
+    return yield* new ProxyError({ reason: "EFFECT_TSGO_TSRS_DIR must be an absolute path." })
+  }
+  const executable = yield* requireArtifact(
+    directory ? path.join(directory, version, tsrsExecutableName(context.platform)) : yield* tsrsExecutable(context, version)
+  )
   // tsrs loads its lib*.d.ts files from the directory of its binary.
   const libraryPath = path.join(path.dirname(executable), "lib.d.ts")
   if (!(yield* fs.exists(libraryPath).pipe(Effect.mapError(toProxyError)))) {

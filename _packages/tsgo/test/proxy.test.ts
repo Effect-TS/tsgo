@@ -291,6 +291,22 @@ describe("proxy tsc and tsrs resolution", () => {
     }
   )
 
+  it("looks up the selected tsrs version under an absolute override directory", async () => {
+    supportSecondTsrsVersion()
+    const directory = await makeTemporaryDirectory()
+    const context = await makeContext({ env: { EFFECT_TSGO_TSRS_DIR: directory } })
+    const executable = await writeArtifact(join(directory, secondTsrsVersion, "tsrs"))
+    await writeFile(join(dirname(executable), "lib.d.ts"), "lib")
+    const invocation = { tool: "tsrs", version: secondTsrsVersion, args: ["--noEmit"] } as const
+    expect((await run(resolveProxyCommand(invocation, context))).file).toBe(executable)
+    await expect(run(resolveProxyCommand({ ...invocation, version: "latest" }, context))).rejects.toMatchObject({
+      reason: expect.stringContaining(join(directory, tsrsVersion, "tsrs"))
+    })
+    await expect(run(resolveProxyCommand(invocation, { ...context, env: { EFFECT_TSGO_TSRS_DIR: "." } }))).rejects.toMatchObject({
+      reason: "EFFECT_TSGO_TSRS_DIR must be an absolute path."
+    })
+  })
+
   it("runs the build of the installed tsrs version, which needs lib.d.ts next to it", async () => {
     const context = await makeContext()
     await writePackage(context.cwd, "tsrs", { version: tsrsVersion })
@@ -423,6 +439,20 @@ describe("proxy oxlint resolution", () => {
       })
     }
     expect((await stat(tsrs)).mode & 0o777).toBe(0o755)
+  })
+
+  it("uses the relocated tsrs for both type-aware lint and nested launchers", async () => {
+    const directory = await makeTemporaryDirectory()
+    const context = await makeContext({ env: { EFFECT_TSGO_TSRS_DIR: directory } })
+    await installOxlint(context.cwd)
+    await writePackage(context.cwd, "tsrs", { version: tsrsVersion })
+    await writeArtifact(join(context.packageDirectory, "artifacts", "oxlint", oxlintVersion, "oxlint.linux-x64-gnu.node"))
+    const tsrs = await writeArtifact(join(directory, tsrsVersion, "tsrs"))
+    await writeFile(join(dirname(tsrs), "lib.d.ts"), "lib")
+    const invocation = { tool: "oxlint", version: undefined, tsrsLint: { version: undefined }, args: [] } as const
+    const command = await run(resolveProxyCommand(invocation, context))
+    expect(command.env.EFFECT_TSGO_TSGOLINT_PATH).toBe(tsrs)
+    expect(command.env.TSRS_BINARY).toBe(tsrs)
   })
 
   it("runs the type-aware rules on the packaged tsrs of the version installed through vite-plus", async () => {

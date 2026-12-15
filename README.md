@@ -60,6 +60,8 @@ Every argument after the tool is passed through unchanged, so the commands work 
 - `oxlint` and `vp` work under Node.js and Bun: they preload `@effect/tsgo/oxlint-bridge` through `NODE_OPTIONS` and `BUN_OPTIONS`, in front of any options already set there, so every process they start loads the patched Oxlint binding in place of the stock one and every other native addon unchanged.
 - As with `patch`, the packaged `tsrs` and `oxlint` builds do not support Linux musl.
 
+On systems such as NixOS that need a different dynamic loader, set `EFFECT_TSGO_TSRS_DIR` to an absolute directory containing the relocated Effect builds. For example, with `EFFECT_TSGO_TSRS_DIR=/opt/tsrs`, the proxy looks for `/opt/tsrs/<version>/tsrs` (`tsrs.exe` on Windows) and its sibling `lib*.d.ts` files. Use the builds from the matching `@effect/tsgo` release. This changes only where the proxy looks, not version selection, supported platforms or the files installed by `patch`.
+
 Prefer these commands whenever you cannot or do not want to modify `node_modules`; prefer `patch` when other tools must keep launching the stock binaries (for example `npx tsc`, or editor extensions that resolve the TypeScript package). Note that the type augmentation that adds the `effecttsgo` plugin and rules to Oxlint's config types (for `oxlint.config.ts`) is applied only by `patch`.
 
 ## LSP-based linter
