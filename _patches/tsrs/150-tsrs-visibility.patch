@@ -686,15 +686,16 @@ diff --git a/crates/tsrs_core/src/stringutil/util.rs b/crates/tsrs_core/src/stri
 index 9644f530..5adf37d1 100644
 --- a/crates/tsrs_core/src/stringutil/util.rs
 +++ b/crates/tsrs_core/src/stringutil/util.rs
-@@ -1,6 +1,6 @@
- // Package stringutil Exports common rune utilities for parsing and emitting javascript
+@@ -2,7 +2,7 @@
+ 
+ use std::borrow::Cow;
  
 -use super::rangetable::{Rune, decode_last_rune, decode_rune, push_rune};
 +use super::rangetable::{Rune, decode_last_rune, decode_rune, push_rune, unicode_to_lower};
  
  pub fn is_white_space_like(ch: Rune) -> bool {
      is_white_space_single_line(ch) || is_line_break(ch)
-@@ -240,6 +240,17 @@ pub fn unquote_string(str: &str) -> String {
+@@ -242,6 +242,17 @@ pub fn unquote_string(str: &str) -> String {
      out
  }
  
