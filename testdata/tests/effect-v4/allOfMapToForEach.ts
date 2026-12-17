@@ -1,5 +1,5 @@
 // @effect-v4
-import { Effect, pipe } from "effect"
+import { Array, Effect, Record, pipe } from "effect"
 
 declare const values: ReadonlyArray<number>
 declare const effectful: (value: number, index: number) => Effect.Effect<string>
@@ -54,3 +54,16 @@ export const pipeDataLastAsVoid = pipe(values.map(effectful), Effect.all, Effect
 
 // Should not trigger for legitimate Effect.all inputs.
 export const tuple = Effect.all([Effect.succeed(1), Effect.succeed("two")] as const)
+
+// Should not trigger (nor crash) when the step before a data-last Effect.all
+// is a bare function reference, which has no call expression of its own.
+const names: ReadonlyArray<string> = ["a", "b"]
+export const bareStepBeforeAll = pipe(
+  names,
+  Array.map((name) => [name, Effect.succeed(name.length)] as const),
+  Record.fromEntries,
+  Effect.all
+)
+declare const toEffects: (values: ReadonlyArray<number>) => ReadonlyArray<Effect.Effect<string>>
+export const bareUserStepBeforeAll = pipe(values, toEffects, Effect.all)
+export const bareUserStepBeforeAllAsVoid = pipe(values, toEffects, Effect.all, Effect.asVoid)

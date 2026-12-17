@@ -168,7 +168,7 @@ pub(crate) fn analyze_all_of_map_to_for_each_call(
     Some(m)
 }
 
-// go: internal/rules/all_of_map_to_for_each.go:141 analyzeAllOfMapToForEachReceiver 10f0382805f3d508
+// go: internal/rules/all_of_map_to_for_each.go:141 analyzeAllOfMapToForEachReceiver de0ce398db9c7763
 // analyzeAllOfMapToForEachReceiver validates the xs.map(f) shape feeding an
 // Effect.all node and assembles the match.
 pub(crate) fn analyze_all_of_map_to_for_each_receiver(
@@ -221,7 +221,7 @@ pub(crate) fn analyze_all_of_map_to_for_each_receiver(
     })
 }
 
-// go: internal/rules/all_of_map_to_for_each.go:188 containsSpreadElement 5bbb24f7dcb59299
+// go: internal/rules/all_of_map_to_for_each.go:191 containsSpreadElement 5bbb24f7dcb59299
 pub(crate) fn contains_spread_element(nodes: &[P<Node>]) -> bool {
     for node in nodes {
         if node.kind() == Kind::SpreadElement {
