@@ -146,8 +146,11 @@ func analyzeAllOfMapToForEachReceiver(
 	mapNode *ast.Node,
 	options *ast.Node,
 ) (AllOfMapToForEachMatch, bool) {
+	if mapNode == nil {
+		return AllOfMapToForEachMatch{}, false
+	}
 	mapNode = ast.SkipParentheses(mapNode)
-	if mapNode == nil || mapNode.Kind != ast.KindCallExpression {
+	if mapNode.Kind != ast.KindCallExpression {
 		return AllOfMapToForEachMatch{}, false
 	}
 	mapCall := mapNode.AsCallExpression()

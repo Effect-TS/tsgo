@@ -1,4 +1,4 @@
-==== /.src/allOfMapToForEach.ts (19 flows) ====
+==== /.src/allOfMapToForEach.ts (23 flows) ====
 
 === Piping Flow ===
 Location: 8:22 - 8:56
@@ -313,3 +313,79 @@ Transformations (1):
       callee: Effect.succeed
       args: (constant)
       outType: Effect<string, never, never>
+
+=== Piping Flow ===
+Location: 61:33 - 66:2
+Node: pipe(\n  names,\n  Array.map((name) => [name, Effect.succeed(name.length)] as const),\n  Record.fromEntries,\n  Effect.all\n)
+Node Kind: KindCallExpression
+
+Subject: names
+Subject Type: readonly string[]
+
+Transformations (3):
+  [0] kind: pipe
+      callee: Array.map
+      args: [(name) => [name, Effect.succeed(name.length)] as const]
+      outType: (readonly [string, Effect<number, never, never>])[]
+  [1] kind: pipe
+      callee: Record.fromEntries
+      args: (constant)
+      outType: Record<string, Effect<number, never, never>>
+  [2] kind: pipe
+      callee: Effect.all
+      args: (constant)
+      outType: Effect<{ [x: string]: number; }, never, never>
+
+=== Piping Flow ===
+Location: 63:29 - 63:57
+Node: Effect.succeed(name.length)
+Node Kind: KindCallExpression
+
+Subject: name.length
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<number, never, never>
+
+=== Piping Flow ===
+Location: 68:37 - 68:73
+Node: pipe(values, toEffects, Effect.all)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: readonly number[]
+
+Transformations (2):
+  [0] kind: pipe
+      callee: toEffects
+      args: (constant)
+      outType: readonly Effect<string, never, never>[]
+  [1] kind: pipe
+      callee: Effect.all
+      args: (constant)
+      outType: Effect<string[], never, never>
+
+=== Piping Flow ===
+Location: 69:43 - 69:94
+Node: pipe(values, toEffects, Effect.all, Effect.asVoid)
+Node Kind: KindCallExpression
+
+Subject: values
+Subject Type: readonly number[]
+
+Transformations (3):
+  [0] kind: pipe
+      callee: toEffects
+      args: (constant)
+      outType: readonly Effect<string, never, never>[]
+  [1] kind: pipe
+      callee: Effect.all
+      args: (constant)
+      outType: Effect<string[], never, never>
+  [2] kind: pipe
+      callee: Effect.asVoid
+      args: (constant)
+      outType: Effect<void, never, never>
