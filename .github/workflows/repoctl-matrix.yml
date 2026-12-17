@@ -7,6 +7,12 @@ on:
         description: repoctl matrix name
         required: true
         type: string
+      runs-on:
+        # Release keeps the default: its jobs stay on GitHub-hosted runners for npm provenance.
+        description: Runner label of the matrix job
+        required: false
+        type: string
+        default: ubuntu-latest
     outputs:
       matrix:
         description: Generated JSON matrix
@@ -17,7 +23,7 @@ permissions: {}
 jobs:
   matrix:
     name: Generate ${{ inputs.name }} matrix
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     permissions:
       contents: read
