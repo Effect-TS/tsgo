@@ -1,7 +1,7 @@
-==== /.src/missedPipeableOpportunity_dataFirst.ts (9 flows) ====
+==== /.src/missedPipeableOpportunity_dataFirst.ts (19 flows) ====
 
 === Piping Flow ===
-Location: 9:25 - 9:66
+Location: 10:25 - 10:66
 Node: Option.map(Option.flatMap(option, f), g)
 Node Kind: KindCallExpression
 
@@ -19,7 +19,7 @@ Transformations (2):
       outType: Option<string>
 
 === Piping Flow ===
-Location: 12:21 - 12:62
+Location: 13:21 - 13:62
 Node: Option.map(Option.flatMap(f)(option), g)
 Node Kind: KindCallExpression
 
@@ -37,7 +37,7 @@ Transformations (2):
       outType: Option<string>
 
 === Piping Flow ===
-Location: 15:22 - 15:81
+Location: 16:22 - 16:81
 Node: Effect.asVoid(Effect.map(Effect.succeed(1), (n) => n + 1))
 Node Kind: KindCallExpression
 
@@ -59,7 +59,7 @@ Transformations (3):
       outType: Effect<void, never, never>
 
 === Piping Flow ===
-Location: 17:20 - 17:81
+Location: 18:20 - 18:81
 Node: Context.Service<Cache, { readonly size: number }>()("Cache")
 Node Kind: KindCallExpression
 
@@ -73,7 +73,7 @@ Transformations (1):
       outType: ServiceClass<Cache, "Cache", { readonly size: number; }>
 
 === Piping Flow ===
-Location: 21:24 - 21:68
+Location: 22:24 - 22:68
 Node: Layer.fresh(Layer.effect(Cache, makeCache))
 Node Kind: KindCallExpression
 
@@ -91,7 +91,7 @@ Transformations (2):
       outType: Layer<Cache, never, never>
 
 === Piping Flow ===
-Location: 25:28 - 25:77
+Location: 26:28 - 26:77
 Node: Layer.fresh(Layer.effect(cacheTag(), makeCache))
 Node Kind: KindCallExpression
 
@@ -109,7 +109,7 @@ Transformations (2):
       outType: Layer<Cache, never, never>
 
 === Piping Flow ===
-Location: 28:29 - 28:86
+Location: 29:29 - 29:86
 Node: Option.map(Option.flatMap<number, number>(option, f), g)
 Node Kind: KindCallExpression
 
@@ -127,7 +127,7 @@ Transformations (2):
       outType: Option<string>
 
 === Piping Flow ===
-Location: 32:21 - 32:87
+Location: 33:21 - 33:87
 Node: Array.reduce(Array.map(xs, (n) => n + 1), 0, (acc, n) => acc + n)
 Node Kind: KindCallExpression
 
@@ -145,7 +145,7 @@ Transformations (2):
       outType: number
 
 === Piping Flow ===
-Location: 37:26 - 37:75
+Location: 38:26 - 38:75
 Node: jsonOf(Option.map(Option.flatMap(option, f), g))
 Node Kind: KindCallExpression
 
@@ -165,3 +165,183 @@ Transformations (3):
       callee: jsonOf
       args: (constant)
       outType: Option<string>
+
+=== Piping Flow ===
+Location: 44:9 - 44:19
+Node: String(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string
+
+=== Piping Flow ===
+Location: 48:28 - 48:75
+Node: Option.map(Option.flatMap(option, f), makeG())
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [makeG()]
+      outType: Option<string>
+
+=== Piping Flow ===
+Location: 50:25 - 50:72
+Node: Option.map(Option.flatMap(option, f), current)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [current]
+      outType: Option<string>
+
+=== Piping Flow ===
+Location: 52:31 - 52:120
+Node: Option.match(Option.flatMap(option, f), { onNone() { return "none" }, onSome: current })
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone() { return "none" }, onSome: current }]
+      outType: string
+
+=== Piping Flow ===
+Location: 54:28 - 54:75
+Node: Option.map(Option.flatMap(option, makeF()), g)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [makeF()]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [g]
+      outType: Option<string>
+
+=== Piping Flow ===
+Location: 56:29 - 56:77
+Node: Option.map(Option.flatMap(option, f), declared)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [declared]
+      outType: Option<string>
+
+=== Piping Flow ===
+Location: 57:29 - 57:77
+Node: Option.map(Option.flatMap(option, f), identity)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [identity]
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 58:33 - 58:87
+Node: Option.orElse(Option.flatMap(option, f), Option.none)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.orElse
+      args: [Option.none]
+      outType: Option<number>
+
+=== Piping Flow ===
+Location: 59:27 - 59:104
+Node: Option.match(Option.flatMap(option, f), { onNone: () => "none", onSome: g })
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => "none", onSome: g }]
+      outType: string
+
+=== Piping Flow ===
+Location: 61:31 - 61:107
+Node: Option.map(Option.map(Option.flatMap(option, f), makeG()), (s) => s.length)
+Node Kind: KindCallExpression
+
+Subject: option
+Subject Type: Option<number>
+
+Transformations (3):
+  [0] kind: dataFirst
+      callee: Option.flatMap
+      args: [f]
+      outType: Option<number>
+  [1] kind: dataFirst
+      callee: Option.map
+      args: [makeG()]
+      outType: Option<string>
+  [2] kind: dataFirst
+      callee: Option.map
+      args: [(s) => s.length]
+      outType: Option<number>

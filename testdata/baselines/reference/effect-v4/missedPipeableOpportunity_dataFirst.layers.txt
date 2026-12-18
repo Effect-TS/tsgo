@@ -10,7 +10,7 @@ flowchart TD
 
 --- nested ---
 flowchart TB
-  subgraph 0 ["`Layer.effect(Cache, makeCache)<br/><small>_ln 21 col 36_</small>`"]
+  subgraph 0 ["`Layer.effect(Cache, makeCache)<br/><small>_ln 22 col 36_</small>`"]
     subgraph 0_wrap[" "]
       subgraph 0_provides [Provides]
         0_provides_0["Cache"]
@@ -21,7 +21,7 @@ flowchart TB
     style 0_wrap stroke:none
   end
   style 0 fill:transparent
-  subgraph 1 ["`dataLast<br/><small>_ln 21 col 13_</small>`"]
+  subgraph 1 ["`dataLast<br/><small>_ln 22 col 13_</small>`"]
     subgraph 1_wrap[" "]
       subgraph 1_provides [Provides]
         1_provides_0["Cache"]
@@ -40,7 +40,7 @@ flowchart TD
 
 --- quickinfo ---
 /**
- * - Cache provided at ln 21 col 36 by `Layer.effect(Cache, makeCache)`
+ * - Cache provided at ln 22 col 36 by `Layer.effect(Cache, makeCache)`
  */
 
 === dataLastCall ===
@@ -53,7 +53,7 @@ flowchart TD
 
 --- nested ---
 flowchart TB
-  subgraph 1 ["`Layer.effect(cacheTag(), makeCache)<br/><small>_ln 25 col 40_</small>`"]
+  subgraph 1 ["`Layer.effect(cacheTag(), makeCache)<br/><small>_ln 26 col 40_</small>`"]
     subgraph 1_wrap[" "]
       subgraph 1_provides [Provides]
         1_provides_0["Cache"]
@@ -64,7 +64,7 @@ flowchart TB
     style 1_wrap stroke:none
   end
   style 1 fill:transparent
-  subgraph 2 ["`dataLastCall<br/><small>_ln 25 col 13_</small>`"]
+  subgraph 2 ["`dataLastCall<br/><small>_ln 26 col 13_</small>`"]
     subgraph 2_wrap[" "]
       subgraph 2_provides [Provides]
         2_provides_0["Cache"]
@@ -83,5 +83,5 @@ flowchart TD
 
 --- quickinfo ---
 /**
- * - Cache provided at ln 25 col 40 by `Layer.effect(cacheTag(), makeCache)`
+ * - Cache provided at ln 26 col 40 by `Layer.effect(cacheTag(), makeCache)`
  */

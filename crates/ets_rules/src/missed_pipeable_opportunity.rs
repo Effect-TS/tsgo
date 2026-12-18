@@ -3,8 +3,8 @@ use std::sync::LazyLock;
 use ets_etscore::{ResolvedEffectPluginOptions, Severity};
 use ets_rule::{Context, Rule};
 use ets_shim::P;
-use ets_shim::ast::{Diagnostic, Kind, Node, SourceFile};
-use ets_shim::checker::{SignatureKind, TypeFlags};
+use ets_shim::ast::{Diagnostic, Kind, Node, NodeFlags, SourceFile, Symbol, SymbolFlags};
+use ets_shim::checker::{Checker, SignatureKind, TypeFlags};
 use ets_shim::core::TextRange;
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_typeparser::{PipingFlow, PipingFlowTransformation, TransformationKind, TypeParser};
@@ -132,7 +132,7 @@ pub(crate) struct SafelyPipeableRun {
     pub(crate) call_count: i64,
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns 4a63fbc5ba2c856f
+// go: internal/rules/missed_pipeable_opportunity.go:114 safelyPipeableRuns ba46f0c693b613a9
 // Rust: Go's checker argument is the parser's checker (`tp.checker()`).
 pub(crate) fn safely_pipeable_runs(
     tp: &mut TypeParser<'_>,
@@ -152,7 +152,12 @@ pub(crate) fn safely_pipeable_runs(
             i -= 1;
             continue;
         }
-        let next = runs[i as usize + 1];
+        let mut next = runs[i as usize + 1];
+        if next.length > 0
+            && data_first_arguments_change_when_piped(tp, flow.transformations().at(i + 1))
+        {
+            next = SafelyPipeableRun::default();
+        }
         runs[i as usize] =
             SafelyPipeableRun { length: next.length + 1, call_count: next.call_count };
         if is_nested_call_transformation(t.kind()) {
@@ -163,7 +168,7 @@ pub(crate) fn safely_pipeable_runs(
     runs
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:134 losesArrayElementInference 4f0b6eb2a36ebeb2
+// go: internal/rules/missed_pipeable_opportunity.go:138 losesArrayElementInference 4f0b6eb2a36ebeb2
 pub(crate) fn loses_array_element_inference(
     tp: &mut TypeParser<'_>,
     step: &PipingFlowTransformation,
@@ -178,7 +183,7 @@ pub(crate) fn loses_array_element_inference(
         })
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:154 isNestedCallTransformation a15ed9ee7deb7233
+// go: internal/rules/missed_pipeable_opportunity.go:158 isNestedCallTransformation a15ed9ee7deb7233
 // isNestedCallTransformation reports whether a step of kind is a call not
 // already in a pipe: a unary or curried call, `f(x)` or `Effect.map(f)(x)`, or
 // a dual applied to its data first or last, `Effect.map(x, f)` or
@@ -190,7 +195,7 @@ pub(crate) fn is_nested_call_transformation(kind: TransformationKind) -> bool {
     )
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:169 dualCallChangesWhenPiped c3fdce0c2e9a38a4
+// go: internal/rules/missed_pipeable_opportunity.go:173 dualCallChangesWhenPiped c3fdce0c2e9a38a4
 // dualCallChangesWhenPiped reports whether the dataFirst or dataLast step at
 // index would mean something else in a pipe. The pipe form drops explicit type
 // arguments, as in `Option.flatMap<A, B>(self, f)`, which the data-first and
@@ -219,7 +224,118 @@ pub(crate) fn dual_call_changes_when_piped(flow: &PipingFlow, index: i64) -> boo
     false
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:191 isSideEffectFree 935771b54f0339f8
+// go: internal/rules/missed_pipeable_opportunity.go:198 dataFirstArgumentsChangeWhenPiped ec8642f5089c8f9b
+// dataFirstArgumentsChangeWhenPiped reports whether the dataFirst step t could
+// get other arguments when it follows another step in a pipe. In
+// `B(A(x, a), b)`, b is evaluated after A runs, but in `x.pipe(A(a), B(b))`
+// it is evaluated before, so b() or a variable that A's callback reassigns
+// would change. Such a step can only start a pipe, where its arguments keep
+// their order.
+// Rust: Go's checker argument is the parser's checker (`tp.checker()`).
+pub(crate) fn data_first_arguments_change_when_piped(
+    tp: &mut TypeParser<'_>,
+    t: &PipingFlowTransformation,
+) -> bool {
+    if t.kind() != TransformationKind::DataFirst {
+        return false;
+    }
+    for (_, &arg) in t.args().all() {
+        if !has_fixed_value(tp, arg) {
+            return true;
+        }
+    }
+    false
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:214 hasFixedValue 57591de87db5f1b6
+// hasFixedValue reports whether evaluating node runs no code of the program
+// and gives the same value whenever it runs: a literal, a function expression,
+// a name the program cannot reassign or the member of a namespace with such a
+// name, or an object literal of these.
+// Rust: Go's checker argument is the parser's checker (`tp.checker()`).
+pub(crate) fn has_fixed_value(tp: &mut TypeParser<'_>, node: P<Node>) -> bool {
+    let node = ets_shim::ast::skip_parentheses(node);
+    match node.kind() {
+        Kind::StringLiteral
+        | Kind::NumericLiteral
+        | Kind::BigIntLiteral
+        | Kind::NoSubstitutionTemplateLiteral
+        | Kind::TrueKeyword
+        | Kind::FalseKeyword
+        | Kind::NullKeyword
+        | Kind::ArrowFunction
+        | Kind::FunctionExpression => true,
+        Kind::Identifier => {
+            let symbol = tp.get_symbol_at_location(node);
+            is_fixed_binding(tp.checker(), symbol)
+        }
+        Kind::PropertyAccessExpression => {
+            let access = node.as_property_access_expression();
+            if node.flags().intersects(NodeFlags::OptionalChain)
+                || !ets_shim::ast::is_entity_name_expression(access.expression())
+            {
+                return false;
+            }
+            let symbol = tp.get_symbol_at_location(access.expression());
+            let namespace = resolve_aliased_symbol(tp.checker(), symbol);
+            if !namespace.is_some_and(|namespace| {
+                namespace
+                    .flags()
+                    .intersects(SymbolFlags::ValueModule | SymbolFlags::NamespaceModule)
+            }) {
+                return false;
+            }
+            let member = tp.get_symbol_at_location(access.name());
+            is_fixed_binding(tp.checker(), member)
+        }
+        Kind::ObjectLiteralExpression => {
+            for &property in node.as_object_literal_expression().properties().nodes() {
+                if property.name().is_some_and(|name| name.kind() == Kind::ComputedPropertyName) {
+                    return false;
+                }
+                match property.kind() {
+                    Kind::PropertyAssignment => {
+                        if !property
+                            .initializer()
+                            .is_some_and(|initializer| has_fixed_value(tp, initializer))
+                        {
+                            return false;
+                        }
+                    }
+                    Kind::ShorthandPropertyAssignment => {
+                        let symbol =
+                            tp.checker().get_shorthand_assignment_value_symbol(Some(property));
+                        if !is_fixed_binding(tp.checker(), symbol) {
+                            return false;
+                        }
+                    }
+                    Kind::MethodDeclaration => {}
+                    _ => return false,
+                }
+            }
+            true
+        }
+        _ => false,
+    }
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:256 isFixedBinding dfaad8fba27bfa65
+// isFixedBinding reports whether symbol, after following imports, is a
+// binding TypeScript does not let the program reassign: a const, a function,
+// a class, an enum or a namespace.
+pub(crate) fn is_fixed_binding(c: &mut Checker, symbol: Option<P<Symbol>>) -> bool {
+    let Some(symbol) = resolve_aliased_symbol(c, symbol) else {
+        return false;
+    };
+    if symbol.flags().intersects(
+        SymbolFlags::Function | SymbolFlags::Class | SymbolFlags::Enum | SymbolFlags::ValueModule,
+    ) {
+        return true;
+    }
+    c.is_constant_variable(symbol)
+}
+
+// go: internal/rules/missed_pipeable_opportunity.go:270 isSideEffectFree 935771b54f0339f8
 // isSideEffectFree reports whether evaluating node runs no code of the
 // program: a name, a property access on one (getters aside), a literal or a
 // function expression.
@@ -243,7 +359,7 @@ pub(crate) fn is_side_effect_free(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:208 transformationCall 9e8f9210a3f16925
+// go: internal/rules/missed_pipeable_opportunity.go:287 transformationCall 9e8f9210a3f16925
 // transformationCall returns the call expression of the step at index when
 // its input is one of the call's arguments: a call, dataFirst, dataLast or
 // callWithOptionals step. The flow API does not expose a step's call
@@ -258,7 +374,7 @@ pub(crate) fn transformation_call(flow: &PipingFlow, index: i64) -> Option<P<Nod
     Some(call)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:227 isOverloadedPointFreeCall 8872732f7ccbd37e
+// go: internal/rules/missed_pipeable_opportunity.go:306 isOverloadedPointFreeCall 8872732f7ccbd37e
 // isOverloadedPointFreeCall reports whether t is a call with no arguments of
 // its own to a callee with several call signatures, as in `jsonOf(schema)`.
 // The direct call picks the overload that fits its argument, but the pipe form
@@ -281,7 +397,7 @@ pub(crate) fn is_overloaded_point_free_call(
     tp.checker().get_signatures_of_type(callee_type, SignatureKind::Call).len() > 1
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:238 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
+// go: internal/rules/missed_pipeable_opportunity.go:317 pipeAcceptsStepsAtIndex 1fee96dddcfa3863
 // pipeAcceptsStepsAtIndex checks if the type at a given index in a flow has a
 // pipe that takes stepCount function arguments (see PipeAcceptsFunctions).
 // Index 0 = subject, index > 0 = transformations[index - 1].outType
@@ -308,7 +424,7 @@ pub(crate) fn pipe_accepts_steps_at_index(
     tp.pipe_accepts_functions(out_type, step_count)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:262 transformationNarrowsInput 75b81ef6ef23d101
+// go: internal/rules/missed_pipeable_opportunity.go:341 transformationNarrowsInput 75b81ef6ef23d101
 // transformationNarrowsInput reports whether the step at index is a call to
 // a type predicate or assertion function on a narrowable reference, as in
 // `assert(Result.isFailure(result))`. TypeScript narrows only on that direct
@@ -334,7 +450,7 @@ pub(crate) fn transformation_narrows_input(
     tp.checker().get_type_predicate_of_signature_exported(signature).is_some()
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:277 isNarrowableReference 411bb879a6ac5f3a
+// go: internal/rules/missed_pipeable_opportunity.go:356 isNarrowableReference 411bb879a6ac5f3a
 // isNarrowableReference mirrors the binder's isNarrowableReference: the
 // expressions that control flow analysis can narrow.
 pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
@@ -360,7 +476,7 @@ pub(crate) fn is_narrowable_reference(node: P<Node>) -> bool {
     }
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:300 reportableTransformationCount 9db8b89b91246414
+// go: internal/rules/missed_pipeable_opportunity.go:379 reportableTransformationCount 9db8b89b91246414
 // reportableTransformationCount returns how many leading transformations of
 // the flow may be reported, and the expression they produce. Flows whose
 // output is callable are not reported; when that output comes after a
@@ -398,7 +514,7 @@ pub(crate) fn reportable_transformation_count(
     (0, None)
 }
 
-// go: internal/rules/missed_pipeable_opportunity.go:324 trimmedNodeText fbfa3a4a1c8bc526
+// go: internal/rules/missed_pipeable_opportunity.go:403 trimmedNodeText fbfa3a4a1c8bc526
 // trimmedNodeText extracts the source text of a node, trimmed of leading trivia.
 pub(crate) fn trimmed_node_text(sf: Option<P<SourceFile>>, node: Option<P<Node>>) -> String {
     let (Some(node), Some(sf)) = (node, sf) else {
