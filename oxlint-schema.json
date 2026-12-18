@@ -2652,6 +2652,9 @@
         "effecttsgo/on-exit-failure-to-on-error": {
           "$ref": "#/definitions/RuleNoConfig"
         },
+        "effecttsgo/option-match-to-combinator": {
+          "$ref": "#/definitions/RuleNoConfig"
+        },
         "effecttsgo/option-match-to-from-option": {
           "$ref": "#/definitions/RuleNoConfig"
         },

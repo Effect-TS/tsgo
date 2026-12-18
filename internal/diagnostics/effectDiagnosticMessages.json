@@ -487,6 +487,10 @@
         "category": "Suggestion",
         "code": 377118
     },
+    "`{0}` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)": {
+        "category": "Suggestion",
+        "code": 377241
+    },
     "`Effect.acquireDisposable` expresses this disposable resource acquisition more directly than `Effect.acquireRelease` with a manual disposal finalizer. effect(acquireReleaseDisposable)": {
         "category": "Suggestion",
         "code": 377119

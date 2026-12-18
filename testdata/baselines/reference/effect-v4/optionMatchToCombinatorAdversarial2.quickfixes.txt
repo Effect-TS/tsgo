@@ -1,0 +1,77 @@
+=== Quick Fix Inventory ===
+
+[D1] (11:33-11:45) TS377241: `Option.getOrNull` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+  Fix 0: "Disable optionMatchToCombinator for this line"
+  Fix 1: "Disable optionMatchToCombinator for entire file"
+  Fix 2: "Replace with Option.getOrNull"
+
+[D2] (20:3-20:15) TS377241: `Option.getOrUndefined` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+  Fix 0: "Disable optionMatchToCombinator for this line"
+  Fix 1: "Disable optionMatchToCombinator for entire file"
+  Fix 2: "Replace with Option.getOrUndefined"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable optionMatchToCombinator for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable optionMatchToCombinator for entire file" ===
+skipped by default
+
+=== [D1] Fix 2: "Replace with Option.getOrNull" ===
+
+--- file:///.src/optionMatchToCombinatorAdversarial2.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics optionMatchToCombinator:suggestion
+import { Option, pipe } from "effect"
+
+declare const optUnknown: Option.Option<unknown>
+
+// MUST TRIGGER (Option.getOrNull): data-first. The `unknown` element type comes from the
+// subject Option, not from a curried call that could not infer it. The match is
+// `unknown` and so is Option.getOrNull(optUnknown), so the fix keeps the type.
+// Fix: Option.getOrNull(optUnknown)
+export const unknownDataFirst = Option.getOrNull(optUnknown)
+
+// MUST TRIGGER (Option.getOrUndefined): function pipe step on an Option<unknown>.
+// Fix: pipe(optUnknown, Option.getOrUndefined)
+export const unknownPipe = pipe(
+  optUnknown,
+  Option.match({
+    onNone: () => undefined,
+    onSome: (x) => x
+  })
+)
+
+
+=== [D2] Fix 0: "Disable optionMatchToCombinator for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable optionMatchToCombinator for entire file" ===
+skipped by default
+
+=== [D2] Fix 2: "Replace with Option.getOrUndefined" ===
+
+--- file:///.src/optionMatchToCombinatorAdversarial2.ts ---
+// @effect-diagnostics *:off
+// @effect-diagnostics optionMatchToCombinator:suggestion
+import { Option, pipe } from "effect"
+
+declare const optUnknown: Option.Option<unknown>
+
+// MUST TRIGGER (Option.getOrNull): data-first. The `unknown` element type comes from the
+// subject Option, not from a curried call that could not infer it. The match is
+// `unknown` and so is Option.getOrNull(optUnknown), so the fix keeps the type.
+// Fix: Option.getOrNull(optUnknown)
+export const unknownDataFirst = Option.match(optUnknown, {
+  onNone: () => null,
+  onSome: (x) => x
+})
+
+// MUST TRIGGER (Option.getOrUndefined): function pipe step on an Option<unknown>.
+// Fix: pipe(optUnknown, Option.getOrUndefined)
+export const unknownPipe = pipe(
+  optUnknown,
+  Option.getOrUndefined
+)
+

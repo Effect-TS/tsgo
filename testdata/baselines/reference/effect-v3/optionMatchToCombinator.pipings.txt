@@ -1,0 +1,393 @@
+==== /.src/optionMatchToCombinator.ts (28 flows) ====
+
+=== Piping Flow ===
+Location: 14:29 - 17:3
+Node: Option.match(opt, {\n  onNone: () => null,\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => null,\n  onSome: (x) => x\n}]
+      outType: number | null
+
+=== Piping Flow ===
+Location: 21:28 - 26:2
+Node: opt.pipe(\n  Option.match({\n    onNone: constNull,\n    onSome: identity\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: constNull,\n    onSome: identity\n  }]
+      outType: number | null
+
+=== Piping Flow ===
+Location: 30:27 - 33:8
+Node: Option.match({\n  onNone: Function.constNull,\n  onSome: Function.identity\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: Function.constNull,\n  onSome: Function.identity\n}]
+      outType: number | null
+
+=== Piping Flow ===
+Location: 37:37 - 43:2
+Node: pipe(\n  opt,\n  Option.match({\n    onNone: () => undefined,\n    onSome: (x) => x\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{\n    onNone: () => undefined,\n    onSome: (x) => x\n  }]
+      outType: number | undefined
+
+=== Piping Flow ===
+Location: 47:32 - 50:3
+Node: O.match(opt, {\n  onNone: Function.constUndefined,\n  onSome: Function.identity\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: O.match
+      args: [{\n  onNone: Function.constUndefined,\n  onSome: Function.identity\n}]
+      outType: number | undefined
+
+=== Piping Flow ===
+Location: 54:32 - 57:8
+Node: Option.match({\n  onNone: constUndefined,\n  onSome: identity\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: constUndefined,\n  onSome: identity\n}]
+      outType: number | undefined
+
+=== Piping Flow ===
+Location: 61:30 - 64:3
+Node: Option.match(opt, {\n  onNone: () => [],\n  onSome: (x) => [x]\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => [],\n  onSome: (x) => [x]\n}]
+      outType: number[] | never[]
+
+=== Piping Flow ===
+Location: 68:29 - 73:2
+Node: opt.pipe(\n  Option.match({\n    onNone: () => [],\n    onSome: (x) => [x]\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: () => [],\n    onSome: (x) => [x]\n  }]
+      outType: number[] | never[]
+
+=== Piping Flow ===
+Location: 77:29 - 80:3
+Node: Option.match(opt, {\n  onNone: () => fallback(),\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => fallback(),\n  onSome: (x) => x\n}]
+      outType: string | number
+
+=== Piping Flow ===
+Location: 84:28 - 89:2
+Node: opt.pipe(\n  Option.match({\n    onNone: fallback,\n    onSome: Function.identity\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: fallback,\n    onSome: Function.identity\n  }]
+      outType: string | number
+
+=== Piping Flow ===
+Location: 93:31 - 96:3
+Node: Option.match(opt, {\n  onNone: (): null | string => null,\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: (): null | string => null,\n  onSome: (x) => x\n}]
+      outType: string | number | null
+
+=== Piping Flow ===
+Location: 100:29 - 103:3
+Node: Option.match(opt, {\n  onNone: constVoid,\n  onSome: identity\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: constVoid,\n  onSome: identity\n}]
+      outType: void | number
+
+=== Piping Flow ===
+Location: 107:34 - 110:3
+Node: Option.match(opt, {\n  onNone: () => void sideEffect(),\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => void sideEffect(),\n  onSome: (x) => x\n}]
+      outType: number | undefined
+
+=== Piping Flow ===
+Location: 115:34 - 118:3
+Node: Option.match(optUnknown, {\n  onNone: () => null,\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: optUnknown
+Subject Type: Option<unknown>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => null,\n  onSome: (x) => x\n}]
+      outType: unknown
+
+=== Piping Flow ===
+Location: 122:47 - 127:2
+Node: opt.pipe(\n  Option.match({\n    onNone: () => [],\n    onSome: (x) => [x]\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: () => [],\n    onSome: (x) => [x]\n  }]
+      outType: [] | [number]
+
+=== Piping Flow ===
+Location: 131:54 - 136:2
+Node: opt.pipe(\n  Option.match({\n    onNone: () => "a",\n    onSome: (x) => x\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: () => "a",\n    onSome: (x) => x\n  }]
+      outType: number | "a"
+
+=== Piping Flow ===
+Location: 139:37 - 142:3
+Node: Option.match<number, number | string>(opt, {\n  onNone: () => 0,\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => 0,\n  onSome: (x) => x\n}]
+      outType: string | number
+
+=== Piping Flow ===
+Location: 145:31 - 148:3
+Node: Option.match(opt, {\n  onNone: () => null,\n  onSome: (x) => x + 1\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => null,\n  onSome: (x) => x + 1\n}]
+      outType: number | null
+
+=== Piping Flow ===
+Location: 151:35 - 154:3
+Node: Option.match(opt, {\n  onNone: () => 0,\n  onSome: (x): number | string => x\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => 0,\n  onSome: (x): number | string => x\n}]
+      outType: string | number
+
+=== Piping Flow ===
+Location: 157:36 - 160:3
+Node: Option.match(maybeUndefined, {\n  onNone: () => 0,\n  onSome: (x = 1) => x\n})
+Node Kind: KindCallExpression
+
+Subject: maybeUndefined
+Subject Type: Option<number | undefined>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => 0,\n  onSome: (x = 1) => x\n}]
+      outType: number
+
+=== Piping Flow ===
+Location: 163:38 - 166:8
+Node: Option.match({\n  onNone: () => null,\n  onSome: (x) => x\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: () => null,\n  onSome: (x) => x\n}]
+      outType: unknown
+
+=== Piping Flow ===
+Location: 169:29 - 172:3
+Node: Option.match(opt, {\n  onNone: () => [] as const,\n  onSome: (x) => [x] as const\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => [] as const,\n  onSome: (x) => [x] as const\n}]
+      outType: readonly [] | readonly [number]
+
+=== Piping Flow ===
+Location: 176:36 - 176:115
+Node: Option.match(opt, { ...makeDefaults(), onNone: () => null, onSome: (x) => x })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ ...makeDefaults(), onNone: () => null, onSome: (x) => x }]
+      outType: number | null
+
+=== Piping Flow ===
+Location: 179:29 - 182:3
+Node: Option.match(opt, {\n  onNone: () => Effect.fail("missing"),\n  onSome: Effect.succeed\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => Effect.fail("missing"),\n  onSome: Effect.succeed\n}]
+      outType: Effect<number, never, never> | Effect<never, string, never>
+
+=== Piping Flow ===
+Location: 180:16 - 180:39
+Node: Effect.fail("missing")
+Node Kind: KindCallExpression
+
+Subject: "missing"
+Subject Type: "missing"
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.fail
+      args: (constant)
+      outType: Effect<never, string, never>
+
+=== Piping Flow ===
+Location: 185:32 - 185:54
+Node: Option.getOrNull(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.getOrNull
+      args: (constant)
+      outType: number | null
+
+=== Piping Flow ===
+Location: 186:32 - 186:69
+Node: opt.pipe(Option.getOrElse(fallback))
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.getOrElse
+      args: [fallback]
+      outType: string | number
+
+=== Piping Flow ===
+Location: 187:30 - 187:50
+Node: Option.toArray(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.toArray
+      args: (constant)
+      outType: number[]

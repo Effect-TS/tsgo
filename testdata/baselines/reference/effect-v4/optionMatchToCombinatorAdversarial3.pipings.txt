@@ -1,0 +1,69 @@
+==== /.src/optionMatchToCombinatorAdversarial3.ts (4 flows) ====
+
+=== Piping Flow ===
+Location: 13:31 - 17:2
+Node: pipe(\n  opt,\n  Option.match({ onNone: () => "a", onSome: (x) => x }),\n  (v: "a" | number) => v\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{ onNone: () => "a", onSome: (x) => x }]
+      outType: number | "a"
+  [1] kind: pipe
+      callee: (v: "a" | number) => v
+      args: (constant)
+      outType: number | "a"
+
+=== Piping Flow ===
+Location: 21:29 - 25:2
+Node: pipe(\n  optTuple,\n  Option.match({ onNone: () => [], onSome: (x) => x }),\n  (t: [] | [number]) => t\n)
+Node Kind: KindCallExpression
+
+Subject: optTuple
+Subject Type: Option<[number]>
+
+Transformations (2):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{ onNone: () => [], onSome: (x) => x }]
+      outType: [] | [number]
+  [1] kind: pipe
+      callee: (t: [] | [number]) => t
+      args: (constant)
+      outType: [] | [number]
+
+=== Piping Flow ===
+Location: 28:37 - 31:2
+Node: optTuple.pipe(\n  Option.match({ onNone: () => [], onSome: (x) => x }),\n  (t: [] | [number]) => t\n)
+Node Kind: KindCallExpression
+
+Subject: optTuple
+Subject Type: Option<[number]>
+
+Transformations (2):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{ onNone: () => [], onSome: (x) => x }]
+      outType: [] | [number]
+  [1] kind: pipeable
+      callee: (t: [] | [number]) => t
+      args: (constant)
+      outType: [] | [number]
+
+=== Piping Flow ===
+Location: 36:36 - 39:2
+Node: pipe<Option.Option<[number]>, [] | [number]>(\n  optTuple,\n  Option.match({ onNone: () => [], onSome: (x) => x })\n)
+Node Kind: KindCallExpression
+
+Subject: optTuple
+Subject Type: Option<[number]>
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{ onNone: () => [], onSome: (x) => x }]
+      outType: [] | [number]

@@ -1,0 +1,19 @@
+==== /.src/optionMatchToCombinator_preview.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 6:40 - 10:5
+Node: Option.match(findNickname(id), {\n    onNone: () => null,\n    onSome: (name) => name\n  })
+Node Kind: KindCallExpression
+
+Subject: id
+Subject Type: string
+
+Transformations (2):
+  [0] kind: call
+      callee: findNickname
+      args: (constant)
+      outType: Option<string>
+  [1] kind: dataFirst
+      callee: Option.match
+      args: [{\n    onNone: () => null,\n    onSome: (name) => name\n  }]
+      outType: string | null
