@@ -2901,6 +2901,11 @@
           "default": "suggestion",
           "description": "Suggests Effect.onError when an Effect.onExit callback only acts on failure"
         },
+        "optionMatchBooleanToPredicate": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Suggests Option.isSome, Option.isNone or Option.exists when Option.match folds an Option to booleans"
+        },
         "optionMatchToCombinator": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "suggestion",

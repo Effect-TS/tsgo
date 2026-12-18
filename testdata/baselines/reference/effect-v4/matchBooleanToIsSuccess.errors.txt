@@ -19,9 +19,10 @@ Effect version: 4.2.1
 /.src/matchBooleanToIsSuccess.ts(121,3): suggestion TS377173: `Effect.isSuccess` expresses this check more directly than `Effect.match` folding to complementary boolean literals. effect(matchBooleanToIsSuccess)
 /.src/matchBooleanToIsSuccess.ts(202,28): suggestion TS377173: `Effect.isSuccess` expresses this check more directly than `Effect.match` folding to complementary boolean literals. effect(matchBooleanToIsSuccess)
 /.src/matchBooleanToIsSuccess.ts(212,36): suggestion TS377173: `Effect.isSuccess` expresses this check more directly than `Effect.match` folding to complementary boolean literals. effect(matchBooleanToIsSuccess)
+/.src/matchBooleanToIsSuccess.ts(255,48): suggestion TS377246: `Option.isSome` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)
 
 
-==== /.src/matchBooleanToIsSuccess.ts (18 errors) ====
+==== /.src/matchBooleanToIsSuccess.ts (19 errors) ====
     import * as Fx from "effect/Effect"
     import { match as matchNamed } from "effect/Effect"
     import { Effect, Exit, Option, pipe } from "effect"
@@ -313,6 +314,8 @@ Effect version: 4.2.1
     
     // MUST NOT TRIGGER: Option.match and Exit.match are different modules
     export const optionMatch = Option.some(1).pipe(Option.match({
+                                                   ~~~~~~~~~~~~
+!!! suggestion TS377246: `Option.isSome` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)
       onNone: () => false,
       onSome: () => true
     }))

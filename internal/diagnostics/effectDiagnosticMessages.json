@@ -491,6 +491,10 @@
         "category": "Suggestion",
         "code": 377241
     },
+    "`{0}` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)": {
+        "category": "Suggestion",
+        "code": 377246
+    },
     "`Effect.acquireDisposable` expresses this disposable resource acquisition more directly than `Effect.acquireRelease` with a manual disposal finalizer. effect(acquireReleaseDisposable)": {
         "category": "Suggestion",
         "code": 377119
