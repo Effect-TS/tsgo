@@ -28,7 +28,7 @@ jobs:
           - name: linux-arm64
             runner: namespace-profile-linux-arm-default
           - name: darwin-arm64
-            runner: namespace-profile-macos-default
+            runner: macos-latest
 
     steps:
       - name: Checkout
