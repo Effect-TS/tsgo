@@ -5,16 +5,16 @@
       "latest": "7.0.2",
       "rc": "7.1.1-rc",
       "beta": "7.1.0-beta",
-      "next": "7.2.0-dev.20261214.1"
+      "next": "7.2.0-dev.20261215.1"
     },
     "oxlint": {
-      "latest": "1.97.0"
+      "latest": "1.98.0"
     },
     "oxlint-tsgolint": {
       "latest": "7.0.2009"
     },
     "tsrs": {
-      "latest": "7.1.0-rc.4"
+      "latest": "7.1.0-rc.5"
     }
   },
   "components": {
@@ -31,8 +31,8 @@
         "gitHead": "75280642094620aaa7fa01077be1f456d0178655",
         "provider": "typescript"
       },
-      "7.2.0-dev.20261214.1": {
-        "gitHead": "9cb19ed126c7a88004cb64ef52b2ecbf26f56b42",
+      "7.2.0-dev.20261215.1": {
+        "gitHead": "5b5c3cf247c8da59b67ab5c97e5265fa2990fe45",
         "provider": "typescript"
       }
     },
@@ -50,6 +50,9 @@
       },
       "1.97.0": {
         "gitHead": "574b02ecbd6084c438b4b07d73afa7cae43c514c"
+      },
+      "1.98.0": {
+        "gitHead": "0c45df6e8cde88bdeaef432ace6b00620420135a"
       }
     },
     "tsrs": {
@@ -67,8 +70,8 @@
           "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
         }
       },
-      "7.1.0-rc.4": {
-        "gitHead": "64069089a91403a21f5e40e246a00acb9f03ef57",
+      "7.1.0-rc.5": {
+        "gitHead": "d21941b72c79618cb334bf415e1ea96dcbde72e4",
         "typescript": {
           "version": "7.1.1-rc",
           "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
@@ -86,18 +89,18 @@
       }
     },
     {
-      "name": "oxlint@1.97.0",
-      "description": "Oxlint 1.97.0 compatibility runtime",
+      "name": "oxlint@1.98.0",
+      "description": "Oxlint 1.98.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.97.0",
+        "oxlint": "1.98.0",
         "oxlint-tsgolint": "7.0.2009"
       }
     },
     {
-      "name": "oxlint@1.96.0",
-      "description": "Oxlint 1.96.0 compatibility runtime",
+      "name": "oxlint@1.97.0",
+      "description": "Oxlint 1.97.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.96.0",
+        "oxlint": "1.97.0",
         "oxlint-tsgolint": "7.0.2009"
       }
     },
