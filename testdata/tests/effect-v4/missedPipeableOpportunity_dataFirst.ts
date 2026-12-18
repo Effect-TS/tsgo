@@ -13,6 +13,7 @@
 // @filename: missedPipeableOpportunity_dataFirst.ts
 // @effect-diagnostics missedPipeableOpportunity:warning
 import { Array, Context, Effect, Layer, Option } from "effect"
+import { identity } from "effect/Function"
 
 declare const option: Option.Option<number>
 declare const f: (n: number) => Option.Option<number>
@@ -48,3 +49,26 @@ declare function jsonOf<A>(value: Option.Option<A>): Option.Option<A>
 declare function jsonOf(options: { readonly space: number }): Option.Option<unknown>
 // should trigger only on the run before the overloaded call, which is not piped point-free
 export const overloaded = jsonOf(Option.map(Option.flatMap(option, f), g))
+
+declare function makeF(): typeof f
+declare function makeG(): typeof g
+declare let current: typeof g
+function declared(n: number): string {
+  return String(n)
+}
+
+// should not trigger: piping would call makeG() before Option.flatMap runs f
+export const laterFactory = Option.map(Option.flatMap(option, f), makeG())
+// should not trigger: f could reassign current before Option.map reads it
+export const laterRead = Option.map(Option.flatMap(option, f), current)
+// should not trigger: an object literal reading current
+export const laterObjectRead = Option.match(Option.flatMap(option, f), { onNone() { return "none" }, onSome: current })
+// should trigger: the first step's arguments keep their order in the pipe
+export const firstFactory = Option.map(Option.flatMap(option, makeF()), g)
+// should trigger: a function declaration, an import, a module member and an object of fixed values cannot change
+export const laterDeclared = Option.map(Option.flatMap(option, f), declared)
+export const laterImported = Option.map(Option.flatMap(option, f), identity)
+export const laterModuleMember = Option.orElse(Option.flatMap(option, f), Option.none)
+export const laterObject = Option.match(Option.flatMap(option, f), { onNone: () => "none", onSome: g })
+// should trigger only from the step taking makeG(), which starts the pipe
+export const cutAfterFactory = Option.map(Option.map(Option.flatMap(option, f), makeG()), (s) => s.length)

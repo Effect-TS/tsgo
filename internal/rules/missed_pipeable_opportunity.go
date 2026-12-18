@@ -121,7 +121,11 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 			(runs[i+1].length > 0 && losesArrayElementInference(tp, t)) {
 			continue
 		}
-		runs[i] = safelyPipeableRun{length: runs[i+1].length + 1, callCount: runs[i+1].callCount}
+		next := runs[i+1]
+		if next.length > 0 && dataFirstArgumentsChangeWhenPiped(tp, c, flow.Transformations().At(i+1)) {
+			next = safelyPipeableRun{}
+		}
+		runs[i] = safelyPipeableRun{length: next.length + 1, callCount: next.callCount}
 		if isNestedCallTransformation(t.Kind()) {
 			runs[i].callCount++
 		}
@@ -183,6 +187,81 @@ func dualCallChangesWhenPiped(flow *typeparser.PipingFlow, index int) bool {
 		}
 	}
 	return false
+}
+
+// dataFirstArgumentsChangeWhenPiped reports whether the dataFirst step t could
+// get other arguments when it follows another step in a pipe. In
+// `B(A(x, a), b)`, b is evaluated after A runs, but in `x.pipe(A(a), B(b))`
+// it is evaluated before, so b() or a variable that A's callback reassigns
+// would change. Such a step can only start a pipe, where its arguments keep
+// their order.
+func dataFirstArgumentsChangeWhenPiped(tp *typeparser.TypeParser, c *checker.Checker, t typeparser.PipingFlowTransformation) bool {
+	if t.Kind() != typeparser.TransformationKindDataFirst {
+		return false
+	}
+	for _, arg := range t.Args().All() {
+		if !hasFixedValue(tp, c, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasFixedValue reports whether evaluating node runs no code of the program
+// and gives the same value whenever it runs: a literal, a function expression,
+// a name the program cannot reassign or the member of a namespace with such a
+// name, or an object literal of these.
+func hasFixedValue(tp *typeparser.TypeParser, c *checker.Checker, node *ast.Node) bool {
+	node = ast.SkipParentheses(node)
+	switch node.Kind {
+	case ast.KindStringLiteral, ast.KindNumericLiteral, ast.KindBigIntLiteral, ast.KindNoSubstitutionTemplateLiteral,
+		ast.KindTrueKeyword, ast.KindFalseKeyword, ast.KindNullKeyword, ast.KindArrowFunction, ast.KindFunctionExpression:
+		return true
+	case ast.KindIdentifier:
+		return isFixedBinding(c, tp.GetSymbolAtLocation(node))
+	case ast.KindPropertyAccessExpression:
+		if node.Flags&ast.NodeFlagsOptionalChain != 0 || !ast.IsEntityNameExpression(node.Expression()) {
+			return false
+		}
+		namespace := resolveAliasedSymbol(c, tp.GetSymbolAtLocation(node.Expression()))
+		return namespace != nil && ast.TSGetSymbolFlags(namespace)&(ast.SymbolFlagsValueModule|ast.SymbolFlagsNamespaceModule) != 0 &&
+			isFixedBinding(c, tp.GetSymbolAtLocation(node.Name()))
+	case ast.KindObjectLiteralExpression:
+		for _, property := range node.AsObjectLiteralExpression().Properties.Nodes {
+			if property.Name() != nil && ast.IsComputedPropertyName(property.Name()) {
+				return false
+			}
+			switch property.Kind {
+			case ast.KindPropertyAssignment:
+				if !hasFixedValue(tp, c, property.Initializer()) {
+					return false
+				}
+			case ast.KindShorthandPropertyAssignment:
+				if !isFixedBinding(c, c.GetShorthandAssignmentValueSymbol(property)) {
+					return false
+				}
+			case ast.KindMethodDeclaration:
+			default:
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// isFixedBinding reports whether symbol, after following imports, is a
+// binding TypeScript does not let the program reassign: a const, a function,
+// a class, an enum or a namespace.
+func isFixedBinding(c *checker.Checker, symbol *ast.Symbol) bool {
+	symbol = resolveAliasedSymbol(c, symbol)
+	if symbol == nil {
+		return false
+	}
+	if ast.TSGetSymbolFlags(symbol)&(ast.SymbolFlagsFunction|ast.SymbolFlagsClass|ast.SymbolFlagsEnum|ast.SymbolFlagsValueModule) != 0 {
+		return true
+	}
+	return checker.Checker_isConstantVariable(c, symbol)
 }
 
 // isSideEffectFree reports whether evaluating node runs no code of the
