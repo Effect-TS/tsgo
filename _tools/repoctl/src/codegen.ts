@@ -117,7 +117,7 @@ func newEffectRule(name string, effectName string) rule.Rule {
 \t\t\t\t\tReport: func(diagnostic etsoxlintrunner.ReportedDiagnostic) {
 \t\t\t\t\t\tlabeledRanges := make([]rule.RuleLabeledRange, 0, len(diagnostic.RelatedInformation))
 \t\t\t\t\t\tfor _, related := range diagnostic.RelatedInformation {
-\t\t\t\t\t\t\tif related.FileName == ctx.SourceFile.FileName() {
+\t\t\t\t\t\t\tif related.FileName == string(ctx.SourceFile.FileName()) {
 \t\t\t\t\t\t\t\tlabeledRanges = append(labeledRanges, rule.RuleLabeledRange{
 \t\t\t\t\t\t\t\t\tLabel: related.Description,
 \t\t\t\t\t\t\t\t\tRange: related.Range,
