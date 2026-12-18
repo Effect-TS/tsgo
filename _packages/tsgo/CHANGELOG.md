@@ -1,5 +1,22 @@
 # @effect/tsgo
 
+## 0.78.2
+
+### Patch Changes
+
+- da546c8: Fix a crash (nil pointer dereference) in the `allOfMapToForEach` rule when a data-last `Effect.all` in a pipe follows a bare function reference step, such as `Record.fromEntries`. Shapes like this one are now skipped without a diagnostic:
+  
+  ```ts
+  pipe(
+    names,
+    Array.map((name) => [name, Effect.succeed(name.length)] as const),
+    Record.fromEntries,
+    Effect.all
+  )
+  ```
+- 2ba462e: CI: run the remaining CI jobs on namespace.so runners. Light jobs (matrix generation, the perf report and comment) use `namespace-profile-linux-small`, the perf measurements and the Oxlint verification `namespace-profile-linux-default`, and the Go test jobs (Validate, Update Upstreams) `namespace-profile-default` (4x16). Validate Nix runs on `namespace-profile-linux-default` (Linux amd64), `namespace-profile-linux-arm-default` (Linux arm64) and `namespace-profile-macos-default` (macOS arm64). The release workflow stays on GitHub-hosted runners, which npm provenance requires; the shared matrix workflow keeps `ubuntu-latest` unless a caller passes `runs-on`. The setup action caches the pnpm store with `nscloud-cache-action` only when the machine has a Namespace cache volume (`NSC_CACHE_PATH`), which raw `nscloud-*` labels and profiles without caching lack.
+- 9f702c4: Allow the proxy to use relocated Effect tsrs builds for type checking and linting. For example, set `EFFECT_TSGO_TSRS_DIR=/opt/tsrs` to load the selected build from `/opt/tsrs/<version>/tsrs` with its adjacent library files.
+
 ## 0.78.1
 
 ### Patch Changes
