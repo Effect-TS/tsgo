@@ -4,7 +4,7 @@ use ets_rule::Rule;
 
 use crate::*;
 
-// go: internal/rules/rules.go:10 All 429588aa91f008bf
+// go: internal/rules/rules.go:10 All d77ebc56161bb721
 // All is the list of all diagnostic rules.
 // Add new rules here explicitly - no init() magic.
 //
@@ -155,6 +155,7 @@ pub static ALL: LazyLock<Vec<Rule>> = LazyLock::new(|| {
         (*FLAT_MAP_CONDITIONAL_TO_FILTER_OR_FAIL).clone(),
         (*ON_EXIT_FAILURE_TO_ON_ERROR).clone(),
         (*OPTION_MATCH_TO_FROM_OPTION).clone(),
+        (*OPTION_MATCH_TO_COMBINATOR).clone(),
         (*RESULT_MATCH_TO_FROM_RESULT).clone(),
         (*SYNC_TO_SUCCEED).clone(),
         (*EFFECT_SLEEP_ZERO_TO_YIELD_NOW).clone(),

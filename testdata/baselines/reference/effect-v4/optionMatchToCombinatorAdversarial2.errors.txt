@@ -1,0 +1,37 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/optionMatchToCombinatorAdversarial2.ts(11,33): suggestion TS377241: `Option.getOrNull` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+/.src/optionMatchToCombinatorAdversarial2.ts(20,3): suggestion TS377241: `Option.getOrUndefined` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+
+
+==== /.src/optionMatchToCombinatorAdversarial2.ts (2 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics optionMatchToCombinator:suggestion
+    import { Option, pipe } from "effect"
+    
+    declare const optUnknown: Option.Option<unknown>
+    
+    // MUST TRIGGER (Option.getOrNull): data-first. The `unknown` element type comes from the
+    // subject Option, not from a curried call that could not infer it. The match is
+    // `unknown` and so is Option.getOrNull(optUnknown), so the fix keeps the type.
+    // Fix: Option.getOrNull(optUnknown)
+    export const unknownDataFirst = Option.match(optUnknown, {
+                                    ~~~~~~~~~~~~
+!!! suggestion TS377241: `Option.getOrNull` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+      onNone: () => null,
+      onSome: (x) => x
+    })
+    
+    // MUST TRIGGER (Option.getOrUndefined): function pipe step on an Option<unknown>.
+    // Fix: pipe(optUnknown, Option.getOrUndefined)
+    export const unknownPipe = pipe(
+      optUnknown,
+      Option.match({
+      ~~~~~~~~~~~~
+!!! suggestion TS377241: `Option.getOrUndefined` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)
+        onNone: () => undefined,
+        onSome: (x) => x
+      })
+    )
+    

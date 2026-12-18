@@ -1,0 +1,19 @@
+==== /.src/optionMatchToCombinatorAdversarial2.ts (1 flows) ====
+
+=== Piping Flow ===
+Location: 11:31 - 15:2
+Node: pipe(\n  opt,\n  Option.match({ onNone: () => "a", onSome: (x) => x }),\n  (v: "a" | number) => v\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<number>
+
+Transformations (2):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{ onNone: () => "a", onSome: (x) => x }]
+      outType: number | "a"
+  [1] kind: pipe
+      callee: (v: "a" | number) => v
+      args: (constant)
+      outType: number | "a"

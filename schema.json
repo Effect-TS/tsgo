@@ -2901,6 +2901,11 @@
           "default": "suggestion",
           "description": "Suggests Effect.onError when an Effect.onExit callback only acts on failure"
         },
+        "optionMatchToCombinator": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Suggests Option.getOrNull, Option.getOrUndefined, Option.getOrElse or Option.toArray when Option.match only unwraps the Option or converts it to an array"
+        },
         "optionMatchToFromOption": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "suggestion",

@@ -6,7 +6,7 @@ Every change to `_patches/oxlint/` is made here too; `repoctl check` fails when 
 here, and when no `components.oxlint` entry of `_packages/tsgo/upstream.json` has this gitHead (delete the folder
 with that Oxlint).
 
-The patches are the ones of the 1.96.0 folder (`_patches/oxlint-0601085d91bc88dc2427cac98de5947d074a9ca7/`), which
+The patches are the ones of the 1.96.0 folder (removed with Oxlint 1.96.0), which
 apply unchanged: `001-effect-plugin.patch` is the canonical file unchanged. `002-effect-tsgolint-path.patch` differs
 because Oxlint 1.96.0 removed `TsGoLintState::new`: the wrapper `effect_tsgo_find_tsgolint_executable` and the
 tsrs-mode helpers are added before `impl TsGoLintState`, and only `try_new` (the one remaining constructor) is switched

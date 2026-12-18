@@ -97,6 +97,7 @@
         "obsoleteMatchImport": "warning",
         "obsoleteSchemaImport": "warning",
         "onExitFailureToOnError": "suggestion",
+        "optionMatchToCombinator": "suggestion",
         "optionMatchToFromOption": "suggestion",
         "outdatedApi": "warning",
         "overriddenSchemaConstructor": "error",
@@ -204,6 +205,7 @@
         "obsoleteMatchImport": "error",
         "obsoleteSchemaImport": "error",
         "onExitFailureToOnError": "error",
+        "optionMatchToCombinator": "error",
         "optionMatchToFromOption": "error",
         "outdatedApi": "error",
         "overriddenSchemaConstructor": "error",
@@ -387,6 +389,7 @@
         "newSchemaClass": "warning",
         "noStaticLayerOnService": "warning",
         "onExitFailureToOnError": "warning",
+        "optionMatchToCombinator": "warning",
         "optionMatchToFromOption": "warning",
         "preferBarrelImport": "warning",
         "preferNamespaceImport": "warning",
@@ -3442,6 +3445,30 @@
             "start": 109,
             "end": 122,
             "text": "Effect.onError expresses this failure-only Effect.onExit callback more directly. effect(onExitFailureToOnError)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "optionMatchToCombinator",
+      "group": "style",
+      "description": "Suggests Option.getOrNull, Option.getOrUndefined, Option.getOrElse or Option.toArray when Option.match only unwraps the Option or converts it to an array",
+      "defaultSeverity": "suggestion",
+      "fixable": true,
+      "supportedEffect": [
+        "v3",
+        "v4"
+      ],
+      "codes": [
+        377241
+      ],
+      "preview": {
+        "sourceText": "import { Option } from \"effect\"\n\ndeclare const findNickname: (id: string) =\u003e Option.Option\u003cstring\u003e\n\nexport const nickname = (id: string) =\u003e\n  Option.match(findNickname(id), {\n    onNone: () =\u003e null,\n    onSome: (name) =\u003e name\n  })\n",
+        "diagnostics": [
+          {
+            "start": 142,
+            "end": 154,
+            "text": "`Option.getOrNull` expresses this `Option.match` more directly, since its handlers only unwrap the Option or convert it to an array. effect(optionMatchToCombinator)"
           }
         ]
       }

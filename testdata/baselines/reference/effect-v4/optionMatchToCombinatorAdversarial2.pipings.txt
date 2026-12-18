@@ -1,0 +1,29 @@
+==== /.src/optionMatchToCombinatorAdversarial2.ts (2 flows) ====
+
+=== Piping Flow ===
+Location: 11:32 - 14:3
+Node: Option.match(optUnknown, {\n  onNone: () => null,\n  onSome: (x) => x\n})
+Node Kind: KindCallExpression
+
+Subject: optUnknown
+Subject Type: Option<unknown>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => null,\n  onSome: (x) => x\n}]
+      outType: unknown
+
+=== Piping Flow ===
+Location: 18:27 - 24:2
+Node: pipe(\n  optUnknown,\n  Option.match({\n    onNone: () => undefined,\n    onSome: (x) => x\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: optUnknown
+Subject Type: Option<unknown>
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{\n    onNone: () => undefined,\n    onSome: (x) => x\n  }]
+      outType: unknown

@@ -151,6 +151,7 @@ var All = []rule.Rule{
 	FlatMapConditionalToFilterOrFail,
 	OnExitFailureToOnError,
 	OptionMatchToFromOption,
+	OptionMatchToCombinator,
 	ResultMatchToFromResult,
 	SyncToSucceed,
 	EffectSleepZeroToYieldNow,
