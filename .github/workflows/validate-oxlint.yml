@@ -21,6 +21,7 @@ jobs:
       contents: read
     with:
       name: oxlint-build
+      runs-on: namespace-profile-linux-small
 
   # Each Oxlint binding, tsgolint and tsrs version of _packages/tsgo/upstream.json, built once for linux-x64
   # (`repoctl matrix oxlint-build`; tsrs without the release's PGO and BOLT).
@@ -83,7 +84,7 @@ jobs:
     name: Verify the Oxlint integration
     needs: build
     if: github.repository_owner == 'Effect-TS'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     timeout-minutes: 30
     permissions:
       contents: read

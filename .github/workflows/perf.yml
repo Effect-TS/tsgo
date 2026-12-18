@@ -33,7 +33,7 @@ jobs:
       github.event.action != 'closed' && github.event.action != 'unlabeled' && !github.event.pull_request.draft
       && contains(github.event.pull_request.labels.*.name, 'perf')
       && (github.event.action != 'labeled' || github.event.label.name == 'perf')
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-small
     timeout-minutes: 10
     permissions:
       contents: read
@@ -114,7 +114,7 @@ jobs:
     needs: [matrix, build]
     # A failed build fails only its own channel's download below.
     if: always() && github.repository_owner == 'Effect-TS' && needs.matrix.result == 'success' && needs.build.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default
     timeout-minutes: 90
     permissions:
       contents: read
@@ -197,7 +197,7 @@ jobs:
     name: Perf report
     needs: [matrix, measure]
     if: always() && github.repository_owner == 'Effect-TS' && needs.matrix.result == 'success' && needs.measure.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-small
     timeout-minutes: 10
     permissions:
       contents: read

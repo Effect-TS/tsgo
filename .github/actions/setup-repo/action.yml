@@ -38,9 +38,15 @@ runs:
     - name: Setup pnpm
       uses: pnpm/action-setup@v6
 
-    # On namespace.so runners, cache the pnpm store on the runner's cache volume.
+    # On namespace.so runners with a cache volume, cache the pnpm store there. Machines without one (a raw
+    # nscloud-* label, a profile without caching) make the action fail, so it runs only when NSC_CACHE_PATH is set.
+    - name: Detect Namespace cache volume
+      id: nsc-cache
+      shell: bash
+      run: echo "available=$([ -n "${NSC_CACHE_PATH:-}" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
     - name: Configure pnpm cache
-      if: env.NSC_CONTAINER_REGISTRY != ''
+      if: steps.nsc-cache.outputs.available == 'true'
       uses: namespacelabs/nscloud-cache-action@c5f8dab7560444c4bf8dbc64f1b203431873c547 # v1.6.1
       with:
         cache: pnpm
