@@ -1,5 +1,26 @@
 # @effect/tsgo
 
+## 0.78.3
+
+### Patch Changes
+
+- 7fe30e7: CI: the macOS arm64 Validate Nix job stays on the GitHub-hosted `macos-latest` runner instead of `namespace-profile-macos-default`; the Linux Validate Nix jobs stay on their Namespace profiles.
+- 8ff568a: `missedPipeableOpportunity` no longer reports nested data-first calls when piping them would evaluate a later step's arguments before the earlier steps run. In `Chunk.filterMap(Chunk.filterMap(xs, record), add(seen))`, `add(seen)` runs after the first `filterMap` has called `record`, but `xs.pipe(Chunk.filterMap(record), Chunk.filterMap(add(seen)))` would call it before. Calls and `let` or `var` variables in a later data-first step now end the pipe before that step; literals, function expressions, constants, functions, classes, imports, namespace members and object literals of these still join it:
+  
+  ```ts
+  // still reported, fixed to option.pipe(Option.flatMap(f), Option.map(g))
+  Option.map(Option.flatMap(option, f), g)
+  
+  // not reported: makeG() would run before f
+  Option.map(Option.flatMap(option, f), makeG())
+  
+  // reported from the step taking makeG(), which starts the pipe
+  Option.map(Option.map(Option.flatMap(option, f), makeG()), (s) => s.length)
+  // fixed to Option.flatMap(option, f).pipe(Option.map(makeG()), Option.map((s) => s.length))
+  ```
+- a5af054: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261217.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/b7dbe4cb744bcc727f304952257b598c750c3970) commit `b7dbe4cb744bcc727f304952257b598c750c3970`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.1.2).
+- 04a95ab: `repoctl upstream update` keeps the two latest stable TypeScript minors: next to `typescript@latest` it also records the newest stable release of the previous minor line, without a tag. With `typescript@latest` at `7.1.2`, `_packages/tsgo/upstream.json` records both `7.0.2` and `7.1.2`, so both get built, packaged and tested.
+
 ## 0.78.2
 
 ### Patch Changes
