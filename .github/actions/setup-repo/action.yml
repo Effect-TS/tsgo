@@ -38,8 +38,8 @@ runs:
     - name: Setup pnpm
       uses: pnpm/action-setup@v6
 
-    # On namespace.so runners with a cache volume, cache the pnpm store there. The profiles have one; a raw
-    # nscloud-* machine label has none, and the action then fails, so it runs only when NSC_CACHE_PATH is set.
+    # On namespace.so runners with a cache volume, cache the pnpm store there. Machines without one (a raw
+    # nscloud-* label, a profile without caching) make the action fail, so it runs only when NSC_CACHE_PATH is set.
     - name: Detect Namespace cache volume
       id: nsc-cache
       shell: bash

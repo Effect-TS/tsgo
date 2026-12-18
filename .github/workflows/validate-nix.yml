@@ -26,9 +26,9 @@ jobs:
           - name: linux-x64
             runner: namespace-profile-linux-default
           - name: linux-arm64
-            runner: nscloud-ubuntu-24.04-arm64-4x8
+            runner: namespace-profile-linux-arm-default
           - name: darwin-arm64
-            runner: nscloud-macos-tahoe-arm64-6x14
+            runner: namespace-profile-macos-default
 
     steps:
       - name: Checkout
