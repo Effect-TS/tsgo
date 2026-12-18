@@ -11,6 +11,7 @@ import {
   decodeLatestNpmVersion,
   decodeRecentNpmVersions,
   decodeUpstream,
+  findPreviousStableTypeScriptVersion,
   findTypeScriptVersion,
   formatGitHubOutputs,
   formatOxlintConfigurationSchema,
@@ -336,6 +337,40 @@ test("retains the two newest stable npm versions through the latest tag", async(
   ], "1.10.0"), ["1.10.0", "1.9.0"])
   assert.deepEqual(await decode(["0.1.0"], "0.1.0"), ["0.1.0"])
   await assert.rejects(decode([], "1.0.0"), /No stable latest version found/)
+})
+
+test("keeps the newest stable release of the previous TypeScript minor next to latest", () => {
+  const versions = [
+    "6.0.2", "6.0.3", "7.0.0-beta", "7.0.1-rc", "7.0.2", "7.1.0-beta", "7.1.1-rc", "7.1.2",
+    "7.2.0-dev.20261217.1", "7.2.0"
+  ]
+  assert.equal(findPreviousStableTypeScriptVersion(versions, "7.1.2"), "7.0.2")
+  assert.equal(findPreviousStableTypeScriptVersion(versions, "7.0.2"), "6.0.3")
+  assert.equal(findPreviousStableTypeScriptVersion(["7.1.0", "7.1.2"], "7.1.2"), undefined)
+})
+
+test("records the previous stable TypeScript without a tag", () => {
+  const upstream = buildUpstream({
+    next: { npmVersion: "7.2.0-dev", gitHead: secondRevision, provider: "typescript" },
+    rc: { npmVersion: "7.1.1-rc", gitHead: secondRevision, provider: "typescript" },
+    beta: { npmVersion: "7.1.0-beta", gitHead: secondRevision, provider: "typescript" },
+    latest: { npmVersion: "7.1.2", gitHead: thirdRevision, provider: "typescript" },
+    previousLatest: { npmVersion: "7.0.2", gitHead: revision, provider: "typescript-go" },
+    oxlint: {
+      oxlint: { npmVersion: "1.98.0", gitHead: thirdRevision },
+      tsgolint: { npmVersion: "7.0.2009", gitHead: secondRevision },
+      ts: { npmVersion: "7.0.2", gitHead: revision, provider: "typescript-go" }
+    },
+    vitePlus: {
+      vitePlusVersion: "1.6.0",
+      oxlint: { npmVersion: "1.98.0", gitHead: thirdRevision },
+      tsgolint: { npmVersion: "7.0.2009", gitHead: secondRevision },
+      ts: { npmVersion: "7.0.2", gitHead: revision, provider: "typescript-go" }
+    }
+  })
+  assert.deepEqual(Object.keys(upstream.components.typescript), ["7.0.2", "7.1.0-beta", "7.1.1-rc", "7.1.2", "7.2.0-dev"])
+  assert.equal(upstream.tags.typescript.latest, "7.1.2")
+  assert.deepEqual(upstream.components.typescript["7.0.2"], { gitHead: revision, provider: "typescript-go" })
 })
 
 test("builds deterministic normalized metadata and deduplicates components", () => {

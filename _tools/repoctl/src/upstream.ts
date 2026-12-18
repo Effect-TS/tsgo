@@ -6,7 +6,7 @@ import * as Schema from "effect/Schema"
 import { appendFile, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { compare, maxSatisfying, rcompare, satisfies } from "semver"
+import { compare, major, maxSatisfying, minor, prerelease, rcompare, satisfies, valid } from "semver"
 import { runCommand, runCommandString } from "./process.ts"
 
 // tsrs: the Rust port's upstream (tsrs/), released as the patched `tsrs` binary per tsrs version.
@@ -534,6 +534,17 @@ export const decodeRecentNpmVersions = (output: string, packageName: string) =>
     }))
   )
 
+// The stable release kept next to `typescript@latest`: the newest stable version of the previous minor line, so the
+// two latest stable minors are recorded (latest 7.1.2 keeps 7.0.2). Prereleases and versions above latest are ignored.
+export const findPreviousStableTypeScriptVersion = (versions: Iterable<string>, latest: string) => {
+  const latestMinor = `${major(latest)}.${minor(latest)}`
+  return [...versions]
+    .filter((version) =>
+      valid(version) !== null && prerelease(version) === null && satisfies(version, `<${latest}`) &&
+      `${major(version)}.${minor(version)}` !== latestMinor)
+    .sort(rcompare)[0]
+}
+
 const fetchRecentNpmVersions = Effect.fnUntraced(function*(repositoryRoot: string, packageName: string) {
   const output = yield* runCommandString("npm", repositoryRoot, [
     "view", packageName, "versions", "dist-tags.latest", "--json"
@@ -576,6 +587,8 @@ interface BuildUpstreamOptions {
   readonly beta: TypeScriptMetadata
   readonly rc: TypeScriptMetadata
   readonly latest: TypeScriptMetadata
+  // The previous stable minor kept next to latest (findPreviousStableTypeScriptVersion); recorded without a tag.
+  readonly previousLatest?: TypeScriptMetadata
   readonly retainedRuntimes?: ReadonlyArray<ResolvedRuntime & { readonly name: string; readonly description: string }>
   readonly oxlint: ResolvedOxlintRuntime
   readonly vitePlus: ResolvedRuntime & { readonly vitePlusVersion: string }
@@ -590,7 +603,7 @@ const sortedRecord = <A>(entries: ReadonlyArray<readonly [string, A]>): Record<s
   Object.fromEntries([...entries].sort(([left], [right]) => Buffer.compare(Buffer.from(left), Buffer.from(right))))
 
 export const buildUpstream = ({
-  latest, rc, beta, next, oxlint, vitePlus, retainedRuntimes = [], tsrs
+  latest, previousLatest, rc, beta, next, oxlint, vitePlus, retainedRuntimes = [], tsrs
 }: BuildUpstreamOptions): typeof Upstream.Type => {
   const typescript = new Map<string, typeof TypeScriptComponent.Type>()
   const tsgolint = new Map<string, {
@@ -603,7 +616,8 @@ export const buildUpstream = ({
   )
 
   const runtimes: ReadonlyArray<ResolvedRuntime> = [...retainedRuntimes, oxlint, vitePlus]
-  for (const metadata of [latest, rc, beta, next, ...runtimes.flatMap((runtime) => runtime.ts ?? [])]) {
+  const typescriptReleases = [...(previousLatest === undefined ? [] : [previousLatest]), latest, rc, beta, next]
+  for (const metadata of [...typescriptReleases, ...runtimes.flatMap((runtime) => runtime.ts ?? [])]) {
     typescript.set(metadata.npmVersion, {
       gitHead: metadata.gitHead,
       provider: metadata.provider
@@ -1283,6 +1297,10 @@ export const updateUpstream = Effect.fnUntraced(function*(repositoryRoot: string
     typeof packument.versions !== "object" || packument.versions === null) {
     return yield* new UpstreamManifestError({ reason: "TypeScript npm metadata does not contain versions" })
   }
+  const previousLatestVersion = findPreviousStableTypeScriptVersion(Object.keys(packument.versions), latest.npmVersion)
+  const previousLatest = previousLatestVersion === undefined
+    ? undefined
+    : yield* fetchTypeScriptMetadata(repositoryRoot, `typescript@${previousLatestVersion}`)
   const selections: ReadonlyArray<RuntimeSelection & { readonly name: string; readonly description: string }> = [
     ...oxlintSelections.map((selection) => ({
       ...selection,
@@ -1347,7 +1365,7 @@ export const updateUpstream = Effect.fnUntraced(function*(repositoryRoot: string
       reason: `The oxlint@${oxlint.oxlint.npmVersion} configuration schema is invalid`
     })
   }
-  const updated = buildUpstream({ next, beta, rc, latest, oxlint, vitePlus, retainedRuntimes, tsrs })
+  const updated = buildUpstream({ next, beta, rc, latest, previousLatest, oxlint, vitePlus, retainedRuntimes, tsrs })
   const metadataChanged = JSON.stringify(updated) !== JSON.stringify(upstream)
   const schemaPath = path.join(repositoryRoot, "_tools", "tsconfig-base-schema.json")
   const currentSchema = yield* fs.readFileString(schemaPath).pipe(
