@@ -42,17 +42,17 @@
     "typescript-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797292867,
-        "narHash": "sha256-Lyy0D5Ywe+mhlUSmLHmrBS2tApDVWWusaHjZiX4wK80=",
+        "lastModified": 1797468169,
+        "narHash": "sha256-p2Y9VLSox8E/Pib3Q0WK0rbRvrt3QTBRytTRMj+K8pU=",
         "owner": "microsoft",
         "repo": "TypeScript",
-        "rev": "5b5c3cf247c8da59b67ab5c97e5265fa2990fe45",
+        "rev": "b7dbe4cb744bcc727f304952257b598c750c3970",
         "type": "github"
       },
       "original": {
         "owner": "microsoft",
         "repo": "TypeScript",
-        "rev": "5b5c3cf247c8da59b67ab5c97e5265fa2990fe45",
+        "rev": "b7dbe4cb744bcc727f304952257b598c750c3970",
         "type": "github"
       }
     }

@@ -79,7 +79,8 @@ const configureWorkspace = Effect.fnUntraced(function*(
 ) {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
-  yield* runCommand("go", repositoryRoot, ["work", "edit", "-use=./tsgolint"])
+  // `go work use` (unlike `go work edit -use`) raises the workspace go line to tsgolint's minimum.
+  yield* runCommand("go", repositoryRoot, ["work", "use", "./tsgolint"])
   const module = yield* parseJson<GoModEdit>(
     yield* runCommandString(
       "go",

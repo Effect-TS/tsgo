@@ -2,16 +2,16 @@
   "schemaVersion": 5,
   "tags": {
     "typescript": {
-      "latest": "7.0.2",
+      "latest": "7.1.2",
       "rc": "7.1.1-rc",
       "beta": "7.1.0-beta",
-      "next": "7.2.0-dev.20261215.1"
+      "next": "7.2.0-dev.20261217.1"
     },
     "oxlint": {
       "latest": "1.98.0"
     },
     "oxlint-tsgolint": {
-      "latest": "7.0.2009"
+      "latest": "7.1.2000"
     },
     "tsrs": {
       "latest": "7.1.0-rc.5"
@@ -31,23 +31,24 @@
         "gitHead": "75280642094620aaa7fa01077be1f456d0178655",
         "provider": "typescript"
       },
-      "7.2.0-dev.20261215.1": {
-        "gitHead": "5b5c3cf247c8da59b67ab5c97e5265fa2990fe45",
+      "7.1.2": {
+        "gitHead": "715a8bf8d11b6ffac48be74167ea8caefa09e7a7",
+        "provider": "typescript"
+      },
+      "7.2.0-dev.20261217.1": {
+        "gitHead": "b7dbe4cb744bcc727f304952257b598c750c3970",
         "provider": "typescript"
       }
     },
     "oxlint-tsgolint": {
-      "7.0.2009": {
-        "gitHead": "dd617d51d187882176a4e8cc7b9efdcd2a0d9e5e",
+      "7.1.2000": {
+        "gitHead": "545e1071bf41a1204741a4d0ebff9cf170c82a0d",
         "dependencies": {
-          "typescript": "7.0.2"
+          "typescript": "7.1.2"
         }
       }
     },
     "oxlint": {
-      "1.96.0": {
-        "gitHead": "0601085d91bc88dc2427cac98de5947d074a9ca7"
-      },
       "1.97.0": {
         "gitHead": "574b02ecbd6084c438b4b07d73afa7cae43c514c"
       },
@@ -56,20 +57,6 @@
       }
     },
     "tsrs": {
-      "7.1.0-beta.tsrs7": {
-        "gitHead": "01c2f95b5dae841cd39be5257d92fbb9d3b3562e",
-        "typescript": {
-          "version": "7.1.0-beta",
-          "gitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
-        }
-      },
-      "7.1.0-rc.1": {
-        "gitHead": "5132f4ea1fa84d7c40b3321047634847a26983d2",
-        "typescript": {
-          "version": "7.1.1-rc",
-          "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
-        }
-      },
       "7.1.0-rc.5": {
         "gitHead": "d21941b72c79618cb334bf415e1ea96dcbde72e4",
         "typescript": {
@@ -82,10 +69,10 @@
   "profiles": [
     {
       "name": "vite-plus",
-      "description": "Vite+ 1.10.0 compatibility runtime",
+      "description": "Vite+ 1.11.1 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.97.0",
-        "tsrs": "7.1.0-rc.1"
+        "oxlint": "1.98.0",
+        "tsrs": "7.1.0-rc.5"
       }
     },
     {
@@ -93,7 +80,7 @@
       "description": "Oxlint 1.98.0 compatibility runtime",
       "dependencies": {
         "oxlint": "1.98.0",
-        "oxlint-tsgolint": "7.0.2009"
+        "oxlint-tsgolint": "7.1.2000"
       }
     },
     {
@@ -101,23 +88,23 @@
       "description": "Oxlint 1.97.0 compatibility runtime",
       "dependencies": {
         "oxlint": "1.97.0",
-        "oxlint-tsgolint": "7.0.2009"
+        "oxlint-tsgolint": "7.1.2000"
       }
     },
     {
-      "name": "vite-plus@1.10.0",
-      "description": "Vite+ 1.10.0 compatibility runtime",
+      "name": "vite-plus@1.11.1",
+      "description": "Vite+ 1.11.1 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.97.0",
-        "tsrs": "7.1.0-rc.1"
+        "oxlint": "1.98.0",
+        "tsrs": "7.1.0-rc.5"
       }
     },
     {
-      "name": "vite-plus@1.9.0",
-      "description": "Vite+ 1.9.0 compatibility runtime",
+      "name": "vite-plus@1.11.0",
+      "description": "Vite+ 1.11.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.96.0",
-        "tsrs": "7.1.0-beta.tsrs7"
+        "oxlint": "1.98.0",
+        "tsrs": "7.1.0-rc.5"
       }
     }
   ]

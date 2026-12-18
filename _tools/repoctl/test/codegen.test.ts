@@ -21,7 +21,7 @@ test("generates sorted native tsgolint Effect rules", () => {
   assert.match(output, /etsoxlintrunner\.RunRuleAndReport/)
   assert.match(output, /Message: utils\.GetDiagnosticMessage/)
   assert.match(output, /Report: func\(diagnostic etsoxlintrunner\.ReportedDiagnostic\)/)
-  assert.match(output, /related\.FileName == ctx\.SourceFile\.FileName\(\)/)
+  assert.match(output, /related\.FileName == string\(ctx\.SourceFile\.FileName\(\)\)/)
   assert.match(output, /Range: related\.Range/)
   assert.match(output, /LabeledRanges: labeledRanges/)
   assert.match(output, /ctx\.ReportDiagnosticWithSuggestions/)
