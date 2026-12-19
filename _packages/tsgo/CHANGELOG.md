@@ -1,5 +1,61 @@
 # @effect/tsgo
 
+## 0.79.0
+
+### Minor Changes
+
+- b0c4170: Add the `optionMatchBooleanToPredicate` diagnostic in `style` (Effect v3 and v4, default severity suggestion). It reports `Option.match` calls that only fold an `Option` to booleans and suggests `Option.isSome` (`onNone: () => false`, `onSome: () => true`), `Option.isNone` (`onNone: () => true`, `onSome: () => false`) or `Option.exists` (`onNone: () => false` with a boolean predicate or refinement as `onSome`). `Function.constTrue` and `Function.constFalse` count as constant handlers.
+  
+  ```ts
+  Option.match(opt, { onNone: () => false, onSome: () => true }) // Option.isSome(opt)
+  opt.pipe(Option.match({ onNone: constFalse, onSome: isAdmin })) // opt.pipe(Option.exists(isAdmin))
+  Option.match({ onNone: () => false, onSome: (u: User) => u.active })(opt) // Option.exists(opt, (u: User) => u.active)
+  ```
+  
+  It works in every spelling: data-first, `pipe`, `.pipe` and curried. The curried `Option.exists(predicate)(opt)` does not type-check, so a curried step is fixed to the data-first `Option.exists(opt, predicate)`; that fix is offered only when `onSome` is an arrow function, a function expression, an identifier or a property access chain, since any other predicate expression would then be evaluated after the input. A named `import { match } from "effect/Option"` is reported without a fix.
+  
+  Unlike the `Option.match` fold, the suggested combinators return type predicates (`Option.exists` only with a refinement), so after the fix an inferred function return type and its `.d.ts` output narrow, as do the results of filters such as `Array.filter`.
+  
+  It skips `onNone: () => true` with a predicate (no single combinator expresses it), identical constants, `onSome` handlers that do not return a boolean, explicit type arguments, handler objects with anything besides the `onNone` and `onSome` properties, constant handlers with an annotation, assertion, `satisfies` or statements, predicates with a default or rest parameter or a parameter annotation other than the element type, curried arrow or function-expression predicates whose parameter is `unknown` or `any`, and identity `onSome` handlers, which `optionMatchToCombinator` reports as `Option.getOrElse`.
+- c6d1715: Add the `optionMatchToCombinator` diagnostic in `style` (Effect v3 and v4, default severity suggestion). It reports `Option.match` calls whose `onSome` handler returns the value unchanged and suggests the matching combinator: `Option.getOrNull` for `() => null`, `Option.getOrUndefined` for `() => undefined`, `Option.getOrElse` for any other fallback, and `Option.toArray` for `onNone: () => []` with `onSome: (x) => [x]`.
+  
+  ```ts
+  Option.match(opt, { onNone: () => null, onSome: (x) => x }) // Option.getOrNull(opt)
+  opt.pipe(Option.match({ onNone: fallback, onSome: identity })) // opt.pipe(Option.getOrElse(fallback))
+  ```
+  
+  It works in every spelling: data-first, `pipe`, `.pipe` and curried. It skips explicit type arguments, handler objects with anything besides the `onNone` and `onSome` properties (such as a spread), annotated, asserted or transforming handlers, curried arrow handlers whose inferred type is `unknown`, `Option.toArray` candidates whose array literals a tuple contextual type turns into tuples, and `Option.getOrElse` candidates whose result can be contextually typed: a contextual type on the result, a pipe step followed by later steps, or a pipe with explicit type arguments (the data-last `Option.getOrElse` does not see that type, so a literal, tuple or discriminated fallback could stop type-checking). The quick fix replaces the `Option.match` step with the combinator and keeps the module qualifier.
+
+### Patch Changes
+
+- 931b953: `missingPipeableSignature` no longer reports a call signature that another file declares, unless the rule treats the export as a local implementation: a variable or an inline default export whose expression is an arrow function, a function expression or a call of `dual`. Parentheses, `as`, `satisfies` and `!` around the expression or the `dual` callee are skipped. A signature that another file declares still takes part in the pairing of data-first and pipeable overloads.
+  
+  ```ts
+  import * as Schema from "effect/Schema"
+  import * as Html from "effect/ui/html/Html"
+  import type { Callable } from "./factory.js" // interface Callable { (first: string, second: number): string }
+  import { make } from "./factory.js" // declare const make: () => Callable
+  
+  // was reported with the component call signature that `effect/ui` declares, and is no longer reported
+  export const Hello = Html.component({
+    name: "Hello",
+    props: Schema.Struct({ name: Schema.String }),
+    model: Schema.Null,
+    message: Schema.Never
+  }).make({
+    init: () => null,
+    update: {},
+    view: (h) => h.p.children(h.props.name)
+  })
+  
+  // no longer reported: `factory.ts` declares the signature, and the initializer is another call
+  export const fromFactory = make()
+  
+  // still reported: the initializer is an arrow function
+  export const times: Callable = (first, second) => first.repeat(second)
+  ```
+- fac2c91: Update tsrs to [`tsrs@latest`](https://www.npmjs.com/package/tsrs/v/7.1.0) `7.1.0`, which ports TypeScript `7.1.2`. Refresh the tsconfig schema from JSON Schema Store.
+
 ## 0.78.3
 
 ### Patch Changes
