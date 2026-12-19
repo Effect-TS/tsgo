@@ -97,6 +97,7 @@
         "obsoleteMatchImport": "warning",
         "obsoleteSchemaImport": "warning",
         "onExitFailureToOnError": "suggestion",
+        "optionMatchBooleanToPredicate": "suggestion",
         "optionMatchToCombinator": "suggestion",
         "optionMatchToFromOption": "suggestion",
         "outdatedApi": "warning",
@@ -205,6 +206,7 @@
         "obsoleteMatchImport": "error",
         "obsoleteSchemaImport": "error",
         "onExitFailureToOnError": "error",
+        "optionMatchBooleanToPredicate": "error",
         "optionMatchToCombinator": "error",
         "optionMatchToFromOption": "error",
         "outdatedApi": "error",
@@ -389,6 +391,7 @@
         "newSchemaClass": "warning",
         "noStaticLayerOnService": "warning",
         "onExitFailureToOnError": "warning",
+        "optionMatchBooleanToPredicate": "warning",
         "optionMatchToCombinator": "warning",
         "optionMatchToFromOption": "warning",
         "preferBarrelImport": "warning",
@@ -3445,6 +3448,30 @@
             "start": 109,
             "end": 122,
             "text": "Effect.onError expresses this failure-only Effect.onExit callback more directly. effect(onExitFailureToOnError)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "optionMatchBooleanToPredicate",
+      "group": "style",
+      "description": "Suggests Option.isSome, Option.isNone or Option.exists when Option.match folds an Option to booleans",
+      "defaultSeverity": "suggestion",
+      "fixable": true,
+      "supportedEffect": [
+        "v3",
+        "v4"
+      ],
+      "codes": [
+        377246
+      ],
+      "preview": {
+        "sourceText": "import { Option } from \"effect\"\n\ndeclare const findNickname: (id: string) =\u003e Option.Option\u003cstring\u003e\n\nexport const hasNickname = (id: string) =\u003e\n  Option.match(findNickname(id), {\n    onNone: () =\u003e false,\n    onSome: () =\u003e true\n  })\n",
+        "diagnostics": [
+          {
+            "start": 145,
+            "end": 157,
+            "text": "`Option.isSome` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)"
           }
         ]
       }
