@@ -1,0 +1,193 @@
+=== Quick Fix Inventory ===
+
+[D1] (12:14-12:28) TS377101: Exported function `implementation` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D2] (6:1-6:69) TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D3] (6:1-9:2) TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D4] (12:14-12:22) TS377101: Exported function `fromDual` has no pipeable overload corresponding to its signature `(self: ReadonlyArray<string>, index: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D5] (14:14-14:23) TS377101: Exported function `annotated` has no pipeable overload corresponding to its signature `(self: ReadonlyArray<string>, index: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D6] (22:14-22:26) TS377101: Exported function `localGeneric` has no pipeable overload corresponding to its signature `(self: number, count: number) => number`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D7] (26:14-26:19) TS377101: Exported function `times` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D8] (28:14-28:19) TS377101: Exported function `named` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D9] (32:14-32:23) TS377101: Exported function `viaTypeof` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D10] (34:14-34:22) TS377101: Exported function `mismatch` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D11] (36:14-36:26) TS377101: Exported function `externalBody` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D12] (39:14-39:27) TS377101: Exported function `parenthesized` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D13] (41:14-41:22) TS377101: Exported function `asserted` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D14] (43:14-43:23) TS377101: Exported function `satisfied` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D15] (45:14-45:21) TS377101: Exported function `nonNull` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D16] (47:14-47:31) TS377101: Exported function `parenthesizedDual` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D17] (49:14-49:26) TS377101: Exported function `assertedDual` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D18] (51:14-51:33) TS377101: Exported function `parenthesizedCallee` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+[D19] (54:14-54:19) TS377101: Exported function `mixed` has no pipeable overload corresponding to its signature `(first: number, second: number) => number`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D2] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D3] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D4] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D5] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D6] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D6] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D7] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D7] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D8] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D8] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D9] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D9] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D10] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D10] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D11] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D11] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D12] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D12] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D13] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D13] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D14] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D14] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D15] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D15] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D16] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D16] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D17] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D17] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D18] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D18] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
+
+=== [D19] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D19] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default
