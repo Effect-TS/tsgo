@@ -152,6 +152,7 @@ var All = []rule.Rule{
 	OnExitFailureToOnError,
 	OptionMatchToFromOption,
 	OptionMatchToCombinator,
+	OptionMatchBooleanToPredicate,
 	ResultMatchToFromResult,
 	SyncToSucceed,
 	EffectSleepZeroToYieldNow,

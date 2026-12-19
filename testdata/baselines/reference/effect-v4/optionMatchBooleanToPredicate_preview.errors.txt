@@ -1,0 +1,21 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/optionMatchBooleanToPredicate_preview.ts(8,3): suggestion TS377246: `Option.isSome` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)
+
+
+==== /.src/optionMatchBooleanToPredicate_preview.ts (1 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics optionMatchBooleanToPredicate:suggestion
+    import { Option } from "effect"
+    
+    declare const findNickname: (id: string) => Option.Option<string>
+    
+    export const hasNickname = (id: string) =>
+      Option.match(findNickname(id), {
+      ~~~~~~~~~~~~
+!!! suggestion TS377246: `Option.isSome` expresses this check more directly than `Option.match` folding to booleans. effect(optionMatchBooleanToPredicate)
+        onNone: () => false,
+        onSome: () => true
+      })
+    
