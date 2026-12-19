@@ -91,7 +91,13 @@ export const selectVersion = (
       tags
     })
   }
-  if (installed !== undefined && versions.includes(installed)) return installed
+  if (installed !== undefined) {
+    if (versions.includes(installed)) return installed
+    yield* Effect.logWarning(
+      `Installed ${component} version ${installed} has no build in @effect/tsgo version ${pkgJson.version}; `
+        + `running ${tags.latest} instead. Supported versions: ${versions.join(", ")}.`
+    )
+  }
   return tags.latest!
 })
 
