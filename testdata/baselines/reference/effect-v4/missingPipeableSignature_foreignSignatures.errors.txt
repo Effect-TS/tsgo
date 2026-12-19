@@ -3,7 +3,6 @@ Effect version: 4.2.1
 
 /.src/defaultArrow.ts(6,1): warning TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 /.src/defaultDual.ts(6,1): warning TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
-/.src/defaultFactory.ts(6,1): warning TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 /.src/factory.ts(12,14): warning TS377101: Exported function `implementation` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 /.src/missingPipeableSignature_foreignSignatures.ts(12,14): warning TS377101: Exported function `fromDual` has no pipeable overload corresponding to its signature `(self: ReadonlyArray<string>, index: number) => string`. effect(missingPipeableSignature)
 /.src/missingPipeableSignature_foreignSignatures.ts(14,14): warning TS377101: Exported function `annotated` has no pipeable overload corresponding to its signature `(self: ReadonlyArray<string>, index: number) => string`. effect(missingPipeableSignature)
@@ -21,12 +20,6 @@ Effect version: 4.2.1
 /.src/missingPipeableSignature_foreignSignatures.ts(49,14): warning TS377101: Exported function `assertedDual` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 /.src/missingPipeableSignature_foreignSignatures.ts(51,14): warning TS377101: Exported function `parenthesizedCallee` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 /.src/missingPipeableSignature_foreignSignatures.ts(54,14): warning TS377101: Exported function `mixed` has no pipeable overload corresponding to its signature `(first: number, second: number) => number`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(54,14): warning TS377101: Exported function `mixed` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(70,14): warning TS377101: Exported function `Hello` has no pipeable overload corresponding to its signature `<Msg, RF = never, const SC extends object = never>(h: import("effect/ui/View", { with: { "resolution-mode": "import" } }).HelperBase<Msg, unknown>, options: { readonly key?: string | undefined; readonly onEmit?: ((events: never) => NoInfer<Msg> | undefined) | undefined; readonly onFailure?: ... | undefined; } & ... & ... & ...) => import("effect/ui/View", { with: { "resolution-mode": "import" } }).Child<...>`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(81,14): warning TS377101: Exported function `fromFactory` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(83,14): warning TS377101: Exported function `annotatedForeign` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(85,14): warning TS377101: Exported function `wrappedFactory` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
-/.src/missingPipeableSignature_foreignSignatures.ts(87,14): warning TS377101: Exported function `reexported` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
 
 
 ==== /.src/factory.ts (1 errors) ====
@@ -74,18 +67,16 @@ Effect version: 4.2.1
 !!! warning TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
 
-==== /.src/defaultFactory.ts (1 errors) ====
+==== /.src/defaultFactory.ts (0 errors) ====
     // @effect-diagnostics *:off
     // @effect-diagnostics missingPipeableSignature:warning
     import { make } from "./factory.js"
     
     // Not reported: the default export is the result of a factory.
     export default make()
-    ~~~~~~~~~~~~~~~~~~~~~
-!!! warning TS377101: Exported function `default` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
 
-==== /.src/missingPipeableSignature_foreignSignatures.ts (22 errors) ====
+==== /.src/missingPipeableSignature_foreignSignatures.ts (16 errors) ====
     // @effect-diagnostics *:off
     // @effect-diagnostics missingPipeableSignature:warning
     import { dual } from "effect/Function"
@@ -172,8 +163,6 @@ Effect version: 4.2.1
     export const mixed: Callable & { (first: number, second: number): number } = null as any
                  ~~~~~
 !!! warning TS377101: Exported function `mixed` has no pipeable overload corresponding to its signature `(first: number, second: number) => number`. effect(missingPipeableSignature)
-                 ~~~~~
-!!! warning TS377101: Exported function `mixed` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
     // Not reported: the data-first signature has a pipeable overload, and one of the two is imported.
     export const paired: Callable & { (second: number): (first: string) => string } = null as any
@@ -190,8 +179,6 @@ Effect version: 4.2.1
     
     // Not reported: another file declares the call signature, and the initializer is none of the expressions above.
     export const Hello = Html.component({
-                 ~~~~~
-!!! warning TS377101: Exported function `Hello` has no pipeable overload corresponding to its signature `<Msg, RF = never, const SC extends object = never>(h: import("effect/ui/View", { with: { "resolution-mode": "import" } }).HelperBase<Msg, unknown>, options: { readonly key?: string | undefined; readonly onEmit?: ((events: never) => NoInfer<Msg> | undefined) | undefined; readonly onFailure?: ... | undefined; } & ... & ... & ...) => import("effect/ui/View", { with: { "resolution-mode": "import" } }).Child<...>`. effect(missingPipeableSignature)
       name: "Hello",
       props: Schema.Struct({ name: Schema.String }),
       model: Schema.Null,
@@ -203,18 +190,10 @@ Effect version: 4.2.1
     })
     
     export const fromFactory = make()
-                 ~~~~~~~~~~~
-!!! warning TS377101: Exported function `fromFactory` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
     export const annotatedForeign: Callable = make()
-                 ~~~~~~~~~~~~~~~~
-!!! warning TS377101: Exported function `annotatedForeign` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
     export const wrappedFactory = (make() as Callable)!
-                 ~~~~~~~~~~~~~~
-!!! warning TS377101: Exported function `wrappedFactory` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
     export const reexported = implementation
-                 ~~~~~~~~~~
-!!! warning TS377101: Exported function `reexported` has no pipeable overload corresponding to its signature `(first: string, second: number) => string`. effect(missingPipeableSignature)
     
