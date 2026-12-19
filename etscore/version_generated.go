@@ -2,4 +2,4 @@
 
 package etscore
 
-const EffectVersion = "0.78.3"
+const EffectVersion = "0.79.0"
