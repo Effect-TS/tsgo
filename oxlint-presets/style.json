@@ -53,6 +53,7 @@
     "effecttsgo/new-schema-class": "warn",
     "effecttsgo/no-static-layer-on-service": "warn",
     "effecttsgo/on-exit-failure-to-on-error": "warn",
+    "effecttsgo/option-match-boolean-to-predicate": "warn",
     "effecttsgo/option-match-to-combinator": "warn",
     "effecttsgo/option-match-to-from-option": "warn",
     "effecttsgo/prefer-barrel-import": "warn",

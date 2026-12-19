@@ -45,6 +45,7 @@ var All = []fixable.Fixable{
 	PromiseAllInEffectFix,
 	OptionMatchToFromOptionFix,
 	OptionMatchToCombinatorFix,
+	OptionMatchBooleanToPredicateFix,
 	ResultMatchToFromResultFix,
 	SyncToSucceedFix,
 	EffectSleepZeroToYieldNowFix,

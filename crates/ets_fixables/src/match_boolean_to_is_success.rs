@@ -122,7 +122,7 @@ fn match_boolean_callee_qualifier(
 // accesses on identifiers, or nil for any other expression.
 //
 // Rust: Go's nil `ModuleReference` is `None`.
-fn identifier_path(node: P<Node>) -> Option<ModuleReference> {
+pub(crate) fn identifier_path(node: P<Node>) -> Option<ModuleReference> {
     if ast::is_identifier(node) {
         return Some(ModuleReference(vec![node.text().to_string()]));
     } else if ast::is_property_access_expression(node)

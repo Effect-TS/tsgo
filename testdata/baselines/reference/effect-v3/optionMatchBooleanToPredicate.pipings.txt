@@ -1,0 +1,477 @@
+==== /.src/optionMatchBooleanToPredicate.ts (34 flows) ====
+
+=== Piping Flow ===
+Location: 32:23 - 32:86
+Node: Option.match(opt, { onNone: () => false, onSome: () => true })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: () => true }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 36:31 - 41:2
+Node: opt.pipe(\n  Option.match({\n    onNone: Function.constFalse,\n    onSome: Function.constTrue\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: Function.constFalse,\n    onSome: Function.constTrue\n  }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 45:35 - 51:2
+Node: pipe(\n  opt,\n  Option.match({\n    onNone: () => false,\n    onSome: (_) => true\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{\n    onNone: () => false,\n    onSome: (_) => true\n  }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 55:30 - 58:8
+Node: Option.match({\n  onNone: constFalse,\n  onSome: constTrue\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: constFalse,\n  onSome: constTrue\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 62:30 - 62:88
+Node: O.match(opt, { onNone: () => false, onSome: () => true })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: O.match
+      args: [{ onNone: () => false, onSome: () => true }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 70:27 - 70:90
+Node: Option.match(opt, { onNone: () => true, onSome: () => false })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => true, onSome: () => false }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 74:35 - 79:2
+Node: opt.pipe(\n  Option.match({\n    onNone: constTrue,\n    onSome: constFalse\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: constTrue,\n    onSome: constFalse\n  }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 83:34 - 86:8
+Node: Option.match({\n  onNone: () => true,\n  onSome: (_) => false\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: () => true,\n  onSome: (_) => false\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 94:29 - 94:97
+Node: Option.match(opt, { onNone: () => false, onSome: (u) => u.active })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: (u) => u.active }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 98:24 - 98:84
+Node: Option.match(opt, { onNone: () => false, onSome: isAdmin })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: isAdmin }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 102:32 - 107:2
+Node: opt.pipe(\n  Option.match({\n    onNone: () => false,\n    onSome: (u) => u.role === "admin"\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.match
+      args: [{\n    onNone: () => false,\n    onSome: (u) => u.role === "admin"\n  }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 111:37 - 117:2
+Node: pipe(\n  opt,\n  Option.match({\n    onNone: Function.constFalse,\n    onSome: isActive\n  })\n)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipe
+      callee: Option.match
+      args: [{\n    onNone: Function.constFalse,\n    onSome: isActive\n  }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 122:36 - 125:8
+Node: Option.match({\n  onNone: () => false,\n  onSome: (u: User) => u.active\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: (u: User) => u.active\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 129:31 - 132:8
+Node: Option.match({\n  onNone: () => false,\n  onSome: isAdmin\n})(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: isAdmin\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 136:27 - 138:3
+Node: Effect.fn("checkActive")(function*(o: Option.Option<User>) {\n  return Option.match(o, { onNone: () => false, onSome: (u) => u.active })\n})
+Node Kind: KindCallExpression
+
+Subject: function*(o: Option.Option<User>) {\n  return Option.match(o, { onNone: () => false, onSome: (u) => u.active })\n}
+Subject Type: (o: Option<User>) => Generator<never, boolean, never>
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.fn("checkActive")
+      args: (constant)
+      outType: (o: Option<User>) => Effect<boolean, never, never>
+
+=== Piping Flow ===
+Location: 137:9 - 137:75
+Node: Option.match(o, { onNone: () => false, onSome: (u) => u.active })
+Node Kind: KindCallExpression
+
+Subject: o
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: (u) => u.active }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 145:28 - 145:95
+Node: Option.match(opt, { onNone: () => true, onSome: (u) => u.active })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => true, onSome: (u) => u.active }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 148:27 - 148:91
+Node: Option.match(opt, { onNone: () => false, onSome: () => false })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: () => false }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 151:26 - 151:92
+Node: Option.match(opt, { onNone: () => false, onSome: (u) => u.name })
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: (u) => u.name }]
+      outType: string | boolean
+
+=== Piping Flow ===
+Location: 154:28 - 157:3
+Node: Option.match(opt, {\n  onNone: () => false,\n  onSome: (u) => u.active || undefined\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: (u) => u.active || undefined\n}]
+      outType: boolean | undefined
+
+=== Piping Flow ===
+Location: 160:28 - 160:92
+Node: Option.match(optBool, { onNone: constFalse, onSome: identity })
+Node Kind: KindCallExpression
+
+Subject: optBool
+Subject Type: Option<boolean>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{ onNone: constFalse, onSome: identity }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 163:37 - 166:3
+Node: Option.match<User, boolean>(opt, {\n  onNone: () => false,\n  onSome: () => true\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: () => true\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 169:28 - 172:3
+Node: Option.match(opt, {\n  onNone: () => false as boolean,\n  onSome: () => true\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => false as boolean,\n  onSome: () => true\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 175:29 - 178:3
+Node: Option.match(opt, {\n  onNone: () => true,\n  onSome: (): boolean => false\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => true,\n  onSome: (): boolean => false\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 181:32 - 184:3
+Node: Option.match(adminOpt, {\n  onNone: () => false,\n  onSome: (u: User) => u.active\n})
+Node Kind: KindCallExpression
+
+Subject: adminOpt
+Subject Type: Option<Admin>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: (u: User) => u.active\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 190:34 - 190:115
+Node: Option.match({ onNone: () => false, onSome: (u) => typeof u === "object" })(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.match
+      args: [{ onNone: () => false, onSome: (u) => typeof u === "object" }]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 193:41 - 196:3
+Node: Option.match(maybeUser, {\n  onNone: () => false,\n  onSome: (u = fallbackUser) => u.active\n})
+Node Kind: KindCallExpression
+
+Subject: maybeUser
+Subject Type: Option<User | undefined>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => false,\n  onSome: (u = fallbackUser) => u.active\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 199:30 - 205:3
+Node: Option.match(opt, {\n  onNone: () => {\n    sideEffect()\n    return false\n  },\n  onSome: () => true\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => {\n    sideEffect()\n    return false\n  },\n  onSome: () => true\n}]
+      outType: boolean
+
+=== Piping Flow ===
+Location: 208:29 - 211:3
+Node: Option.match(opt, {\n  onNone: () => Effect.succeed(false),\n  onSome: () => Effect.succeed(true)\n})
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.match
+      args: [{\n  onNone: () => Effect.succeed(false),\n  onSome: () => Effect.succeed(true)\n}]
+      outType: Effect<boolean, never, never>
+
+=== Piping Flow ===
+Location: 209:16 - 209:38
+Node: Effect.succeed(false)
+Node Kind: KindCallExpression
+
+Subject: false
+Subject Type: false
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<boolean, never, never>
+
+=== Piping Flow ===
+Location: 210:16 - 210:37
+Node: Effect.succeed(true)
+Node Kind: KindCallExpression
+
+Subject: true
+Subject Type: true
+
+Transformations (1):
+  [0] kind: call
+      callee: Effect.succeed
+      args: (constant)
+      outType: Effect<boolean, never, never>
+
+=== Piping Flow ===
+Location: 214:29 - 214:48
+Node: Option.isSome(opt)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: call
+      callee: Option.isSome
+      args: (constant)
+      outType: boolean
+
+=== Piping Flow ===
+Location: 215:29 - 215:53
+Node: opt.pipe(Option.isNone)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: pipeable
+      callee: Option.isNone
+      args: (constant)
+      outType: boolean
+
+=== Piping Flow ===
+Location: 216:29 - 216:65
+Node: Option.exists(opt, (u) => u.active)
+Node Kind: KindCallExpression
+
+Subject: opt
+Subject Type: Option<User>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Option.exists
+      args: [(u) => u.active]
+      outType: boolean
