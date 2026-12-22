@@ -302,7 +302,7 @@ pub fn matches_pipeable_signature(
     matches_pipeable_signature_at_call(tp, data_first, candidate, subject_index, witness)
 }
 
-// go: internal/typeparser/data_first_signature.go:222 matchesPipeableSignatureByDeclaration 7f4cb4e618ed92dd
+// go: internal/typeparser/data_first_signature.go:222 matchesPipeableSignatureByDeclaration 969b1a127cc05e4a
 pub(crate) fn matches_pipeable_signature_by_declaration(
     tp: &mut TypeParser<'_>,
     data_first: P<Signature>,
@@ -321,10 +321,17 @@ pub(crate) fn matches_pipeable_signature_by_declaration(
     }
     argument_types_match_parameters(tp.checker, &argument_types, Some(candidate))
         && candidate_accepts_subject(tp.checker, Some(candidate), subject_type)
-        && pipeable_signature_shapes_match(tp, Some(data_first), Some(candidate), subject_index)
+        && (pipeable_signature_shapes_match(tp, Some(data_first), Some(candidate), subject_index)
+            || cached_pipeable_signature_comparison(
+                tp,
+                Some(data_first),
+                Some(candidate),
+                subject_index,
+                PipeableComparison::Instance,
+            ))
 }
 
-// go: internal/typeparser/data_first_signature.go:239 matchesPipeableSignatureAtCall 335abbd3829c0df1
+// go: internal/typeparser/data_first_signature.go:240 matchesPipeableSignatureAtCall 335abbd3829c0df1
 pub(crate) fn matches_pipeable_signature_at_call(
     tp: &mut TypeParser<'_>,
     data_first: P<Signature>,
@@ -338,7 +345,7 @@ pub(crate) fn matches_pipeable_signature_at_call(
             != PipeableShapeMatch::Mismatch
 }
 
-// go: internal/typeparser/data_first_signature.go:246 argumentTypesMatchParameters bf343d1c0a71879d
+// go: internal/typeparser/data_first_signature.go:247 argumentTypesMatchParameters bf343d1c0a71879d
 pub(crate) fn argument_types_match_parameters(
     c: &mut Checker,
     args: &[Option<P<Type>>],
@@ -373,7 +380,7 @@ pub(crate) fn argument_types_match_parameters(
     true
 }
 
-// go: internal/typeparser/data_first_signature.go:270 candidateAcceptsSubject e1f29169c8a9285b
+// go: internal/typeparser/data_first_signature.go:271 candidateAcceptsSubject e1f29169c8a9285b
 pub(crate) fn candidate_accepts_subject(
     c: &mut Checker,
     candidate: Option<P<Signature>>,
@@ -398,7 +405,7 @@ pub(crate) fn candidate_accepts_subject(
     false
 }
 
-// go: internal/typeparser/data_first_signature.go:291 hasCompatibleCallShape a70bd0311fe326bb
+// go: internal/typeparser/data_first_signature.go:292 hasCompatibleCallShape a70bd0311fe326bb
 pub(crate) fn has_compatible_call_shape(
     c: &mut Checker,
     left: Option<P<Type>>,
@@ -412,7 +419,7 @@ pub(crate) fn has_compatible_call_shape(
     left_callable == right_callable
 }
 
-// go: internal/typeparser/data_first_signature.go:300 typeAcceptsArgument 5b927248530928b3
+// go: internal/typeparser/data_first_signature.go:301 typeAcceptsArgument 5b927248530928b3
 pub(crate) fn type_accepts_argument(
     c: &mut Checker,
     argument: Option<P<Type>>,
@@ -430,7 +437,7 @@ pub(crate) fn type_accepts_argument(
         || c.is_type_assignable_to(argument, parameter)
 }
 
-// go: internal/typeparser/data_first_signature.go:311 sameShallowTypeOrigin ddee47897b1d1fe6
+// go: internal/typeparser/data_first_signature.go:312 sameShallowTypeOrigin ddee47897b1d1fe6
 pub(crate) fn same_shallow_type_origin(
     c: &mut Checker,
     left: Option<P<Type>>,
@@ -477,7 +484,7 @@ pub(crate) fn same_shallow_type_origin(
     left.flags() == right.flags() && left.flags().intersects(TypeFlags::Singleton)
 }
 
-// go: internal/typeparser/data_first_signature.go:339 sameSymbolReference 4dcf04f307e4dade
+// go: internal/typeparser/data_first_signature.go:340 sameSymbolReference 4dcf04f307e4dade
 pub(crate) fn same_symbol_reference(
     c: &mut Checker,
     left: Option<P<Symbol>>,
@@ -486,7 +493,7 @@ pub(crate) fn same_symbol_reference(
     left.is_some() && right.is_some() && get_symbol_if_same_reference(c, left, right).is_some()
 }
 
-// go: internal/typeparser/data_first_signature.go:343 isLikelySelfParameter 8ef23c8d4686debe
+// go: internal/typeparser/data_first_signature.go:344 isLikelySelfParameter 8ef23c8d4686debe
 pub(crate) fn is_likely_self_parameter(sym: Option<P<Symbol>>) -> bool {
     let Some(sym) = sym else {
         return false;
@@ -504,7 +511,7 @@ fn go_to_lower(s: &str) -> String {
         .collect()
 }
 
-// go: internal/typeparser/data_first_signature.go:351 omitArgAt a7472eff4597285f
+// go: internal/typeparser/data_first_signature.go:352 omitArgAt a7472eff4597285f
 pub(crate) fn omit_arg_at(nodes: &[P<Node>], index: usize) -> Vec<P<Node>> {
     let mut result = Vec::with_capacity(nodes.len().saturating_sub(1));
     for (i, &node) in nodes.iter().enumerate() {

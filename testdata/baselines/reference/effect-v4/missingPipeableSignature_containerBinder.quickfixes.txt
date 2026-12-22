@@ -1,0 +1,13 @@
+=== Quick Fix Inventory ===
+
+[D1] (13:14-13:25) TS377101: Exported function `otherResult` has no pipeable overload corresponding to its signature `<A, B>(self: Iterable<A>, f: (a: A) => B) => Array<B>`. effect(missingPipeableSignature)
+  Fix 0: "Disable missingPipeableSignature for this line"
+  Fix 1: "Disable missingPipeableSignature for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable missingPipeableSignature for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable missingPipeableSignature for entire file" ===
+skipped by default

@@ -7,8 +7,8 @@ Effect version: 4.2.1
     // Duals shaped like Effect's Array.sort: the pipeable overload's returned
     // function declares its `self` type as a binder constrained by the data-first
     // `self` type (`<A extends B, S extends Iterable<A>>(self: S) => …`) and writes
-    // its result in terms of that binder. With `self`-named subjects the self-dual
-    // fallback pairs them, and the call-site witness still has to fit. Like
+    // its result in terms of that binder. With `self`-named subjects they pair when
+    // the pipeable overload instantiates to the data-first one. Like
     // Array.sort, the dual also declares a non-empty data-first overload before the
     // Iterable one: when overload resolution picks it, the other data-first
     // overload of the same dual is paired instead.

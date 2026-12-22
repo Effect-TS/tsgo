@@ -1,0 +1,183 @@
+==== /.src/pipingFlows_containerBinderDuals.ts (13 flows) ====
+
+=== Piping Flow ===
+Location: 17:27 - 17:40
+Node: taken(xs, 1)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: taken
+      args: [1]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 20:28 - 20:57
+Node: mapped(xs, (n) => String(n))
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: mapped
+      args: [(n) => String(n)]
+      outType: string[]
+
+=== Piping Flow ===
+Location: 20:46 - 20:56
+Node: String(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string
+
+=== Piping Flow ===
+Location: 23:23 - 23:54
+Node: Arr.flatMap(xs, (n) => [n, n])
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.flatMap
+      args: [(n) => [n, n]]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 24:31 - 24:92
+Node: Arr.flatMap(nonEmpty, (n): Arr.NonEmptyArray<number> => [n])
+Node Kind: KindCallExpression
+
+Subject: nonEmpty
+Subject Type: readonly [number, ...number[]]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.flatMap
+      args: [(n): Arr.NonEmptyArray<number> => [n]]
+      outType: [number, ...number[]]
+
+=== Piping Flow ===
+Location: 25:19 - 25:39
+Node: Arr.map(xs, String)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [String]
+      outType: string[]
+
+=== Piping Flow ===
+Location: 26:25 - 26:47
+Node: Arr.appendAll(xs, xs)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.appendAll
+      args: [xs]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 27:24 - 27:49
+Node: Chunk.map(chunk, String)
+Node Kind: KindCallExpression
+
+Subject: chunk
+Subject Type: Chunk<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Chunk.map
+      args: [String]
+      outType: Chunk<string>
+
+=== Piping Flow ===
+Location: 28:28 - 28:69
+Node: Chunk.flatMap(chunk, (n) => Chunk.of(n))
+Node Kind: KindCallExpression
+
+Subject: chunk
+Subject Type: Chunk<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Chunk.flatMap
+      args: [(n) => Chunk.of(n)]
+      outType: Chunk<number>
+
+=== Piping Flow ===
+Location: 28:56 - 28:68
+Node: Chunk.of(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Chunk.of
+      args: (constant)
+      outType: NonEmptyChunk<number>
+
+=== Piping Flow ===
+Location: 29:23 - 29:62
+Node: Arr.flatMap((n: number) => [n, n])(xs)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: call
+      callee: Arr.flatMap
+      args: [(n: number) => [n, n]]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 36:54 - 36:64
+Node: String(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string
+
+=== Piping Flow ===
+Location: 40:68 - 40:78
+Node: String(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: String
+      args: (constant)
+      outType: string

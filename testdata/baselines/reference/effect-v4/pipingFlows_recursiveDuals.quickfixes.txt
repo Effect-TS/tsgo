@@ -1,0 +1,10 @@
+=== Quick Fix Inventory ===
+
+[D1] (2:41-2:58) TS5114: Instantiations of type 'Tail' appear infinitely circular.
+  (no quick fixes)
+
+[D2] (4:52-4:75) TS5114: Instantiations of type 'NonDistributive' appear infinitely circular.
+  (no quick fixes)
+
+=== Quick Fix Application Results ===
+(no quick fixes to apply)

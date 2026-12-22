@@ -1,0 +1,113 @@
+==== /.src/pipingFlows_containerBinderDuals.ts (8 flows) ====
+
+=== Piping Flow ===
+Location: 15:23 - 15:54
+Node: Arr.flatMap(xs, (n) => [n, n])
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.flatMap
+      args: [(n) => [n, n]]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 16:31 - 16:92
+Node: Arr.flatMap(nonEmpty, (n): Arr.NonEmptyArray<number> => [n])
+Node Kind: KindCallExpression
+
+Subject: nonEmpty
+Subject Type: readonly [number, ...number[]]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.flatMap
+      args: [(n): Arr.NonEmptyArray<number> => [n]]
+      outType: [number, ...number[]]
+
+=== Piping Flow ===
+Location: 17:19 - 17:39
+Node: Arr.map(xs, String)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.map
+      args: [String]
+      outType: string[]
+
+=== Piping Flow ===
+Location: 18:25 - 18:47
+Node: Arr.appendAll(xs, xs)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Arr.appendAll
+      args: [xs]
+      outType: number[]
+
+=== Piping Flow ===
+Location: 19:24 - 19:49
+Node: Chunk.map(chunk, String)
+Node Kind: KindCallExpression
+
+Subject: chunk
+Subject Type: Chunk<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Chunk.map
+      args: [String]
+      outType: Chunk<string>
+
+=== Piping Flow ===
+Location: 20:28 - 20:69
+Node: Chunk.flatMap(chunk, (n) => Chunk.of(n))
+Node Kind: KindCallExpression
+
+Subject: chunk
+Subject Type: Chunk<number>
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Chunk.flatMap
+      args: [(n) => Chunk.of(n)]
+      outType: Chunk<number>
+
+=== Piping Flow ===
+Location: 20:56 - 20:68
+Node: Chunk.of(n)
+Node Kind: KindCallExpression
+
+Subject: n
+Subject Type: number
+
+Transformations (1):
+  [0] kind: call
+      callee: Chunk.of
+      args: (constant)
+      outType: NonEmptyChunk<number>
+
+=== Piping Flow ===
+Location: 21:23 - 21:62
+Node: Arr.flatMap((n: number) => [n, n])(xs)
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: call
+      callee: Arr.flatMap
+      args: [(n: number) => [n, n]]
+      outType: number[]
