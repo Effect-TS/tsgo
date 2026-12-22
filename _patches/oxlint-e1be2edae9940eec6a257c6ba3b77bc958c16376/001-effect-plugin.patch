@@ -1,8 +1,8 @@
 diff --git a/crates/oxc_linter/src/config/oxlintrc.rs b/crates/oxc_linter/src/config/oxlintrc.rs
-index 0f9b48492..b83d7f069 100644
+index 80f269fcb..d78d32607 100644
 --- a/crates/oxc_linter/src/config/oxlintrc.rs
 +++ b/crates/oxc_linter/src/config/oxlintrc.rs
-@@ -758,7 +758,7 @@ mod test {
+@@ -757,7 +757,7 @@ mod test {
              serde_json::from_str(r#"{ "plugins": ["typescript", "unicorn"] }"#).unwrap();
          assert_eq!(config.plugins, Some(LintPlugins::TYPESCRIPT | LintPlugins::UNICORN));
          let config: Oxlintrc =
@@ -12,10 +12,10 @@ index 0f9b48492..b83d7f069 100644
  
          let config: Oxlintrc =
 diff --git a/crates/oxc_linter/src/config/plugins.rs b/crates/oxc_linter/src/config/plugins.rs
-index e4e346ced..b4638823e 100644
+index 911fea910..a0c712c60 100644
 --- a/crates/oxc_linter/src/config/plugins.rs
 +++ b/crates/oxc_linter/src/config/plugins.rs
-@@ -121,6 +121,8 @@ bitflags! {
+@@ -118,6 +118,8 @@ bitflags! {
          const NODE = 1 << 12;
          /// `eslint-plugin-vue`
          const VUE = 1 << 13;
@@ -24,7 +24,7 @@ index e4e346ced..b4638823e 100644
      }
  }
  
-@@ -186,6 +188,7 @@ impl TryFrom<&str> for LintPlugins {
+@@ -183,6 +185,7 @@ impl TryFrom<&str> for LintPlugins {
              "promise" => Ok(LintPlugins::PROMISE),
              "node" => Ok(LintPlugins::NODE),
              "vue" => Ok(LintPlugins::VUE),
@@ -32,7 +32,7 @@ index e4e346ced..b4638823e 100644
              // "eslint" is not really a plugin, so it's 'empty'. This has the added benefit of
              // making it the default value.
              "eslint" => Ok(LintPlugins::ESLINT),
-@@ -211,6 +214,7 @@ impl From<LintPlugins> for &'static str {
+@@ -208,6 +211,7 @@ impl From<LintPlugins> for &'static str {
              LintPlugins::PROMISE => "promise",
              LintPlugins::NODE => "node",
              LintPlugins::VUE => "vue",
@@ -40,7 +40,7 @@ index e4e346ced..b4638823e 100644
              _ => "",
          }
      }
-@@ -282,6 +286,8 @@ impl JsonSchema for LintPlugins {
+@@ -279,6 +283,8 @@ impl JsonSchema for LintPlugins {
              Promise,
              Node,
              Vue,
@@ -49,7 +49,7 @@ index e4e346ced..b4638823e 100644
          }
  
          let enum_schema = r#gen.subschema_for::<LintPluginOptionsSchema>();
-@@ -323,6 +329,7 @@ mod tests {
+@@ -320,6 +326,7 @@ mod tests {
          assert_eq!(LintPlugins::try_from("react"), Ok(LintPlugins::REACT));
          assert_eq!(LintPlugins::try_from("typescript-eslint"), Ok(LintPlugins::TYPESCRIPT));
          assert_eq!(LintPlugins::try_from("deepscan"), Ok(LintPlugins::OXC));
@@ -57,7 +57,7 @@ index e4e346ced..b4638823e 100644
          assert_eq!(LintPlugins::try_from("unknown"), Err(()));
      }
  
-@@ -330,6 +337,7 @@ mod tests {
+@@ -327,6 +334,7 @@ mod tests {
      fn test_plugin_to_str() {
          assert_eq!(<&'static str>::from(LintPlugins::REACT), "react");
          assert_eq!(<&'static str>::from(LintPlugins::JEST), "jest");
@@ -66,10 +66,10 @@ index e4e346ced..b4638823e 100644
      }
  
 diff --git a/crates/oxc_linter/src/rules.rs b/crates/oxc_linter/src/rules.rs
-index 4bffdc4aa..a81e7f50d 100644
+index f85710042..080c49e48 100644
 --- a/crates/oxc_linter/src/rules.rs
 +++ b/crates/oxc_linter/src/rules.rs
-@@ -986,6 +986,9 @@ pub(crate) mod vue {
+@@ -1004,6 +1004,9 @@ pub(crate) mod vue {
  
  pub(crate) mod shared;
  
@@ -80,20 +80,30 @@ index 4bffdc4aa..a81e7f50d 100644
  pub use crate::generated::rules_enum::*;
  
 diff --git a/crates/oxc_linter/src/tsgolint.rs b/crates/oxc_linter/src/tsgolint.rs
-index f22136e16..8ed7716ff 100644
+index d18d31e5d..34f2bc91a 100644
 --- a/crates/oxc_linter/src/tsgolint.rs
 +++ b/crates/oxc_linter/src/tsgolint.rs
-@@ -220,3 +220,3 @@ impl TsGoLintState {
+@@ -265,7 +265,7 @@ impl TsGoLintRun {
+                                                     .iter()
+                                                     .find(|(rule, _)| {
                                                          rule.is_tsgolint_rule()
 -                                                            && rule.name() == tsgolint_diagnostic.rule
 +                                                            && tsgolint_rule_matches(rule.plugin_name(), rule.name(), &tsgolint_diagnostic.rule)
                                                      })
-@@ -498,3 +498,3 @@ impl TsGoLintState {
+                                                     .map(|(_, config)| config.severity)
+                                             })
+@@ -548,7 +548,7 @@ impl TsGoLintState {
+                                 let severity =
+                                     resolved_config.rules.iter().find_map(|(rule, config)| {
                                          if rule.is_tsgolint_rule()
 -                                            && rule.name() == tsgolint_diagnostic.rule
 +                                            && tsgolint_rule_matches(rule.plugin_name(), rule.name(), &tsgolint_diagnostic.rule)
                                          {
-@@ -610,2 +619,7 @@ impl TsGoLintState {
+                                             Some(config.severity)
+                                         } else {
+@@ -682,6 +682,11 @@ impl TsGoLintState {
+                     .filter_map(|(rule, config)| {
+                         if config.severity.is_warn_deny() && rule.is_tsgolint_rule() {
                              let rule_name = rule.name().to_string();
 +                            let rule_name = if rule.plugin_name() == "effecttsgo" {
 +                                format!("effecttsgo/{rule_name}")
@@ -101,7 +111,9 @@ index f22136e16..8ed7716ff 100644
 +                                rule_name
 +                            };
                              let options = match rule.to_configuration() {
-@@ -816,9 +829,20 @@ impl From<TsGoLintDiagnostic> for OxcDiagnostic {
+                                 Some(Ok(config)) => Some(config),
+                                 Some(Err(_)) | None => None,
+@@ -901,9 +906,20 @@ impl From<TsGoLintDiagnostic> for OxcDiagnostic {
  
  impl From<TsGoLintRuleDiagnostic> for OxcDiagnostic {
      fn from(val: TsGoLintRuleDiagnostic) -> Self {
@@ -125,7 +137,7 @@ index f22136e16..8ed7716ff 100644
          if let Some(help) = val.message.help {
              d = d.with_help(help);
          }
-@@ -1257,10 +1281,14 @@ fn should_skip_diagnostic(
+@@ -1345,10 +1361,14 @@ fn should_skip_diagnostic(
      };
  
      if let Some(directives) = disable_directives_map.get(path) {
@@ -144,7 +156,7 @@ index f22136e16..8ed7716ff 100644
      } else {
          debug_assert!(
              false,
-@@ -1271,6 +1299,17 @@ fn should_skip_diagnostic(
+@@ -1359,6 +1379,17 @@ fn should_skip_diagnostic(
      }
  }
  
@@ -162,8 +174,8 @@ index f22136e16..8ed7716ff 100644
  /// Parses a single message from the binary tsgolint output.
  // Messages are encoded as follows:
  // | Payload Size (uint32 LE) - 4 bytes | Message Type (uint8) - 1 byte | Payload |
-@@ -1426,7 +1476,10 @@ mod test {
- 
+@@ -1541,7 +1572,10 @@ mod test {
+     use super::{MessageType, TsGoLintMessage, parse_single_message};
      use crate::{
          fixer::{FixKind, Message, PossibleFixes},
 -        tsgolint::{Fix, LabeledRange, Range, RuleMessage, Suggestion, TsGoLintRuleDiagnostic},
@@ -174,7 +186,7 @@ index f22136e16..8ed7716ff 100644
      };
  
      #[test]
-@@ -1461,6 +1514,46 @@ mod test {
+@@ -1576,6 +1610,46 @@ mod test {
          assert!(message.fixes.is_empty());
      }
  
