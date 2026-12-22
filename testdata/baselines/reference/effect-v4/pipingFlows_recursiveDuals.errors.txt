@@ -4,11 +4,9 @@ Effect version: unknown
 
 
 ==== /test.ts (0 errors) ====
-    import { type Box, keyed, nested, nonDistributive, tail } from "recursive-duals"
+    import { type Box, nested, tail } from "recursive-duals"
     
     declare const box: Box<number>
     export const tailResult = tail(box, 1)
     export const nestedResult = nested(box, 1)
-    export const nonDistributiveResult = nonDistributive(box, 1)
-    export const keyedResult = keyed(box, 1)
     
