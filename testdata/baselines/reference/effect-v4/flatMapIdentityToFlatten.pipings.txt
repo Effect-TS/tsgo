@@ -1,4 +1,4 @@
-==== /.src/flatMapIdentityToFlatten.ts (50 flows) ====
+==== /.src/flatMapIdentityToFlatten.ts (51 flows) ====
 
 === Piping Flow ===
 Location: 23:29 - 23:77
@@ -673,6 +673,20 @@ Transformations (1):
       callee: Option.flatMap
       args: [(inner) => inner]
       outType: Option<number>
+
+=== Piping Flow ===
+Location: 187:28 - 187:65
+Node: Array.flatMap(nestedArray, identity)
+Node Kind: KindCallExpression
+
+Subject: nestedArray
+Subject Type: readonly (readonly number[])[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: Array.flatMap
+      args: [identity]
+      outType: number[]
 
 === Piping Flow ===
 Location: 190:29 - 190:66

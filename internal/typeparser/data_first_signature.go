@@ -233,7 +233,8 @@ func matchesPipeableSignatureByDeclaration(tp *TypeParser, dataFirst *checker.Si
 	}
 	return argumentTypesMatchParameters(c, argumentTypes, candidate) &&
 		candidateAcceptsSubject(c, candidate, subjectType) &&
-		pipeableSignatureShapesMatch(tp, dataFirst, candidate, subjectIndex)
+		(pipeableSignatureShapesMatch(tp, dataFirst, candidate, subjectIndex) ||
+			cachedPipeableSignatureComparison(tp, dataFirst, candidate, subjectIndex, pipeableComparisonInstance))
 }
 
 func matchesPipeableSignatureAtCall(tp *TypeParser, dataFirst *checker.Signature, candidate *checker.Signature, subjectIndex int, witness *PipeableSignatureWitness) bool {

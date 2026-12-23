@@ -1,4 +1,4 @@
-==== /.src/preferEffectArray.ts (65 flows) ====
+==== /.src/preferEffectArray.ts (66 flows) ====
 
 === Piping Flow ===
 Location: 9:27 - 10:19
@@ -587,6 +587,20 @@ Transformations (1):
       callee: A.forEach
       args: [n => { void n }]
       outType: void
+
+=== Piping Flow ===
+Location: 97:31 - 98:27
+Node: A.flatMap(xs, n => [n, n])
+Node Kind: KindCallExpression
+
+Subject: xs
+Subject Type: number[]
+
+Transformations (1):
+  [0] kind: dataFirst
+      callee: A.flatMap
+      args: [n => [n, n]]
+      outType: number[]
 
 === Piping Flow ===
 Location: 98:27 - 99:37

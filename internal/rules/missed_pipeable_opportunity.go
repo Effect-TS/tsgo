@@ -117,7 +117,7 @@ func safelyPipeableRuns(tp *typeparser.TypeParser, c *checker.Checker, flow *typ
 	for i := transformationCount - 1; i >= 0; i-- {
 		t := flow.Transformations().At(i)
 		if t.Kind() == typeparser.TransformationKindCallWithOptionals || !tp.IsSafelyPipeableCallee(t.Callee()) || isOverloadedPointFreeCall(tp, c, t) ||
-			dualCallChangesWhenPiped(flow, i) ||
+			dualCallChangesWhenPiped(flow, i) || losesNonEmptyArrayLiteral(tp, t) ||
 			(runs[i+1].length > 0 && losesArrayElementInference(tp, t)) {
 			continue
 		}
@@ -149,6 +149,39 @@ func losesArrayElementInference(tp *typeparser.TypeParser, step typeparser.Pipin
 		}
 	}
 	return false
+}
+
+// losesNonEmptyArrayLiteral reports whether the dataFirst step t returns a
+// non-empty array that its pipe form could widen. In
+// `Array.appendAll(self, [0])` and `Array.flatMap(self, (n) => [n])` the
+// non-empty data-first overload types the literal as a non-empty tuple, but the
+// pipeable overload infers `number[]` from the literal, so the result becomes a
+// plain array.
+func losesNonEmptyArrayLiteral(tp *typeparser.TypeParser, t typeparser.PipingFlowTransformation) bool {
+	if t.Kind() != typeparser.TransformationKindDataFirst || !isNonEmptyArrayType(t.OutType()) {
+		return false
+	}
+	for _, arg := range t.Args().All() {
+		literal := arg
+		if callback := typeparser.ParseLazyExpression(arg, typeparser.LazyExpressionAllowMultiStatementBlock); callback != nil {
+			literal = callback.Expression()
+		}
+		literal = ast.SkipParentheses(literal)
+		if literal.Kind != ast.KindArrayLiteralExpression {
+			continue
+		}
+		if literalType := tp.GetTypeAtLocation(literal); literalType != nil && checker.IsTupleType(literalType) {
+			return true
+		}
+	}
+	return false
+}
+
+// isNonEmptyArrayType reports whether t is a tuple with a required first
+// element and any number of further ones, as in `[A, ...A[]]`.
+func isNonEmptyArrayType(t *checker.Type) bool {
+	return t != nil && checker.IsTupleType(t) && tupleHasVariableElement(t) &&
+		t.TargetTupleType().ElementFlags()[0]&checker.ElementFlagsRequired != 0
 }
 
 // isNestedCallTransformation reports whether a step of kind is a call not

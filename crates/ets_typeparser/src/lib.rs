@@ -133,6 +133,7 @@ mod option_type;
 mod order_module;
 mod packagejson;
 mod pipeable;
+mod pipeable_signature_instance;
 mod pipeable_signature_shape;
 mod piping_flow;
 #[cfg(test)]
@@ -232,6 +233,7 @@ pub(crate) use native_object::*;
 pub(crate) use native_string::*;
 pub use object_literal::*;
 pub(crate) use packagejson::*;
+pub(crate) use pipeable_signature_instance::*;
 pub(crate) use pipeable_signature_shape::*;
 pub use piping_flow::*;
 pub use plain_parameter::*;
