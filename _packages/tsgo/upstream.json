@@ -76,10 +76,10 @@
   "profiles": [
     {
       "name": "vite-plus",
-      "description": "Vite+ 1.11.1 compatibility runtime",
+      "description": "Vite+ 1.12.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.98.0",
-        "tsrs": "7.1.0-rc.5"
+        "oxlint": "1.99.0",
+        "tsrs": "7.1.0"
       }
     },
     {
@@ -99,16 +99,16 @@
       }
     },
     {
-      "name": "vite-plus@1.11.1",
-      "description": "Vite+ 1.11.1 compatibility runtime",
+      "name": "vite-plus@1.12.0",
+      "description": "Vite+ 1.12.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.98.0",
-        "tsrs": "7.1.0-rc.5"
+        "oxlint": "1.99.0",
+        "tsrs": "7.1.0"
       }
     },
     {
-      "name": "vite-plus@1.11.0",
-      "description": "Vite+ 1.11.0 compatibility runtime",
+      "name": "vite-plus@1.11.1",
+      "description": "Vite+ 1.11.1 compatibility runtime",
       "dependencies": {
         "oxlint": "1.98.0",
         "tsrs": "7.1.0-rc.5"
