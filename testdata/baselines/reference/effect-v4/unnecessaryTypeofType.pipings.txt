@@ -55,7 +55,7 @@ Transformations (1):
       callee: Schema.Struct
       args: (constant)
       outType: Struct<{ readonly id: Finite; }>
-==== /.src/test.ts (2 flows) ====
+==== /.src/test.ts (8 flows) ====
 
 === Piping Flow ===
 Location: 17:27 - 17:73
@@ -84,3 +84,87 @@ Transformations (1):
       callee: Schema.Literal
       args: (constant)
       outType: Literal<true>
+
+=== Piping Flow ===
+Location: 23:22 - 23:85
+Node: Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+Node Kind: KindCallExpression
+
+Subject: { verbose: Schema.optionalKey(Schema.Boolean) }
+Subject Type: { verbose: optionalKey<Boolean>; }
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.Struct
+      args: (constant)
+      outType: Struct<{ readonly verbose: optionalKey<Boolean>; }>
+
+=== Piping Flow ===
+Location: 23:47 - 23:82
+Node: Schema.optionalKey(Schema.Boolean)
+Node Kind: KindCallExpression
+
+Subject: Schema.Boolean
+Subject Type: Boolean
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.optionalKey
+      args: (constant)
+      outType: optionalKey<Boolean>
+
+=== Piping Flow ===
+Location: 26:27 - 26:109
+Node: Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) })
+Node Kind: KindCallExpression
+
+Subject: { id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }
+Subject Type: { id: String; verbose: optionalKey<Boolean>; }
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.Struct
+      args: (constant)
+      outType: Struct<{ readonly id: String; readonly verbose: optionalKey<Boolean>; }>
+
+=== Piping Flow ===
+Location: 26:71 - 26:106
+Node: Schema.optionalKey(Schema.Boolean)
+Node Kind: KindCallExpression
+
+Subject: Schema.Boolean
+Subject Type: Boolean
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.optionalKey
+      args: (constant)
+      outType: optionalKey<Boolean>
+
+=== Piping Flow ===
+Location: 29:20 - 29:83
+Node: Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+Node Kind: KindCallExpression
+
+Subject: { verbose: Schema.optionalKey(Schema.Boolean) }
+Subject Type: { verbose: optionalKey<Boolean>; }
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.Struct
+      args: (constant)
+      outType: Struct<{ readonly verbose: optionalKey<Boolean>; }>
+
+=== Piping Flow ===
+Location: 29:45 - 29:80
+Node: Schema.optionalKey(Schema.Boolean)
+Node Kind: KindCallExpression
+
+Subject: Schema.Boolean
+Subject Type: Boolean
+
+Transformations (1):
+  [0] kind: call
+      callee: Schema.optionalKey
+      args: (constant)
+      outType: optionalKey<Boolean>

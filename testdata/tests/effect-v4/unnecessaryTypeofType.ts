@@ -47,3 +47,13 @@ export type Identity<A> = A
 export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
 // extending a different named type is still reported
 export interface ExtendsOther extends Identity<typeof UserId.Type> {}
+
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: typeof Opts.Type) => options.verbose

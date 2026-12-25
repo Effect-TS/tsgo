@@ -5,6 +5,7 @@ Effect version: 4.2.1
 /.src/test.ts(7,10): warning TS377090: This `typeof ... .Type` query can be replaced with `UsersRepo.User`. effect(unnecessaryTypeofType)
 /.src/test.ts(8,31): warning TS377090: This `typeof ... .Type` query can be replaced with `Schemas.UsersRepo.User`. effect(unnecessaryTypeofType)
 /.src/test.ts(21,48): warning TS377090: This `typeof ... .Type` query can be replaced with `UserId`. effect(unnecessaryTypeofType)
+/.src/test.ts(31,36): warning TS377090: This `typeof ... .Type` query can be replaced with `Opts`. effect(unnecessaryTypeofType)
 
 
 ==== /.src/tsconfig.json (0 errors) ====
@@ -36,7 +37,7 @@ Effect version: 4.2.1
       export type Order = { readonly id: string }
     }
 
-==== /.src/test.ts (4 errors) ====
+==== /.src/test.ts (5 errors) ====
     // @effect-diagnostics unnecessaryTypeofType:warning
     import { OrdersRepo, SessionId, UserId, UsersRepo } from "./schemas"
     import * as Schemas from "./schemas"
@@ -66,4 +67,16 @@ Effect version: 4.2.1
     export interface ExtendsOther extends Identity<typeof UserId.Type> {}
                                                    ~~~~~~~~~~~~~~~~~~
 !!! warning TS377090: This `typeof ... .Type` query can be replaced with `UserId`. effect(unnecessaryTypeofType)
+    
+    class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+    export const readOptions = (options: typeof Options.Type) => options.verbose
+    
+    class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+    export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+    
+    export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+    export type Opts = typeof Opts.Type
+    export const readAlias = (options: typeof Opts.Type) => options.verbose
+                                       ~~~~~~~~~~~~~~~~
+!!! warning TS377090: This `typeof ... .Type` query can be replaced with `Opts`. effect(unnecessaryTypeofType)
     
