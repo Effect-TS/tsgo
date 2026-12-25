@@ -1,4 +1,3 @@
-import * as Array from "effect/Array"
 import * as Effect from "effect/Effect"
 import * as FileSystem from "effect/FileSystem"
 import * as Path from "effect/Path"
@@ -8,12 +7,22 @@ import { Prompt } from "effect/cli"
 import { FileReadError, TsConfigNotFoundError } from "./errors.js"
 import type { FileInput } from "./types.js"
 
-const isTsConfigFile = (file: string) => {
+const isJsonConfigFile = (file: string) => {
   const fileName = file.toLowerCase()
   return fileName.endsWith(".json") || fileName.endsWith(".jsonc")
 }
 
-const findTsConfigFiles = (
+export const isTsConfigFile = (file: string) =>
+  /^(?:tsconfig(?:[._-].+)?|jsconfig(?:\..+)?|.+\.tsconfig)\.jsonc?$/i.test(file)
+
+const compareTsConfigFiles = (left: string, right: string) => {
+  const leftIsDefault = left.toLowerCase() === "tsconfig.json"
+  const rightIsDefault = right.toLowerCase() === "tsconfig.json"
+  if (leftIsDefault !== rightIsDefault) return leftIsDefault ? -1 : 1
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
+export const findTsConfigFiles = (
   currentDir: string
 ): Effect.Effect<ReadonlyArray<string>, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
   Effect.gen(function*() {
@@ -21,7 +30,10 @@ const findTsConfigFiles = (
     const path = yield* Path.Path
 
     const files = yield* fs.readDirectory(currentDir)
-    const tsconfigFiles = Array.filter(files, isTsConfigFile).map((file) => path.join(currentDir, file))
+    const tsconfigFiles = files
+      .filter(isTsConfigFile)
+      .sort(compareTsConfigFiles)
+      .map((file) => path.join(currentDir, file))
 
     return tsconfigFiles
   })
@@ -31,7 +43,7 @@ const promptForTsConfigPath = (currentDir: string) =>
     type: "file",
     message: "Select tsconfig to configure",
     startingPath: currentDir,
-    filter: (file) => file === ".." || !file.includes(".") || isTsConfigFile(file)
+    filter: (file) => file === ".." || !file.includes(".") || isJsonConfigFile(file)
   })
 
 export const selectTsConfigFile = (
