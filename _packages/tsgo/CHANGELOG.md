@@ -1,5 +1,23 @@
 # @effect/tsgo
 
+## 0.80.1
+
+### Patch Changes
+
+- 7cf3362: Fix a false positive in `unnecessaryTypeofType` when a schema class is missing optional fields exposed by its `Type` property. The rule now requires the query and the named type to have the same property names before suggesting a replacement.
+  
+  ```ts
+  import { Schema } from "effect"
+  
+  class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+  
+  export const read = (options: typeof Options.Type) => options.verbose
+  ```
+  
+  The rule now leaves `typeof Options.Type` in place so `verbose` stays accessible.
+- 4e6255e: Restrict setup's automatically discovered project choices to TypeScript and JavaScript config filenames, with `tsconfig.json` preferred as the default selection.
+- 8b2288c: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261217.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/b7dbe4cb744bcc727f304952257b598c750c3970) commit `b7dbe4cb744bcc727f304952257b598c750c3970`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.1.2).
+
 ## 0.80.0
 
 ### Minor Changes
