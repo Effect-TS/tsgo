@@ -41,6 +41,11 @@
   Fix 1: "Disable unnecessaryTypeofType for entire file"
   Fix 2: "Replace with 'UserId'"
 
+[D12] (31:36-31:52) TS377090: This `typeof ... .Type` query can be replaced with `Opts`. effect(unnecessaryTypeofType)
+  Fix 0: "Disable unnecessaryTypeofType for this line"
+  Fix 1: "Disable unnecessaryTypeofType for entire file"
+  Fix 2: "Replace with 'Opts'"
+
 === Quick Fix Application Results ===
 
 === [D2] Fix 0: "Disable unnecessaryTypeofType for this line" ===
@@ -74,6 +79,16 @@ export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
 // extending a different named type is still reported
 export interface ExtendsOther extends Identity<typeof UserId.Type> {}
 
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: typeof Opts.Type) => options.verbose
+
 
 === [D4] Fix 0: "Disable unnecessaryTypeofType for this line" ===
 skipped by default
@@ -105,6 +120,16 @@ export type Identity<A> = A
 export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
 // extending a different named type is still reported
 export interface ExtendsOther extends Identity<typeof UserId.Type> {}
+
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: typeof Opts.Type) => options.verbose
 
 
 === [D6] Fix 0: "Disable unnecessaryTypeofType for this line" ===
@@ -138,6 +163,16 @@ export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
 // extending a different named type is still reported
 export interface ExtendsOther extends Identity<typeof UserId.Type> {}
 
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: typeof Opts.Type) => options.verbose
+
 
 === [D11] Fix 0: "Disable unnecessaryTypeofType for this line" ===
 skipped by default
@@ -169,4 +204,56 @@ export type Identity<A> = A
 export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
 // extending a different named type is still reported
 export interface ExtendsOther extends Identity<UserId> {}
+
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: typeof Opts.Type) => options.verbose
+
+
+=== [D12] Fix 0: "Disable unnecessaryTypeofType for this line" ===
+skipped by default
+
+=== [D12] Fix 1: "Disable unnecessaryTypeofType for entire file" ===
+skipped by default
+
+=== [D12] Fix 2: "Replace with 'Opts'" ===
+
+--- file:///.src/test.ts ---
+// @effect-diagnostics unnecessaryTypeofType:warning
+import { OrdersRepo, SessionId, UserId, UsersRepo } from "./schemas"
+import * as Schemas from "./schemas"
+import { Schema } from "effect"
+
+const a: typeof UserId.Type = {}
+const b: typeof UsersRepo.User.Type = { id: 1 }
+const namespaceImportTrigger: typeof Schemas.UsersRepo.User.Type = { id: 1 }
+const shouldNotTriggerMissingType: typeof SessionId.Type = {}
+const shouldNotTriggerMismatchedType: typeof OrdersRepo.Order.Type = { id: 1 }
+
+const c: UserId = {}
+const d: UsersRepo.User = { id: 1 }
+
+// https://github.com/Effect-TS/tsgo/issues/991
+// an interface cannot extend itself, so this must not be reported
+export const IssueStruct = Schema.Struct({ flag: Schema.Literal(true) })
+export type Identity<A> = A
+export interface IssueStruct extends Identity<typeof IssueStruct.Type> {}
+// extending a different named type is still reported
+export interface ExtendsOther extends Identity<typeof UserId.Type> {}
+
+class Options extends Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readOptions = (options: typeof Options.Type) => options.verbose
+
+class WithRequired extends Schema.Struct({ id: Schema.String, verbose: Schema.optionalKey(Schema.Boolean) }) {}
+export const readWithRequired = (value: typeof WithRequired.Type) => value.verbose
+
+export const Opts = Schema.Struct({ verbose: Schema.optionalKey(Schema.Boolean) })
+export type Opts = typeof Opts.Type
+export const readAlias = (options: Opts) => options.verbose
 

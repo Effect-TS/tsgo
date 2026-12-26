@@ -90,6 +90,22 @@ func analyzeUnnecessaryTypeofTypeNode(tp *typeparser.TypeParser, c *checker.Chec
 		return nil
 	}
 
+	// Mutual assignability can hide missing optional properties.
+	queryProperties := c.GetPropertiesOfType(queryType)
+	innerProperties := c.GetPropertiesOfType(innerType)
+	if len(queryProperties) != len(innerProperties) {
+		return nil
+	}
+	queryPropertyNames := make(map[string]struct{}, len(queryProperties))
+	for _, property := range queryProperties {
+		queryPropertyNames[ast.TSGetSymbolName(property)] = struct{}{}
+	}
+	for _, property := range innerProperties {
+		if _, ok := queryPropertyNames[ast.TSGetSymbolName(property)]; !ok {
+			return nil
+		}
+	}
+
 	return &UnnecessaryTypeofTypeMatch{
 		SourceFile:      sf,
 		Location:        scanner.GetErrorRangeForNode(sf, node),

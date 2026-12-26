@@ -8,6 +8,7 @@ use ets_shim::checker::{Checker, Type};
 use ets_shim::core::TextRange;
 use ets_shim::diagnostics::{self as tsdiag, Message};
 use ets_typeparser::TypeParser;
+use rustc_hash::{FxBuildHasher, FxHashSet};
 
 /// Rust-only: the rule's message (Go spells it out at each use).
 static MESSAGE: &Message =
@@ -67,7 +68,7 @@ pub fn analyze_unnecessary_typeof_type(
     matches
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:52 analyzeUnnecessaryTypeofTypeNode e79d813fc024055f
+// go: internal/rules/unnecessary_typeof_type.go:52 analyzeUnnecessaryTypeofTypeNode c7efb6d6925c1fb8
 pub(crate) fn analyze_unnecessary_typeof_type_node(
     tp: &mut TypeParser<'_>,
     sf: P<SourceFile>,
@@ -107,6 +108,23 @@ pub(crate) fn analyze_unnecessary_typeof_type_node(
         return None;
     }
 
+    // Mutual assignability can hide missing optional properties.
+    let query_properties = tp.checker().get_properties_of_type(query_type);
+    let inner_properties = tp.checker().get_properties_of_type(inner_type);
+    if query_properties.len() != inner_properties.len() {
+        return None;
+    }
+    let mut query_property_names =
+        FxHashSet::with_capacity_and_hasher(query_properties.len(), FxBuildHasher);
+    for property in query_properties {
+        query_property_names.insert(property.name());
+    }
+    for property in inner_properties {
+        if !query_property_names.contains(property.name()) {
+            return None;
+        }
+    }
+
     Some(UnnecessaryTypeofTypeMatch {
         source_file: sf,
         location: ets_shim::scanner::get_error_range_for_node(sf, node),
@@ -116,7 +134,7 @@ pub(crate) fn analyze_unnecessary_typeof_type_node(
     })
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:102 resolveEntityNameAsType c7c78cb4795a2556
+// go: internal/rules/unnecessary_typeof_type.go:118 resolveEntityNameAsType c7c78cb4795a2556
 //
 // Rust: Go's nil checker never reaches here (the rule always has one).
 pub(crate) fn resolve_entity_name_as_type(
@@ -158,7 +176,7 @@ pub(crate) fn resolve_entity_name_as_type(
     }
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:132 resolveQualifiedTypeMember e6834ee4b00d9847
+// go: internal/rules/unnecessary_typeof_type.go:148 resolveQualifiedTypeMember e6834ee4b00d9847
 pub(crate) fn resolve_qualified_type_member(
     c: &mut Checker,
     location: Option<P<Node>>,
@@ -192,7 +210,7 @@ pub(crate) fn resolve_qualified_type_member(
     None
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:158 resolvedSymbolType e7c8347a0c017a9f
+// go: internal/rules/unnecessary_typeof_type.go:174 resolvedSymbolType e7c8347a0c017a9f
 pub(crate) fn resolved_symbol_type(
     c: &mut Checker,
     symbol: Option<P<Symbol>>,
@@ -209,7 +227,7 @@ pub(crate) fn resolved_symbol_type(
     c.get_type_of_symbol_at_location(symbol, Some(location))
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:172 resolveAliasSymbol c1da45ce5b1f7678
+// go: internal/rules/unnecessary_typeof_type.go:188 resolveAliasSymbol c1da45ce5b1f7678
 pub(crate) fn resolve_alias_symbol(
     c: &mut Checker,
     mut symbol: Option<P<Symbol>>,
@@ -222,7 +240,7 @@ pub(crate) fn resolve_alias_symbol(
     symbol
 }
 
-// go: internal/rules/unnecessary_typeof_type.go:182 isSelfReferentialTypeReference d4e9007482959db5
+// go: internal/rules/unnecessary_typeof_type.go:198 isSelfReferentialTypeReference d4e9007482959db5
 /// Reports whether `location` sits where the named type cannot reference itself: inside its own
 /// type alias declaration, or in a heritage clause of its own interface declaration (an interface
 /// cannot extend itself).
