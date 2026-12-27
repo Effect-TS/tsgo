@@ -15,7 +15,11 @@ const context: Target.Context = {
   defaultOxlintrcSchemaPath: "/test/node_modules/@effect/tsgo/oxlint-schema.json"
 }
 
-const setUp = (dependencies: Record<string, string>, integrations: ReadonlyArray<"typescript" | "oxlint">) => {
+const setUp = (
+  dependencies: Record<string, string>,
+  integrations: ReadonlyArray<"typescript" | "oxlint">,
+  editors: ReadonlyArray<Target.Editor> = []
+) => {
   const packageJsonText = JSON.stringify({ name: "test-project", devDependencies: dependencies }, null, 2)
   const assessment = assess({
     packageJson: { fileName: "/test/package.json", text: packageJsonText },
@@ -28,7 +32,7 @@ const setUp = (dependencies: Record<string, string>, integrations: ReadonlyArray
       integrations,
       dependencyType: "devDependencies",
       diagnosticSeverities: {},
-      editors: []
+      editors
     }).pipe(Effect.provide(NodeServices.layer))
   )
   const change = computeChanges(assessment, target).codeActions
@@ -65,5 +69,23 @@ describe("setup target", () => {
       .toBe("effect-tsgo patch --typescript --oxlint")
     expect(setUp({ "vite-plus": "^1.7.0" }, ["typescript"]).packageJson.scripts?.prepare)
       .toBe("effect-tsgo patch --typescript --no-oxlint")
+  })
+
+  // Only the package that provides the native TypeScript leads VS Code to the patched compiler (Effect-TS/tsgo#865).
+  it.each([
+    ["typescript when it is native", { typescript: "^7.0.2" }, "typescript"],
+    ["typescript when setup adds it", {}, "typescript"],
+    [
+      "the @typescript/native alias next to TypeScript 6",
+      { typescript: "npm:@typescript/typescript6@^6.0.2", "@typescript/native": "npm:typescript@^7.0.2" },
+      "@typescript/native"
+    ],
+    ["the @typescript/native alias on its own", { "@typescript/native": "npm:typescript@^7.0.2" }, "@typescript/native"]
+  ])("points the VS Code tsdk at %s", (_, dependencies: Record<string, string>, packageName) => {
+    const { target } = setUp(dependencies, ["typescript"], ["vscode"])
+    expect(Option.getOrThrow(target.vscodeSettings).settings).toMatchObject({
+      "js/ts.tsdk.path": `./node_modules/${packageName}/bin`,
+      "js/ts.tsdk.additionalLocations": [`./node_modules/${packageName}/bin`]
+    })
   })
 })
