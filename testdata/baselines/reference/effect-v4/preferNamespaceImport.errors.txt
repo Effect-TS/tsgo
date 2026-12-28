@@ -1,6 +1,14 @@
 === Metadata ===
 Effect version: 4.2.1
 
+/.src/reexports.ts(5,10): warning TS377249: 'Effect' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as Effect from "effect/Effect"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(6,10): warning TS377249: 'Predicate' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as P from "effect/Predicate"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(6,26): warning TS377249: 'Stream' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as "quoted name" from "effect/Stream"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(7,10): warning TS377249: 'HttpClient' is re-exported by name from 'effect/http', but namespaceImportPackages expects a namespace re-export. Use 'export * as HttpClient from "effect/http/HttpClient"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(10,15): warning TS377249: 'Layer' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Layer from "effect/Layer"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(11,10): warning TS377249: 'Context' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Context from "effect/Context"' instead. effect(preferNamespaceImport)
+/.src/reexports.ts(14,10): warning TS377250: 'map' is re-exported by name from 'effect/Array', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+/.src/reexports.ts(15,10): warning TS377250: 'some' is re-exported by name from 'effect/Option', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
 /.src/test.ts(5,10): warning TS377146: 'Effect' is imported by name from 'effect', but namespaceImportPackages expects a namespace import. Use 'import * as Effect from "effect/Effect"' instead. effect(preferNamespaceImport)
 /.src/test.ts(6,10): warning TS377146: 'Predicate' is imported by name from 'effect', but namespaceImportPackages expects a namespace import. Use 'import * as P from "effect/Predicate"' instead. effect(preferNamespaceImport)
 /.src/test.ts(7,10): warning TS377146: 'HttpClient' is imported by name from 'effect/http', but namespaceImportPackages expects a namespace import. Use 'import * as HttpClient from "effect/http/HttpClient"' instead. effect(preferNamespaceImport)
@@ -82,4 +90,52 @@ Effect version: 4.2.1
       Effect, P, HttpClient, TestClock, map, makeSome, pipe, composeFlow, Duration, Schedule, it, VitestUtils
     ]
     export type Usages = [Layer.Layer<never>, Context.Context<never>, Exit<void>]
+    
+
+==== /.src/reexports.ts (8 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics preferNamespaceImport:warning
+    
+    // reported: namespace re-exported by the barrel
+    export { Effect } from "effect"
+             ~~~~~~
+!!! warning TS377249: 'Effect' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as Effect from "effect/Effect"' instead. effect(preferNamespaceImport)
+    export { Predicate as P, Stream as "quoted name" } from "effect"
+             ~~~~~~~~~~~~~~
+!!! warning TS377249: 'Predicate' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as P from "effect/Predicate"' instead. effect(preferNamespaceImport)
+                             ~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377249: 'Stream' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as "quoted name" from "effect/Stream"' instead. effect(preferNamespaceImport)
+    export { HttpClient } from "effect/http"
+             ~~~~~~~~~~
+!!! warning TS377249: 'HttpClient' is re-exported by name from 'effect/http', but namespaceImportPackages expects a namespace re-export. Use 'export * as HttpClient from "effect/http/HttpClient"' instead. effect(preferNamespaceImport)
+    
+    // reported: type-only re-exports
+    export type { Layer } from "effect"
+                  ~~~~~
+!!! warning TS377249: 'Layer' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Layer from "effect/Layer"' instead. effect(preferNamespaceImport)
+    export { type Context } from "effect"
+             ~~~~~~~~~~~~
+!!! warning TS377249: 'Context' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Context from "effect/Context"' instead. effect(preferNamespaceImport)
+    
+    // reported without a replacement: a namespace re-export would change the exported name
+    export { map } from "effect/Array"
+             ~~~
+!!! warning TS377250: 'map' is re-exported by name from 'effect/Array', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+    export { some as makeSome } from "effect/Option"
+             ~~~~~~~~~~~~~~~~
+!!! warning TS377250: 'some' is re-exported by name from 'effect/Option', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+    
+    // not reported: named re-export with topLevelNamedReexports "ignore"
+    export { pipe } from "effect"
+    
+    // not reported: already namespace re-exports
+    export * as Duration from "effect/Duration"
+    export * from "effect/Schedule"
+    
+    // not reported: packages outside namespaceImportPackages
+    export { it } from "@effect/vitest"
+    
+    // not reported: exports without a module
+    const local = 1
+    export { local }
     

@@ -20,6 +20,14 @@
   Fix 0: "Disable preferNamespaceImport for this line"
   Fix 1: "Disable preferNamespaceImport for entire file"
 
+[D6] (5:10-5:14) TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D7] (5:16-5:35) TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
 === Quick Fix Application Results ===
 
 === [D1] Fix 0: "Disable preferNamespaceImport for this line" ===
@@ -50,4 +58,16 @@ skipped by default
 skipped by default
 
 === [D5] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D6] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D6] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D7] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D7] Fix 1: "Disable preferNamespaceImport for entire file" ===
 skipped by default

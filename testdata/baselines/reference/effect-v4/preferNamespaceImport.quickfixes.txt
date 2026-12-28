@@ -36,6 +36,38 @@
   Fix 0: "Disable preferNamespaceImport for this line"
   Fix 1: "Disable preferNamespaceImport for entire file"
 
+[D10] (5:10-5:16) TS377249: 'Effect' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as Effect from "effect/Effect"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D11] (6:10-6:24) TS377249: 'Predicate' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as P from "effect/Predicate"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D12] (6:26-6:49) TS377249: 'Stream' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as "quoted name" from "effect/Stream"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D13] (7:10-7:20) TS377249: 'HttpClient' is re-exported by name from 'effect/http', but namespaceImportPackages expects a namespace re-export. Use 'export * as HttpClient from "effect/http/HttpClient"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D14] (10:15-10:20) TS377249: 'Layer' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Layer from "effect/Layer"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D15] (11:10-11:22) TS377249: 'Context' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Context from "effect/Context"' instead. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D16] (14:10-14:13) TS377250: 'map' is re-exported by name from 'effect/Array', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
+[D17] (15:10-15:26) TS377250: 'some' is re-exported by name from 'effect/Option', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
+  Fix 0: "Disable preferNamespaceImport for this line"
+  Fix 1: "Disable preferNamespaceImport for entire file"
+
 === Quick Fix Application Results ===
 
 === [D1] Fix 0: "Disable preferNamespaceImport for this line" ===
@@ -90,4 +122,52 @@ skipped by default
 skipped by default
 
 === [D9] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D10] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D10] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D11] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D11] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D12] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D12] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D13] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D13] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D14] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D14] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D15] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D15] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D16] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D16] Fix 1: "Disable preferNamespaceImport for entire file" ===
+skipped by default
+
+=== [D17] Fix 0: "Disable preferNamespaceImport for this line" ===
+skipped by default
+
+=== [D17] Fix 1: "Disable preferNamespaceImport for entire file" ===
 skipped by default

@@ -3526,7 +3526,7 @@
     {
       "name": "preferBarrelImport",
       "group": "style",
-      "description": "Reports imports of individual modules from packages configured in barrelImportPackages that should be named imports from the package barrel",
+      "description": "Reports imports and re-exports of individual modules from packages configured in barrelImportPackages that should go through the package barrel",
       "defaultSeverity": "off",
       "fixable": false,
       "supportedEffect": [
@@ -3534,7 +3534,9 @@
         "v4"
       ],
       "codes": [
-        377148
+        377148,
+        377247,
+        377248
       ],
       "preview": {
         "sourceText": "import * as Record from \"effect/Record\"\n\nexport const keys = Record.keys({ a: 1 })\n",
@@ -3550,7 +3552,7 @@
     {
       "name": "preferNamespaceImport",
       "group": "style",
-      "description": "Reports named imports from packages configured in namespaceImportPackages that should be namespace imports",
+      "description": "Reports named imports and re-exports from packages configured in namespaceImportPackages that should be namespace imports and re-exports",
       "defaultSeverity": "off",
       "fixable": false,
       "supportedEffect": [
@@ -3559,7 +3561,9 @@
       ],
       "codes": [
         377146,
-        377147
+        377147,
+        377249,
+        377250
       ],
       "preview": {
         "sourceText": "import { Effect } from \"effect\"\n\nexport const program = Effect.succeed(1)\n",

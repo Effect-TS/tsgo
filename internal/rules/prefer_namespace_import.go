@@ -12,12 +12,14 @@ import (
 var PreferNamespaceImport = rule.Rule{
 	Name:            "preferNamespaceImport",
 	Group:           "style",
-	Description:     "Reports named imports from packages configured in namespaceImportPackages that should be namespace imports",
+	Description:     "Reports named imports and re-exports from packages configured in namespaceImportPackages that should be namespace imports and re-exports",
 	DefaultSeverity: etscore.SeverityOff,
 	SupportedEffect: []string{"v3", "v4"},
 	Codes: []int32{
 		tsdiag.X_0_is_imported_by_name_from_1_but_namespaceImportPackages_expects_a_namespace_import_Use_2_instead_effect_preferNamespaceImport.Code(),
 		tsdiag.X_0_is_imported_by_name_from_1_but_namespaceImportPackages_expects_a_namespace_import_of_the_module_that_declares_0_effect_preferNamespaceImport.Code(),
+		tsdiag.X_0_is_re_exported_by_name_from_1_but_namespaceImportPackages_expects_a_namespace_re_export_Use_2_instead_effect_preferNamespaceImport.Code(),
+		tsdiag.X_0_is_re_exported_by_name_from_1_but_namespaceImportPackages_expects_namespace_re_exports_effect_preferNamespaceImport.Code(),
 	},
 	Run: runPreferNamespaceImport,
 }
@@ -31,27 +33,16 @@ func runPreferNamespaceImport(ctx *rule.Context) []*ast.Diagnostic {
 
 	var diags []*ast.Diagnostic
 	for _, stmt := range ctx.SourceFile.Statements.Nodes {
-		if stmt.Kind != ast.KindImportDeclaration {
+		moduleSpecifier, bindings, declarationTypeOnly := moduleBindings(stmt)
+		if moduleSpecifier == nil || bindings == nil || bindings.Kind != ast.KindNamedImports && bindings.Kind != ast.KindNamedExports {
 			continue
 		}
-		importDecl := stmt.AsImportDeclaration()
-		if importDecl.ModuleSpecifier == nil || importDecl.ModuleSpecifier.Kind != ast.KindStringLiteral {
-			continue
-		}
-		clause := importDecl.ImportClause
-		if clause == nil {
-			continue
-		}
-		namedBindings := clause.AsImportClause().NamedBindings
-		if namedBindings == nil || namedBindings.Kind != ast.KindNamedImports {
-			continue
-		}
-		specifier := importDecl.ModuleSpecifier.Text()
+		specifier := moduleSpecifier.Text()
 		if policy.Style(specifier) != importstyle.StyleNamespace {
 			continue
 		}
 
-		moduleSymbol := ctx.TypeParser.GetSymbolAtLocation(importDecl.ModuleSpecifier)
+		moduleSymbol := ctx.TypeParser.GetSymbolAtLocation(moduleSpecifier)
 		if moduleSymbol != nil && ast.TSGetSymbolFlags(moduleSymbol)&ast.SymbolFlagsAlias != 0 {
 			moduleSymbol = ctx.Checker.GetAliasedSymbol(moduleSymbol)
 		}
@@ -60,15 +51,10 @@ func runPreferNamespaceImport(ctx *rule.Context) []*ast.Diagnostic {
 		}
 		moduleFile := symbolSourceFile(moduleSymbol)
 
-		elements := namedBindings.AsNamedImports().Elements
-		if elements == nil {
-			continue
-		}
-		for _, element := range elements.Nodes {
-			importSpecifier := element.AsImportSpecifier()
+		for _, element := range bindings.Elements() {
 			importedName := element.Name()
-			if importSpecifier.PropertyName != nil {
-				importedName = importSpecifier.PropertyName
+			if propertyName := element.PropertyName(); propertyName != nil {
+				importedName = propertyName
 			}
 			if importedName.Kind != ast.KindIdentifier {
 				continue
@@ -78,12 +64,37 @@ func runPreferNamespaceImport(ctx *rule.Context) []*ast.Diagnostic {
 				continue
 			}
 
-			target, isReexport := namespaceImportTarget(ctx.Checker, exportSymbol, moduleFile, specifier, element.Name().Text())
+			target, isReexport := namespaceImportTarget(ctx.Checker, exportSymbol, moduleFile, specifier, bindingName(element.Name()))
 			if isReexport && !followReexports {
 				continue
 			}
-			typeOnly := clause.IsTypeOnly() || element.IsTypeOnly()
+			typeOnly := declarationTypeOnly || element.IsTypeOnly()
 			location := ctx.GetErrorRange(element)
+			if element.Kind == ast.KindExportSpecifier {
+				// Only a namespace can be re-exported under the same name
+				forwardedBy := namespaceExportDeclaration(exportSymbol)
+				if target.specifier == "" || forwardedBy == nil || hasImportAttributes(stmt) || hasImportAttributes(forwardedBy) {
+					diags = append(diags, ctx.NewDiagnostic(
+						ctx.SourceFile,
+						location,
+						tsdiag.X_0_is_re_exported_by_name_from_1_but_namespaceImportPackages_expects_namespace_re_exports_effect_preferNamespaceImport,
+						nil,
+						importedName.Text(),
+						specifier,
+					))
+					continue
+				}
+				diags = append(diags, ctx.NewDiagnostic(
+					ctx.SourceFile,
+					location,
+					tsdiag.X_0_is_re_exported_by_name_from_1_but_namespaceImportPackages_expects_a_namespace_re_export_Use_2_instead_effect_preferNamespaceImport,
+					nil,
+					importedName.Text(),
+					specifier,
+					namespaceText("export ", target, typeOnly || forwardedBy.IsTypeOnly()),
+				))
+				continue
+			}
 			if target.specifier == "" {
 				diags = append(diags, ctx.NewDiagnostic(
 					ctx.SourceFile,
@@ -102,7 +113,7 @@ func runPreferNamespaceImport(ctx *rule.Context) []*ast.Diagnostic {
 				nil,
 				importedName.Text(),
 				specifier,
-				namespaceImportText(target, typeOnly),
+				namespaceText("import ", target, typeOnly),
 			))
 		}
 	}
@@ -177,10 +188,18 @@ func symbolSourceFile(symbol *ast.Symbol) *ast.SourceFile {
 	return nil
 }
 
-func namespaceImportText(target namespaceImport, typeOnly bool) string {
-	keyword := "import "
+func namespaceText(keyword string, target namespaceImport, typeOnly bool) string {
 	if typeOnly {
-		keyword = "import type "
+		keyword += "type "
 	}
 	return keyword + "* as " + target.name + " from \"" + target.specifier + "\""
+}
+
+// namespaceExportDeclaration returns the `export * as Name from` declaration of an export, or nil.
+func namespaceExportDeclaration(exportSymbol *ast.Symbol) *ast.Node {
+	declarations := ast.TSGetSymbolDeclarations(exportSymbol)
+	if len(declarations) == 0 || declarations[0].Kind != ast.KindNamespaceExport {
+		return nil
+	}
+	return declarations[0].Parent
 }

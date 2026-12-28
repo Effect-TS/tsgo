@@ -50,9 +50,17 @@ export declare const left: string
 
 // @filename: node_modules/@acme/kit/dist/index.d.ts
 export * as Dialog from "./Dialog.js"
+export type * as Theme from "./Theme.js"
+export type * as Legacy from "./Legacy.js" with { "resolution-mode": "require" }
 
 // @filename: node_modules/@acme/kit/dist/Dialog.d.ts
 export declare const open: () => void
+
+// @filename: node_modules/@acme/kit/dist/Theme.d.ts
+export interface Theme { name: string }
+
+// @filename: node_modules/@acme/kit/dist/Legacy.d.ts
+export interface Legacy { name: string }
 
 // @filename: test.ts
 // @effect-diagnostics *:off
@@ -80,3 +88,22 @@ import { Dialog } from "@acme/kit"
 import { open } from "@acme/kit/Dialog"
 
 export const all = [Button.make("a"), TextInput.make(), B.make("b"), get("/"), Input.make(), secret, Arrow.left, Dialog.open, open]
+
+// @filename: reexports.ts
+// @effect-diagnostics *:off
+// @effect-diagnostics preferBarrelImport:warning
+// @effect-diagnostics preferNamespaceImport:warning
+
+// reported by preferBarrelImport: the barrel forwards HttpClient as Http
+export * as Http from "@acme/ui/HttpClient"
+// reported by preferBarrelImport without a replacement: the attributes are for this module
+export type * as Button from "@acme/ui/Button" with { "resolution-mode": "require" }
+// not reported: no barrel forwards Hidden
+export * as Hidden from "@acme/ui/Hidden"
+
+// reported by preferNamespaceImport: type-only because the barrel forwards it as a type
+export { Theme } from "@acme/kit"
+// reported by preferNamespaceImport without a replacement: the barrel forwards it with attributes
+export type { Legacy } from "@acme/kit"
+// reported by preferNamespaceImport without a replacement: the attributes are for this module
+export type { Dialog } from "@acme/kit" with { "resolution-mode": "require" }

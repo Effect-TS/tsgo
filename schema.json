@@ -3087,7 +3087,7 @@
         "preferBarrelImport": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
-          "description": "Reports imports of individual modules from packages configured in barrelImportPackages that should be named imports from the package barrel"
+          "description": "Reports imports and re-exports of individual modules from packages configured in barrelImportPackages that should go through the package barrel"
         },
         "preferEffectArray": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
@@ -3112,7 +3112,7 @@
         "preferNamespaceImport": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
-          "description": "Reports named imports from packages configured in namespaceImportPackages that should be namespace imports"
+          "description": "Reports named imports and re-exports from packages configured in namespaceImportPackages that should be namespace imports and re-exports"
         },
         "preferSchemaOverJson": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",

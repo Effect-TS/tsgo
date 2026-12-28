@@ -2,7 +2,7 @@
 
 # `preferBarrelImport`
 
-Reports imports of individual modules from packages configured in barrelImportPackages that should be named imports from the package barrel
+Reports imports and re-exports of individual modules from packages configured in barrelImportPackages that should go through the package barrel
 
 | Property | Value |
 | --- | --- |
@@ -10,7 +10,7 @@ Reports imports of individual modules from packages configured in barrelImportPa
 | Default severity | `off` |
 | Fixable | No |
 | Effect versions | v3, v4 |
-| Diagnostic codes | `TS377148` |
+| Diagnostic codes | `TS377148`, `TS377247`, `TS377248` |
 | Language Service name | `preferBarrelImport` |
 | Oxlint name | `effecttsgo/prefer-barrel-import` |
 
