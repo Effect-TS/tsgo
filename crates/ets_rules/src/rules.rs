@@ -4,7 +4,7 @@ use ets_rule::Rule;
 
 use crate::*;
 
-// go: internal/rules/rules.go:10 All 5f8f858770ddb668
+// go: internal/rules/rules.go:10 All 00b39a38e0c42145
 // All is the list of all diagnostic rules.
 // Add new rules here explicitly - no init() magic.
 //
@@ -74,6 +74,8 @@ pub static ALL: LazyLock<Vec<Rule>> = LazyLock::new(|| {
         (*PREFER_EFFECT_NUMBER).clone(),
         (*PREFER_NAMESPACE_IMPORT).clone(),
         (*PREFER_BARREL_IMPORT).clone(),
+        (*REEXPORT_NAMESPACE_IMPORT).clone(),
+        (*REEXPORT_BARREL_IMPORT).clone(),
         (*GLOBAL_TIMERS).clone(),
         (*GLOBAL_TIMERS_IN_EFFECT).clone(),
         (*RUN_EFFECT_INSIDE_EFFECT).clone(),

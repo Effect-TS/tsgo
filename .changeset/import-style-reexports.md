@@ -2,14 +2,14 @@
 "@effect/tsgo": minor
 ---
 
-`preferBarrelImport` and `preferNamespaceImport` now also report re-exports that contradict the configured import style:
+Add the `reexportBarrelImport` and `reexportNamespaceImport` style rules, off by default. They report re-exports that contradict the configured import style, as `preferBarrelImport` and `preferNamespaceImport` do for imports:
 
 ```ts
-// "barrelImportPackages": ["effect"]
+// reexportBarrelImport, with "barrelImportPackages": ["effect"]
 export * as Arr from "effect/Array" // use `export { Array as Arr } from "effect"`
 export { empty } from "effect/HashMap"
 
-// "namespaceImportPackages": ["effect"]
+// reexportNamespaceImport, with "namespaceImportPackages": ["effect"]
 export { Effect } from "effect" // use `export * as Effect from "effect/Effect"`
 ```
 

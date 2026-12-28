@@ -32,10 +32,3 @@ import * as Option from "effect/Option"
 
 export const usages = [pipe, composeFlow, Effect, identity, Option]
 export type Usages = typeof hole
-
-// @filename: reexports.ts
-// @effect-diagnostics *:off
-// @effect-diagnostics preferNamespaceImport:warning
-
-// reported without a replacement: named re-export followed to the declaring module
-export { pipe, flow as composeFlow } from "effect"

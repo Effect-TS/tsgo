@@ -1,0 +1,75 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/test.ts(5,25): warning TS377247: 'effect/Record' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Record } from "effect"' instead. effect(reexportBarrelImport)
+/.src/test.ts(6,22): warning TS377247: 'effect/Array' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Array as Arr } from "effect"' instead. effect(reexportBarrelImport)
+/.src/test.ts(7,27): warning TS377247: 'effect/Schema' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export type { Schema as Sch } from "effect"' instead. effect(reexportBarrelImport)
+/.src/test.ts(8,29): warning TS377247: 'effect/http/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect/http'. Use 'export { HttpClient } from "effect/http"' instead. effect(reexportBarrelImport)
+/.src/test.ts(9,32): warning TS377247: 'effect/Order' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Order as "quoted name" } from "effect"' instead. effect(reexportBarrelImport)
+/.src/test.ts(12,44): warning TS377248: 'effect/HashMap' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+/.src/test.ts(13,31): warning TS377248: 'effect/Duration' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+
+
+==== /.src/tsconfig.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "plugins": [
+          {
+            "name": "@effect/language-service",
+            "barrelImportPackages": ["effect"]
+          }
+        ]
+      }
+    }
+    
+
+==== /.src/package.json (0 errors) ====
+    { "name": "@effect/test-app", "version": "1.0.0" }
+    
+
+==== /.src/test.ts (7 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics reexportBarrelImport:warning
+    
+    // reported: namespace re-export of a module
+    export * as Record from "effect/Record"
+                            ~~~~~~~~~~~~~~~
+!!! warning TS377247: 'effect/Record' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Record } from "effect"' instead. effect(reexportBarrelImport)
+    export * as Arr from "effect/Array"
+                         ~~~~~~~~~~~~~~
+!!! warning TS377247: 'effect/Array' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Array as Arr } from "effect"' instead. effect(reexportBarrelImport)
+    export type * as Sch from "effect/Schema"
+                              ~~~~~~~~~~~~~~~
+!!! warning TS377247: 'effect/Schema' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export type { Schema as Sch } from "effect"' instead. effect(reexportBarrelImport)
+    export * as HttpClient from "effect/http/HttpClient"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377247: 'effect/http/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect/http'. Use 'export { HttpClient } from "effect/http"' instead. effect(reexportBarrelImport)
+    export * as "quoted name" from "effect/Order"
+                                   ~~~~~~~~~~~~~~
+!!! warning TS377247: 'effect/Order' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Order as "quoted name" } from "effect"' instead. effect(reexportBarrelImport)
+    
+    // reported once per declaration, without a replacement: the barrel forwards no members
+    export { empty, make as makeHashMap } from "effect/HashMap"
+                                               ~~~~~~~~~~~~~~~~
+!!! warning TS377248: 'effect/HashMap' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+    export type { Duration } from "effect/Duration"
+                                  ~~~~~~~~~~~~~~~~~
+!!! warning TS377248: 'effect/Duration' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+    
+    // not reported: re-exports from a barrel
+    export { Effect, pipe } from "effect"
+    export * as Http from "effect/http"
+    
+    // not reported: no names are exported
+    export {} from "effect/Equal"
+    
+    // not reported: `export *` has no barrel form
+    export * from "effect/Option"
+    
+    // not reported: packages outside barrelImportPackages
+    export * as VitestUtils from "@effect/vitest/utils"
+    
+    // not reported: exports without a module
+    const local = 1
+    export { local }
+    

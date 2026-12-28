@@ -1,0 +1,73 @@
+=== Quick Fix Inventory ===
+
+[D1] (5:25-5:40) TS377247: 'effect/Record' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Record } from "effect"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D2] (6:22-6:36) TS377247: 'effect/Array' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Array as Arr } from "effect"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D3] (7:27-7:42) TS377247: 'effect/Schema' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export type { Schema as Sch } from "effect"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D4] (8:29-8:53) TS377247: 'effect/http/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect/http'. Use 'export { HttpClient } from "effect/http"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D5] (9:32-9:46) TS377247: 'effect/Order' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Order as "quoted name" } from "effect"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D6] (12:44-12:60) TS377248: 'effect/HashMap' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D7] (13:31-13:48) TS377248: 'effect/Duration' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D2] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D3] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D4] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D5] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D6] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D6] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D7] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D7] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default

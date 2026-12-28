@@ -1,0 +1,100 @@
+=== Metadata ===
+Effect version: unknown
+
+/.src/test.ts(6,23): warning TS377247: '@acme/ui/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel '@acme/ui'. Use 'export { Http } from "@acme/ui"' instead. effect(reexportBarrelImport)
+/.src/test.ts(8,30): warning TS377248: '@acme/ui/Button' is re-exported directly, but barrelImportPackages expects re-exports from the barrel '@acme/ui'. effect(reexportBarrelImport)
+/.src/test.ts(13,10): warning TS377249: 'Theme' is re-exported by name from '@acme/kit', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Theme from "@acme/kit/Theme"' instead. effect(reexportNamespaceImport)
+/.src/test.ts(15,15): warning TS377250: 'Legacy' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+/.src/test.ts(17,15): warning TS377250: 'Dialog' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+
+
+==== /.src/tsconfig.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "plugins": [
+          {
+            "name": "@effect/language-service",
+            "barrelImportPackages": ["@acme/ui"],
+            "namespaceImportPackages": ["@acme/kit"]
+          }
+        ]
+      }
+    }
+    
+
+==== /.src/package.json (0 errors) ====
+    { "name": "@effect/test-app", "version": "1.0.0" }
+    
+
+==== /.src/node_modules/@acme/ui/package.json (0 errors) ====
+    { "name": "@acme/ui", "version": "1.0.0", "types": "./dist/index.d.ts", "exports": { ".": { "types": "./dist/index.d.ts" }, "./*": { "types": "./dist/*.d.ts" } } }
+    
+
+==== /.src/node_modules/@acme/ui/dist/index.d.ts (0 errors) ====
+    export * as Button from "./Button.js"
+    export * as Http from "./HttpClient.js"
+    
+
+==== /.src/node_modules/@acme/ui/dist/Button.d.ts (0 errors) ====
+    export declare const make: (label: string) => string
+    
+
+==== /.src/node_modules/@acme/ui/dist/HttpClient.d.ts (0 errors) ====
+    export declare const get: (url: string) => string
+    
+
+==== /.src/node_modules/@acme/ui/dist/Hidden.d.ts (0 errors) ====
+    export declare const secret: string
+    
+
+==== /.src/node_modules/@acme/kit/package.json (0 errors) ====
+    { "name": "@acme/kit", "version": "1.0.0", "types": "./dist/index.d.ts", "exports": { ".": { "types": "./dist/index.d.ts" }, "./*": { "types": "./dist/*.d.ts" } } }
+    
+
+==== /.src/node_modules/@acme/kit/dist/index.d.ts (0 errors) ====
+    export * as Dialog from "./Dialog.js"
+    export type * as Theme from "./Theme.js"
+    export type * as Legacy from "./Legacy.js" with { "resolution-mode": "require" }
+    
+
+==== /.src/node_modules/@acme/kit/dist/Dialog.d.ts (0 errors) ====
+    export declare const open: () => void
+    
+
+==== /.src/node_modules/@acme/kit/dist/Theme.d.ts (0 errors) ====
+    export interface Theme { name: string }
+    
+
+==== /.src/node_modules/@acme/kit/dist/Legacy.d.ts (0 errors) ====
+    export interface Legacy { name: string }
+    
+
+==== /.src/test.ts (5 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics reexportBarrelImport:warning
+    // @effect-diagnostics reexportNamespaceImport:warning
+    
+    // reported by reexportBarrelImport: the barrel forwards HttpClient as Http
+    export * as Http from "@acme/ui/HttpClient"
+                          ~~~~~~~~~~~~~~~~~~~~~
+!!! warning TS377247: '@acme/ui/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel '@acme/ui'. Use 'export { Http } from "@acme/ui"' instead. effect(reexportBarrelImport)
+    // reported by reexportBarrelImport without a replacement: the attributes are for this module
+    export type * as Button from "@acme/ui/Button" with { "resolution-mode": "require" }
+                                 ~~~~~~~~~~~~~~~~~
+!!! warning TS377248: '@acme/ui/Button' is re-exported directly, but barrelImportPackages expects re-exports from the barrel '@acme/ui'. effect(reexportBarrelImport)
+    // not reported: no barrel forwards Hidden
+    export * as Hidden from "@acme/ui/Hidden"
+    
+    // reported by reexportNamespaceImport: type-only because the barrel forwards it as a type
+    export { Theme } from "@acme/kit"
+             ~~~~~
+!!! warning TS377249: 'Theme' is re-exported by name from '@acme/kit', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Theme from "@acme/kit/Theme"' instead. effect(reexportNamespaceImport)
+    // reported by reexportNamespaceImport without a replacement: the barrel forwards it with attributes
+    export type { Legacy } from "@acme/kit"
+                  ~~~~~~
+!!! warning TS377250: 'Legacy' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+    // reported by reexportNamespaceImport without a replacement: the attributes are for this module
+    export type { Dialog } from "@acme/kit" with { "resolution-mode": "require" }
+                  ~~~~~~
+!!! warning TS377250: 'Dialog' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+    

@@ -1,0 +1,53 @@
+=== Quick Fix Inventory ===
+
+[D1] (6:23-6:44) TS377247: '@acme/ui/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel '@acme/ui'. Use 'export { Http } from "@acme/ui"' instead. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D2] (8:30-8:47) TS377248: '@acme/ui/Button' is re-exported directly, but barrelImportPackages expects re-exports from the barrel '@acme/ui'. effect(reexportBarrelImport)
+  Fix 0: "Disable reexportBarrelImport for this line"
+  Fix 1: "Disable reexportBarrelImport for entire file"
+
+[D3] (13:10-13:15) TS377249: 'Theme' is re-exported by name from '@acme/kit', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Theme from "@acme/kit/Theme"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D4] (15:15-15:21) TS377250: 'Legacy' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D5] (17:15-17:21) TS377250: 'Dialog' is re-exported by name from '@acme/kit', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D2] Fix 0: "Disable reexportBarrelImport for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable reexportBarrelImport for entire file" ===
+skipped by default
+
+=== [D3] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D4] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D5] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default

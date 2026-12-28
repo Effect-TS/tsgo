@@ -1,0 +1,36 @@
+=== Metadata ===
+Effect version: 4.2.1
+
+/.src/test.ts(5,10): warning TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+/.src/test.ts(5,16): warning TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+
+
+==== /.src/tsconfig.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "plugins": [
+          {
+            "name": "@effect/language-service",
+            "namespaceImportPackages": ["effect"],
+            "topLevelNamedReexports": "follow"
+          }
+        ]
+      }
+    }
+    
+
+==== /.src/package.json (0 errors) ====
+    { "name": "@effect/test-app", "version": "1.0.0" }
+    
+
+==== /.src/test.ts (2 errors) ====
+    // @effect-diagnostics *:off
+    // @effect-diagnostics reexportNamespaceImport:warning
+    
+    // reported without a replacement: named re-export followed to the declaring module
+    export { pipe, flow as composeFlow } from "effect"
+             ~~~~
+!!! warning TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+                   ~~~~~~~~~~~~~~~~~~~
+!!! warning TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+    

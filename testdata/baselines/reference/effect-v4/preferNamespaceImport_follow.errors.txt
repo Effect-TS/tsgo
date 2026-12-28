@@ -1,8 +1,6 @@
 === Metadata ===
 Effect version: 4.2.1
 
-/.src/reexports.ts(5,10): warning TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
-/.src/reexports.ts(5,16): warning TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
 /.src/test.ts(5,10): warning TS377146: 'pipe' is imported by name from 'effect', but namespaceImportPackages expects a namespace import. Use 'import * as Function from "effect/Function"' instead. effect(preferNamespaceImport)
 /.src/test.ts(6,10): warning TS377146: 'flow' is imported by name from 'effect', but namespaceImportPackages expects a namespace import. Use 'import * as Function from "effect/Function"' instead. effect(preferNamespaceImport)
 /.src/test.ts(7,10): warning TS377146: 'hole' is imported by name from 'effect', but namespaceImportPackages expects a namespace import. Use 'import type * as Function from "effect/Function"' instead. effect(preferNamespaceImport)
@@ -56,16 +54,4 @@ Effect version: 4.2.1
     
     export const usages = [pipe, composeFlow, Effect, identity, Option]
     export type Usages = typeof hole
-    
-
-==== /.src/reexports.ts (2 errors) ====
-    // @effect-diagnostics *:off
-    // @effect-diagnostics preferNamespaceImport:warning
-    
-    // reported without a replacement: named re-export followed to the declaring module
-    export { pipe, flow as composeFlow } from "effect"
-             ~~~~
-!!! warning TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
-                   ~~~~~~~~~~~~~~~~~~~
-!!! warning TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(preferNamespaceImport)
     

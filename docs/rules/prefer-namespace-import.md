@@ -2,7 +2,7 @@
 
 # `preferNamespaceImport`
 
-Reports named imports and re-exports from packages configured in namespaceImportPackages that should be namespace imports and re-exports
+Reports named imports from packages configured in namespaceImportPackages that should be namespace imports
 
 | Property | Value |
 | --- | --- |
@@ -10,7 +10,7 @@ Reports named imports and re-exports from packages configured in namespaceImport
 | Default severity | `off` |
 | Fixable | No |
 | Effect versions | v3, v4 |
-| Diagnostic codes | `TS377146`, `TS377147`, `TS377249`, `TS377250` |
+| Diagnostic codes | `TS377146`, `TS377147` |
 | Language Service name | `preferNamespaceImport` |
 | Oxlint name | `effecttsgo/prefer-namespace-import` |
 

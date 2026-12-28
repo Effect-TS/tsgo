@@ -28,34 +28,6 @@
   Fix 0: "Disable preferBarrelImport for this line"
   Fix 1: "Disable preferBarrelImport for entire file"
 
-[D8] (5:25-5:40) TS377247: 'effect/Record' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Record } from "effect"' instead. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D9] (6:22-6:36) TS377247: 'effect/Array' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Array as Arr } from "effect"' instead. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D10] (7:27-7:42) TS377247: 'effect/Schema' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export type { Schema as Sch } from "effect"' instead. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D11] (8:29-8:53) TS377247: 'effect/http/HttpClient' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect/http'. Use 'export { HttpClient } from "effect/http"' instead. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D12] (9:32-9:46) TS377247: 'effect/Order' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Order as "quoted name" } from "effect"' instead. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D13] (12:44-12:60) TS377248: 'effect/HashMap' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
-[D14] (13:31-13:48) TS377248: 'effect/Duration' is re-exported directly, but barrelImportPackages expects re-exports from the barrel 'effect'. effect(preferBarrelImport)
-  Fix 0: "Disable preferBarrelImport for this line"
-  Fix 1: "Disable preferBarrelImport for entire file"
-
 === Quick Fix Application Results ===
 
 === [D1] Fix 0: "Disable preferBarrelImport for this line" ===
@@ -98,46 +70,4 @@ skipped by default
 skipped by default
 
 === [D7] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D8] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D8] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D9] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D9] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D10] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D10] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D11] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D11] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D12] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D12] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D13] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D13] Fix 1: "Disable preferBarrelImport for entire file" ===
-skipped by default
-
-=== [D14] Fix 0: "Disable preferBarrelImport for this line" ===
-skipped by default
-
-=== [D14] Fix 1: "Disable preferBarrelImport for entire file" ===
 skipped by default

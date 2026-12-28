@@ -12,8 +12,6 @@
 ==== /.src/node_modules/@acme/kit/package.json (0 flows) ====
 ==== /.src/node_modules/@acme/kit/dist/index.d.ts (0 flows) ====
 ==== /.src/node_modules/@acme/kit/dist/Dialog.d.ts (0 flows) ====
-==== /.src/node_modules/@acme/kit/dist/Theme.d.ts (0 flows) ====
-==== /.src/node_modules/@acme/kit/dist/Legacy.d.ts (0 flows) ====
 ==== /.src/test.ts (3 flows) ====
 
 === Piping Flow ===
@@ -57,4 +55,3 @@ Transformations (1):
       callee: get
       args: (constant)
       outType: string
-==== /.src/reexports.ts (0 flows) ====
