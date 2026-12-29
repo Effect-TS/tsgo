@@ -27,21 +27,38 @@ import { runCommand, runCommandCaptureSplit, runCommandExitCode, runCommandStrin
 export const tsrsOptimizations = ["none", "pgo", "pgo-bolt"] as const
 export type TsrsOptimization = typeof tsrsOptimizations[number]
 
+// The runner of the release builds on Apple Silicon macOS (Oxlint for both darwin targets, tsrs for darwin-arm64).
+// GitHub's `macos-latest` often never assigned a runner to these jobs. Namespace has no Intel macOS machines, so tsrs
+// for darwin-x64 stays on GitHub.
+export const macosArm64Runner = "namespace-profile-macos-default"
+
 // The patched tsrs binary (crates/ets_tsrs, binary `tsrs`), released per tsrs version (upstream.json components.tsrs)
 // for the targets tsrs publishes a glibc, macOS or Windows binary for, each built natively on the runner tsrs's
-// release uses and optimized as there (`build`: PGO, plus BOLT on Linux; `build-windows`: PGO). ubuntu-22.04 keeps the
-// glibc requirement at 2.35. `effect-tsgo patch --tsrs` swaps it in for the binary of the user's installed
-// `@tsrs/<target>` package. tsrs's musl targets (`build-musl`: static, no PGO) are not built, see
-// `tsrsSkippedUpstreamTargets`.
+// release uses (except `upstreamRunner` entries) and optimized as there (`build`: PGO, plus BOLT on Linux;
+// `build-windows`: PGO). ubuntu-22.04 keeps the glibc requirement at 2.35. `effect-tsgo patch --tsrs` swaps it in for
+// the binary of the user's installed `@tsrs/<target>` package. tsrs's musl targets (`build-musl`: static, no PGO) are
+// not built, see `tsrsSkippedUpstreamTargets`.
+//
+// `upstreamRunner` is tsrs's runner where ours differs, for the parity check.
 export const tsrsBuildTargets = {
-  "darwin-arm64": { rustTarget: "aarch64-apple-darwin", runner: "macos-latest", optimization: "pgo" },
+  "darwin-arm64": {
+    rustTarget: "aarch64-apple-darwin",
+    runner: macosArm64Runner,
+    upstreamRunner: "macos-latest",
+    optimization: "pgo"
+  },
   "darwin-x64": { rustTarget: "x86_64-apple-darwin", runner: "macos-26-intel", optimization: "pgo" },
   "linux-x64": { rustTarget: "x86_64-unknown-linux-gnu", runner: "ubuntu-22.04", optimization: "pgo-bolt" },
   "linux-arm64": { rustTarget: "aarch64-unknown-linux-gnu", runner: "ubuntu-22.04-arm", optimization: "pgo-bolt" },
   "win32-x64": { rustTarget: "x86_64-pc-windows-msvc", runner: "windows-latest", optimization: "pgo" },
   "win32-arm64": { rustTarget: "aarch64-pc-windows-msvc", runner: "windows-11-arm", optimization: "pgo" }
 } as const satisfies Partial<
-  Record<BuildTarget, { readonly rustTarget: string; readonly runner: string; readonly optimization: TsrsOptimization }>
+  Record<BuildTarget, {
+    readonly rustTarget: string
+    readonly runner: string
+    readonly upstreamRunner?: string
+    readonly optimization: TsrsOptimization
+  }>
 >
 
 export type TsrsBuildTarget = keyof typeof tsrsBuildTargets
@@ -561,7 +578,8 @@ export const tsrsReleaseParityProblems = (workflow: string) => {
   if (/^\s+(?:TARGET_)?CC:/m.test(workflow)) problems.push("sets a C compiler (CC or TARGET_CC)")
   const upstream = parseTsrsReleaseTargets(workflow)
   const ours = new Map<string, string>(
-    Object.values(tsrsBuildTargets).map(({ rustTarget, runner }) => [rustTarget, runner])
+    Object.values(tsrsBuildTargets).map((target) =>
+      [target.rustTarget, "upstreamRunner" in target ? target.upstreamRunner : target.runner])
   )
   for (const [target, runner] of upstream) {
     if ((tsrsSkippedUpstreamTargets as ReadonlyArray<string>).includes(target)) continue

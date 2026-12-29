@@ -189,7 +189,7 @@ test("builds the tsrs binary once per tsrs version and tsrs platform, natively",
     tsrs.map(({ optimize, runner, target, timeoutMinutes, version }) =>
       `${version} ${target} ${runner} ${optimize} ${timeoutMinutes}`),
     versions.flatMap((version) => [
-      `${version} darwin-arm64 macos-latest pgo 120`,
+      `${version} darwin-arm64 namespace-profile-macos-default pgo 120`,
       `${version} darwin-x64 macos-26-intel pgo 180`,
       `${version} linux-x64 ubuntu-22.04 pgo-bolt 120`,
       `${version} linux-arm64 ubuntu-22.04-arm pgo-bolt 120`,

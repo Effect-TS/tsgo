@@ -2736,6 +2736,12 @@
         "effecttsgo/redundant-schema-tag-identifier": {
           "$ref": "#/definitions/RuleNoConfig"
         },
+        "effecttsgo/reexport-barrel-import": {
+          "$ref": "#/definitions/RuleNoConfig"
+        },
+        "effecttsgo/reexport-namespace-import": {
+          "$ref": "#/definitions/RuleNoConfig"
+        },
         "effecttsgo/result-match-to-from-result": {
           "$ref": "#/definitions/RuleNoConfig"
         },

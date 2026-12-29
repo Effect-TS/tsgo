@@ -406,6 +406,8 @@
         "redundantMapError": "warning",
         "redundantOrDie": "warning",
         "redundantSchemaTagIdentifier": "warning",
+        "reexportBarrelImport": "warning",
+        "reexportNamespaceImport": "warning",
         "resultMatchToFromResult": "warning",
         "runOfExitToRunExit": "warning",
         "schemaNumber": "warning",
@@ -3812,6 +3814,56 @@
             "start": 100,
             "end": 109,
             "text": "Identifier 'Preview' is redundant since it equals the _tag value. effect(redundantSchemaTagIdentifier)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reexportBarrelImport",
+      "group": "style",
+      "description": "Reports re-exports of individual modules from packages configured in barrelImportPackages that should go through the package barrel",
+      "defaultSeverity": "off",
+      "fixable": false,
+      "supportedEffect": [
+        "v3",
+        "v4"
+      ],
+      "codes": [
+        377247,
+        377248
+      ],
+      "preview": {
+        "sourceText": "export * as Record from \"effect/Record\"\n",
+        "diagnostics": [
+          {
+            "start": 24,
+            "end": 39,
+            "text": "'effect/Record' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel 'effect'. Use 'export { Record } from \"effect\"' instead. effect(reexportBarrelImport)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reexportNamespaceImport",
+      "group": "style",
+      "description": "Reports named re-exports from packages configured in namespaceImportPackages that should be namespace re-exports",
+      "defaultSeverity": "off",
+      "fixable": false,
+      "supportedEffect": [
+        "v3",
+        "v4"
+      ],
+      "codes": [
+        377249,
+        377250
+      ],
+      "preview": {
+        "sourceText": "export { Effect } from \"effect\"\n",
+        "diagnostics": [
+          {
+            "start": 9,
+            "end": 15,
+            "text": "'Effect' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as Effect from \"effect/Effect\"' instead. effect(reexportNamespaceImport)"
           }
         ]
       }

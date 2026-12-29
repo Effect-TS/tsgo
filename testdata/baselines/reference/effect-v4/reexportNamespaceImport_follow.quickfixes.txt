@@ -1,0 +1,23 @@
+=== Quick Fix Inventory ===
+
+[D1] (5:10-5:14) TS377250: 'pipe' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D2] (5:16-5:35) TS377250: 'flow' is re-exported by name from 'effect', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D2] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default

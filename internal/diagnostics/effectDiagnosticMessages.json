@@ -734,5 +734,21 @@
     "`Schema.Struct({})` as tool parameters breaks structured-output schema generation for some providers. Use `Tool.EmptyParams` instead. effect(emptySchemaStructInTool)": {
         "category": "Suggestion",
         "code": 377237
+    },
+    "'{0}' is re-exported directly, but barrelImportPackages expects named re-exports from the barrel '{1}'. Use '{2}' instead. effect(reexportBarrelImport)": {
+        "category": "Suggestion",
+        "code": 377247
+    },
+    "'{0}' is re-exported directly, but barrelImportPackages expects re-exports from the barrel '{1}'. effect(reexportBarrelImport)": {
+        "category": "Suggestion",
+        "code": 377248
+    },
+    "'{0}' is re-exported by name from '{1}', but namespaceImportPackages expects a namespace re-export. Use '{2}' instead. effect(reexportNamespaceImport)": {
+        "category": "Suggestion",
+        "code": 377249
+    },
+    "'{0}' is re-exported by name from '{1}', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)": {
+        "category": "Suggestion",
+        "code": 377250
     }
 }

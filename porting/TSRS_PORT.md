@@ -167,7 +167,7 @@ at the pinned commit, in `_tools/repoctl/src/tsrsRelease.ts`. `repoctl build art
 `_packages/tsgo-<t>/artifacts/tsrs/<tsrs version>/tsrs[.exe]`, with `[profile.release]` copied from tsrs's (fat LTO,
 one codegen unit; keep in sync on tsrs bumps). Targets and their optimization are tsrs's (`tsrsBuildTargets`, which the
 release matrix passes on): darwin-arm64 and darwin-x64 PGO, linux-x64 and linux-arm64 PGO + BOLT, win32-x64 PGO, each
-on tsrs's runner. The flags, profile settings, C compiler (the runner's default: gcc, Apple clang, MSVC) and strip
+on tsrs's runner except darwin-arm64, which runs on Namespace (`upstreamRunner`). The flags, profile settings, C compiler (the runner's default: gcc, Apple clang, MSVC) and strip
 behaviour are tsrs's: an instrumented build (`-Cprofile-generate -Clto=thin`, outside `target/`), the training, an
 `llvm-profdata` merge, the final `-Cprofile-use` build (Linux: `--emit-relocs`, symbols kept), then on Linux
 `bolt.sh` with BOLT from the LLVM release that matches rustc's (instrument, retrain, rewrite, gates, strip). The local
@@ -203,7 +203,7 @@ reusing one profile for both sides is not done, since it leaves every function a
 
 How it is wired: `tsrs` is a release component like `typescript` and `oxlint`, independent of the TypeScript
 versions: the release plan has one `<target>__tsrs__<tsrs version>` job per `components.tsrs` version and tsrs target
-(`releasePlan.ts`), built natively on tsrs's runners (`macos-latest`, `macos-26-intel`, `ubuntu-22.04` for glibc 2.35,
+(`releasePlan.ts`), built natively (`namespace-profile-macos-default`, `macos-26-intel`, `ubuntu-22.04` for glibc 2.35,
 `ubuntu-22.04-arm`, `windows-latest`) with the Rust workspace toolchain and CMake (setup-repo), with tsrs's job
 timeouts plus the Effect workload (120 minutes, Windows 180). `repoctl submodules setup --component tsrs
 --version <v>` checks out tsrs at that version's gitHead (next to the TypeScript it ports, for the codegen).
