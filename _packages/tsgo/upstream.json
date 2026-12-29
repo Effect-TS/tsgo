@@ -8,7 +8,7 @@
       "next": "7.2.0-dev.20261217.1"
     },
     "oxlint": {
-      "latest": "1.99.0"
+      "latest": "1.100.0"
     },
     "oxlint-tsgolint": {
       "latest": "7.1.2000"
@@ -49,6 +49,9 @@
       }
     },
     "oxlint": {
+      "1.100.0": {
+        "gitHead": "986827e17eb0e6e16d42c7a26da177e85f7f8f6c"
+      },
       "1.98.0": {
         "gitHead": "0c45df6e8cde88bdeaef432ace6b00620420135a"
       },
@@ -83,18 +86,18 @@
       }
     },
     {
-      "name": "oxlint@1.99.0",
-      "description": "Oxlint 1.99.0 compatibility runtime",
+      "name": "oxlint@1.100.0",
+      "description": "Oxlint 1.100.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.99.0",
+        "oxlint": "1.100.0",
         "oxlint-tsgolint": "7.1.2000"
       }
     },
     {
-      "name": "oxlint@1.98.0",
-      "description": "Oxlint 1.98.0 compatibility runtime",
+      "name": "oxlint@1.99.0",
+      "description": "Oxlint 1.99.0 compatibility runtime",
       "dependencies": {
-        "oxlint": "1.98.0",
+        "oxlint": "1.99.0",
         "oxlint-tsgolint": "7.1.2000"
       }
     },

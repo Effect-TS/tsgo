@@ -1660,9 +1660,15 @@
                     {
                       "additionalProperties": {
                         "items": {
+                          "pattern": "^[^*]*([*][^*]*)?$",
                           "type": "string"
                         },
+                        "minItems": 1,
                         "type": "array"
+                      },
+                      "propertyNames": {
+                        "pattern": "^[^*]*([*][^*]*)?$",
+                        "type": "string"
                       },
                       "type": "object"
                     },
