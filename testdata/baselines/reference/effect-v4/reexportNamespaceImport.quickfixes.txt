@@ -1,0 +1,83 @@
+=== Quick Fix Inventory ===
+
+[D1] (5:10-5:16) TS377249: 'Effect' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as Effect from "effect/Effect"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D2] (6:10-6:24) TS377249: 'Predicate' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as P from "effect/Predicate"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D3] (6:26-6:49) TS377249: 'Stream' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export * as "quoted name" from "effect/Stream"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D4] (7:10-7:20) TS377249: 'HttpClient' is re-exported by name from 'effect/http', but namespaceImportPackages expects a namespace re-export. Use 'export * as HttpClient from "effect/http/HttpClient"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D5] (10:15-10:20) TS377249: 'Layer' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Layer from "effect/Layer"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D6] (11:10-11:22) TS377249: 'Context' is re-exported by name from 'effect', but namespaceImportPackages expects a namespace re-export. Use 'export type * as Context from "effect/Context"' instead. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D7] (14:10-14:13) TS377250: 'map' is re-exported by name from 'effect/Array', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+[D8] (15:10-15:26) TS377250: 'some' is re-exported by name from 'effect/Option', but namespaceImportPackages expects namespace re-exports. effect(reexportNamespaceImport)
+  Fix 0: "Disable reexportNamespaceImport for this line"
+  Fix 1: "Disable reexportNamespaceImport for entire file"
+
+=== Quick Fix Application Results ===
+
+=== [D1] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D1] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D2] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D2] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D3] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D3] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D4] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D4] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D5] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D5] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D6] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D6] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D7] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D7] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default
+
+=== [D8] Fix 0: "Disable reexportNamespaceImport for this line" ===
+skipped by default
+
+=== [D8] Fix 1: "Disable reexportNamespaceImport for entire file" ===
+skipped by default

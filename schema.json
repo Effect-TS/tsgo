@@ -3199,6 +3199,16 @@
           "default": "suggestion",
           "description": "Suggests removing redundant identifier argument when it equals the tag value in Schema.TaggedClass/TaggedError/TaggedRequest"
         },
+        "reexportBarrelImport": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Reports re-exports of individual modules from packages configured in barrelImportPackages that should go through the package barrel"
+        },
+        "reexportNamespaceImport": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Reports named re-exports from packages configured in namespaceImportPackages that should be namespace re-exports"
+        },
         "resultMatchToFromResult": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "suggestion",

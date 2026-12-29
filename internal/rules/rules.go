@@ -70,6 +70,8 @@ var All = []rule.Rule{
 	PreferEffectNumber,
 	PreferNamespaceImport,
 	PreferBarrelImport,
+	ReexportNamespaceImport,
+	ReexportBarrelImport,
 	GlobalTimers,
 	GlobalTimersInEffect,
 	RunEffectInsideEffect,
