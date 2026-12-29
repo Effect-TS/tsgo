@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       runs-on:
-        # Release keeps the default: its jobs stay on GitHub-hosted runners for npm provenance.
+        # Release keeps the default. Its publish job must stay on a GitHub-hosted runner for npm provenance.
         description: Runner label of the matrix job
         required: false
         type: string

@@ -7,7 +7,7 @@ import {
   type TsrsBuildTarget,
   type TsrsOptimization
 } from "./build.ts"
-import { tsrsBinaryFileName } from "./tsrsRelease.ts"
+import { macosArm64Runner, tsrsBinaryFileName } from "./tsrsRelease.ts"
 import type { ComponentName, Upstream } from "./upstream.ts"
 
 export interface ReleaseArtifactPlan {
@@ -57,7 +57,7 @@ const artifactPlan = (
 }
 
 const oxlintRunner = (target: BuildTarget) =>
-  target.startsWith("darwin-") ? "macos-latest" : target.startsWith("win32-") ? "windows-latest" : "ubuntu-latest"
+  target.startsWith("darwin-") ? macosArm64Runner : target.startsWith("win32-") ? "windows-latest" : "ubuntu-latest"
 
 export const buildReleasePlan = (upstream: typeof Upstream.Type): ReadonlyArray<ReleaseArtifactPlan> => [
   ...sortedVersions(upstream.components.typescript).flatMap((version) =>
@@ -69,7 +69,7 @@ export const buildReleasePlan = (upstream: typeof Upstream.Type): ReadonlyArray<
   ...sortedVersions(upstream.components.oxlint).flatMap((version) =>
     (Object.keys(oxlintBuildTargets) as Array<keyof typeof oxlintBuildTargets>).map((target) =>
       artifactPlan("oxlint", version, target, oxlintRunner(target)))),
-  // The patched tsrs binary, once per tsrs version and target, natively on the runner tsrs's own release uses.
+  // The patched tsrs binary, once per tsrs version and target, natively on its tsrsBuildTargets runner.
   ...sortedVersions(upstream.components.tsrs ?? {}).flatMap((version) =>
     (Object.keys(tsrsBuildTargets) as Array<TsrsBuildTarget>).map((target) =>
       artifactPlan("tsrs", version, target, tsrsBuildTargets[target].runner, {
