@@ -53,7 +53,7 @@ test("builds tsrs per tsrs version on its native platforms only, optimized as ts
   assert.deepEqual(
     Object.entries(tsrsBuildTargets).map(([target, { optimization, runner }]) => `${target} ${runner} ${optimization}`),
     [
-      "darwin-arm64 macos-latest pgo",
+      "darwin-arm64 namespace-profile-macos-default pgo",
       "darwin-x64 macos-26-intel pgo",
       "linux-x64 ubuntu-22.04 pgo-bolt",
       "linux-arm64 ubuntu-22.04-arm pgo-bolt",
