@@ -1,5 +1,12 @@
 # @effect/tsgo
 
+## 0.81.1
+
+### Patch Changes
+
+- 136f056: Point VS Code at the detected native TypeScript in `effect-tsgo setup`. When setup detects `@typescript/native` as the project's native TypeScript, the VS Code settings it adds are now `"js/ts.tsdk.path": "./node_modules/@typescript/native/bin"` and `"js/ts.tsdk.additionalLocations": ["./node_modules/@typescript/native/bin"]` instead of the `./node_modules/typescript/bin` path. Settings that already have these keys are left as they are, so change them by hand if an earlier run wrote the old path.
+- f2dcfd8: Update the TypeScript next tag to [`typescript@next`](https://www.npmjs.com/package/typescript/v/7.2.0-dev.20261217.1), which ships [`typescript-go`](https://github.com/microsoft/typescript-go/commit/b7dbe4cb744bcc727f304952257b598c750c3970) commit `b7dbe4cb744bcc727f304952257b598c750c3970`, update the TypeScript beta tag to [`typescript@beta`](https://www.npmjs.com/package/typescript/v/7.1.0-beta), update the TypeScript rc tag to [`typescript@rc`](https://www.npmjs.com/package/typescript/v/7.1.1-rc), and update the TypeScript latest tag to [`typescript@latest`](https://www.npmjs.com/package/typescript/v/7.1.2). Refresh the tsconfig schema from JSON Schema Store. Refresh the Oxlint configuration schema from the selected package.
+
 ## 0.81.0
 
 ### Minor Changes
