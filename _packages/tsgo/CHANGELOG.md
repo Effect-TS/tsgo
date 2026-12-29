@@ -1,5 +1,26 @@
 # @effect/tsgo
 
+## 0.81.0
+
+### Minor Changes
+
+- d0f9085: Add the `reexportBarrelImport` and `reexportNamespaceImport` style rules, off by default. They report re-exports that contradict the configured import style, as `preferBarrelImport` and `preferNamespaceImport` do for imports:
+  
+  ```ts
+  // reexportBarrelImport, with "barrelImportPackages": ["effect"]
+  export * as Arr from "effect/Array" // use `export { Array as Arr } from "effect"`
+  export { empty } from "effect/HashMap"
+  
+  // reexportNamespaceImport, with "namespaceImportPackages": ["effect"]
+  export { Effect } from "effect" // use `export * as Effect from "effect/Effect"`
+  ```
+  
+  Members of a module, such as `empty`, are reported without a replacement, because re-exporting their namespace instead would change the exported name. `export * from` is not reported.
+
+### Patch Changes
+
+- e8e4f6e: Build the macOS release binaries of Oxlint (`darwin-arm64` and `darwin-x64`) and of tsrs for `darwin-arm64` on Namespace runners instead of GitHub's `macos-latest`, which often never assigned a runner and left releases unpublished. tsrs for `darwin-x64` still builds on GitHub's Intel runner, and packages are still published from a GitHub-hosted runner with npm provenance.
+
 ## 0.80.1
 
 ### Patch Changes
