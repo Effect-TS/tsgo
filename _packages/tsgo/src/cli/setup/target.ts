@@ -73,13 +73,20 @@ export const create = (
         return relativePath.startsWith(".") ? relativePath : `./${relativePath}`
       })
       : Option.none()
+    // VS Code resolves the compiler from this package, so it must be the native TypeScript that `patch` patches.
+    const tsdkPath = `./node_modules/${
+      Option.match(assessment.packageJson.typescriptVersion, {
+        onNone: () => defaultTypescriptPackageName,
+        onSome: (dependency) => dependency.packageName ?? defaultTypescriptPackageName
+      })
+    }/bin`
     const vscodeSettings: Option.Option<Target.VSCodeSettings> = editors.includes("vscode")
       ? Option.some({
         settings: {
           "js/ts.experimental.useTsgo": true,
-          "js/ts.tsdk.path": "./node_modules/typescript/bin",
+          "js/ts.tsdk.path": tsdkPath,
           "js/ts.tsdk.promptToUseWorkspaceVersion": true,
-          "js/ts.tsdk.additionalLocations": ["./node_modules/typescript/bin"]
+          "js/ts.tsdk.additionalLocations": [tsdkPath]
         }
       })
       : Option.none()
