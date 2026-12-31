@@ -121,7 +121,7 @@ pub fn parse_test_files_and_symlinks_with_options<T>(
                 current_file_content.clear();
                 seen_content_line = false;
                 current_file_name = ets_go::strings::trim_space(&test_meta_data[2]).to_string();
-                current_file_options = BTreeMap::new();
+                current_file_options.clear();
             } else {
                 // Store result file - always save for regular tests, but skip empty implicit first file for fourslash
                 let should_save_file = !options.allow_implicit_first_file
@@ -140,7 +140,7 @@ pub fn parse_test_files_and_symlinks_with_options<T>(
                 current_file_content.clear();
                 seen_content_line = false;
                 current_file_name = meta_data_value;
-                current_file_options = BTreeMap::new();
+                current_file_options.clear();
             }
         } else {
             // Subfile content line

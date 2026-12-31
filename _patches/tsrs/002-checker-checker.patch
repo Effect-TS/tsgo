@@ -16,7 +16,7 @@ Rust-only: tsrs's check_source_file_piece (a heavy declaration file split over s
 errors a piece reports in that piece's checker.
 
 diff --git a/crates/tsrs_checker/src/checker.rs b/crates/tsrs_checker/src/checker.rs
-index 89c00e69..037498ac 100644
+index 278a0b57..805373cd 100644
 --- a/crates/tsrs_checker/src/checker.rs
 +++ b/crates/tsrs_checker/src/checker.rs
 @@ -9,6 +9,38 @@ use crate::direct_bitflags as bitflags;
@@ -59,11 +59,11 @@ index 89c00e69..037498ac 100644
  
  bitflags! {
 diff --git a/crates/tsrs_checker/src/checker_02.rs b/crates/tsrs_checker/src/checker_02.rs
-index 13c1635e..ea01496e 100644
+index 3f473e93..88d1e94b 100644
 --- a/crates/tsrs_checker/src/checker_02.rs
 +++ b/crates/tsrs_checker/src/checker_02.rs
-@@ -8,6 +8,34 @@ use tsrs_diagnostics as diagnostics;
- use tsrs_diagnostics::Message;
+@@ -6,6 +6,34 @@ use tsrs_core::*;
+ use tsrs_diagnostics as diagnostics;
  
  impl Checker {
 +    // effect-tsgo patch 002 (checker.go `Checker.AddDiagnostic`).
@@ -97,7 +97,7 @@ index 13c1635e..ea01496e 100644
      // Return the type-only declaration node (if any) for the given alias symbol (non-transitively)
      // checker.go:2174
      pub fn get_type_only_alias_declaration(&mut self, symbol: P<Symbol>) -> Option<P<Node>> {
-@@ -132,6 +160,7 @@ impl Checker {
+@@ -131,6 +159,7 @@ impl Checker {
      ) {
          self.ctx = Some(ctx.clone());
          let links = self.source_file_links.get(source_file);
@@ -105,7 +105,7 @@ index 13c1635e..ea01496e 100644
          if !links.type_checked.get() {
              // tsrs-only: TSRS_TRACE_UNION_REDUCTION (uniontrace.rs) prints each checker's file order.
              if crate::uniontrace::enabled() {
-@@ -155,6 +184,8 @@ impl Checker {
+@@ -154,6 +183,8 @@ impl Checker {
              self.produce_deferred_diagnostics();
              self.reported_unreachable_nodes.clear();
              links.type_checked.set(true);
@@ -114,7 +114,7 @@ index 13c1635e..ea01496e 100644
          }
          if check_unused && !links.unused_checked.get() {
              // The unused identifiers check relies on a full type check having first been performed
-@@ -164,6 +195,10 @@ impl Checker {
+@@ -163,6 +194,10 @@ impl Checker {
              }
              links.unused_checked.set(true);
          }
@@ -126,10 +126,10 @@ index 13c1635e..ea01496e 100644
              self.was_canceled = true;
          }
 diff --git a/crates/tsrs_checker/src/program.rs b/crates/tsrs_checker/src/program.rs
-index 6544dc92..be754d8c 100644
+index 5fbd7270..770f56c6 100644
 --- a/crates/tsrs_checker/src/program.rs
 +++ b/crates/tsrs_checker/src/program.rs
-@@ -8,7 +8,9 @@ pub use tsrs_tsoptions::{ParsedCommandLine, SourceOutputAndProjectReference};
+@@ -7,7 +7,9 @@ pub use tsrs_tsoptions::{ParsedCommandLine, SourceOutputAndProjectReference};
  
  /// Go `checker.Program` (plus the `modulespecifiers.ModuleSpecifierGenerationHost` methods the checker calls).
  /// `ast.HasFileName` parameters are `P<SourceFile>`.
@@ -140,7 +140,7 @@ index 6544dc92..be754d8c 100644
      fn options(&self) -> P<CompilerOptions>;
      fn source_files(&self) -> &'static [P<SourceFile>];
      fn bind_source_files(&self);
-@@ -36,6 +38,8 @@ pub trait Program: Send + Sync {
+@@ -35,6 +37,8 @@ pub trait Program: Send + Sync {
      fn get_import_helpers_import_specifier(&self, path: &Path) -> Option<P<Node>>;
      fn source_file_may_be_emitted(&self, source_file: P<SourceFile>, force_dts_emit: bool) -> bool;
      fn is_source_file_default_library(&self, path: &Path) -> bool;
@@ -150,10 +150,10 @@ index 6544dc92..be754d8c 100644
          &self,
          path: &Path,
 diff --git a/crates/tsrs_compiler/src/checker_program.rs b/crates/tsrs_compiler/src/checker_program.rs
-index 8cd02a97..b9b9fed5 100644
+index d8299d03..06bec10a 100644
 --- a/crates/tsrs_compiler/src/checker_program.rs
 +++ b/crates/tsrs_compiler/src/checker_program.rs
-@@ -88,6 +88,11 @@ impl tsrs_checker::Program for Program {
+@@ -92,6 +92,11 @@ impl tsrs_checker::Program for Program {
          Program::is_source_file_default_library(self, path)
      }
  
@@ -166,7 +166,7 @@ index 8cd02a97..b9b9fed5 100644
          &self,
          path: &Path,
 diff --git a/crates/tsrs_ls/src/autoimport/aliasresolver.rs b/crates/tsrs_ls/src/autoimport/aliasresolver.rs
-index d3cc03ef..37a9c135 100644
+index 7d65770c..6b876454 100644
 --- a/crates/tsrs_ls/src/autoimport/aliasresolver.rs
 +++ b/crates/tsrs_ls/src/autoimport/aliasresolver.rs
 @@ -205,6 +205,12 @@ impl checker::Program for AliasResolver {

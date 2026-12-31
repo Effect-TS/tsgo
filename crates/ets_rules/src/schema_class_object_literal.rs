@@ -80,7 +80,7 @@ pub static SCHEMA_CLASS_OBJECT_LITERAL: LazyLock<Rule> = LazyLock::new(|| Rule {
                     continue;
                 }
                 if !is_schema_class_instance(ctx, &mut classes, Some(member)) {
-                    class_name = String::new();
+                    class_name.clear();
                     break;
                 }
                 if class_name.is_empty() {

@@ -11,10 +11,10 @@ shim reaches these unexported checker methods through extra-shim.json linknames)
 Both are also used by flatMapConditionalToFilterOrFail and flatMapToTap (and their helpers).
 
 diff --git a/crates/tsrs_checker/src/checker_07.rs b/crates/tsrs_checker/src/checker_07.rs
-index 05f83ce4..5a871702 100644
+index 19abf902..98e38291 100644
 --- a/crates/tsrs_checker/src/checker_07.rs
 +++ b/crates/tsrs_checker/src/checker_07.rs
-@@ -2572,7 +2572,7 @@ impl Checker {
+@@ -2707,7 +2707,7 @@ impl Checker {
      }
  
      // checker.go:14605
@@ -24,15 +24,15 @@ index 05f83ce4..5a871702 100644
          s1: P<Symbol>,
          s2: P<Symbol>,
 diff --git a/crates/tsrs_checker/src/flow.rs b/crates/tsrs_checker/src/flow.rs
-index 75fb7452..766625be 100644
+index f0980e16..c038a0d7 100644
 --- a/crates/tsrs_checker/src/flow.rs
 +++ b/crates/tsrs_checker/src/flow.rs
-@@ -4450,7 +4450,7 @@ impl Checker {
+@@ -4780,7 +4780,7 @@ impl Checker {
  
      // Check if a parameter, catch variable, or mutable local variable is assigned anywhere
      // flow.go:2661
 -    pub(crate) fn is_symbol_assigned(&mut self, symbol: P<Symbol>) -> bool {
 +    pub fn is_symbol_assigned(&mut self, symbol: P<Symbol>) -> bool {
          self.ensure_assignments_marked(symbol);
-         self.marked_assignment_symbol_links.get(symbol).last_assignment_pos.get()
-             != LastAssignmentPosition::None
+         self.marked_assignment_symbol_links
+             .try_get(symbol)

@@ -186,7 +186,7 @@ it and the BOLT-optimized binary must print byte-identical output to the PGO one
 The same patch lets `bolt.sh` use a `tsrs_determinism` built without `--locked` (the patched checkout's `Cargo.lock`
 lacks our crates). `repoctl tsrs check` fails when tsrs's release workflow drops a mirrored setting or changes its
 targets or runners (`tsrsReleaseWorkflowSnippets`), so a tsrs bump updates the pipeline with it. tsrs's musl packages
-(static, no PGO) are not built: they are discovered but skipped with "Linux musl is not supported by the packaged tsrs
+(static) are not built: they are discovered but skipped with "Linux musl is not supported by the packaged tsrs
 integration", and hosts tsrs publishes no binary for have nothing to patch.
 
 Measured on linux-x64 (12 cores, 2026-10-26, medians of 7 interleaved runs, identical output): on mui-docs, which no
