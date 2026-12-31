@@ -36,8 +36,8 @@ export const macosArm64Runner = "namespace-profile-macos-default"
 // for the targets tsrs publishes a glibc, macOS or Windows binary for, each built natively on the runner tsrs's
 // release uses (except `upstreamRunner` entries) and optimized as there (`build`: PGO, plus BOLT on Linux;
 // `build-windows`: PGO). ubuntu-22.04 keeps the glibc requirement at 2.35. `effect-tsgo patch --tsrs` swaps it in for
-// the binary of the user's installed `@tsrs/<target>` package. tsrs's musl targets (`build-musl`: static, no PGO) are
-// not built, see `tsrsSkippedUpstreamTargets`.
+// the binary of the user's installed `@tsrs/<target>` package. tsrs's musl targets (`build`: static, PGO and BOLT)
+// are not built, see `tsrsSkippedUpstreamTargets`.
 //
 // `upstreamRunner` is tsrs's runner where ours differs, for the parity check.
 export const tsrsBuildTargets = {
@@ -125,10 +125,18 @@ export const tsrsCargoEnvironment = (options: {
     environment.CARGO_TARGET_DIR = options.phase.targetDirectory
     if (macOS) environment.CFLAGS = "-fno-profile-generate"
   } else {
-    // --emit-relocs keeps the relocations BOLT needs to move code (the code itself is unchanged).
+    // --emit-relocs keeps the relocations BOLT needs to move code (the code itself is unchanged). On Apple silicon the
+    // two frameworks only --watch uses are loaded at their first call instead of at every start (tsrs's reasons are in
+    // its `cargo build` step).
     environment.CARGO_ENCODED_RUSTFLAGS = encodedRustflags([
       `-Cprofile-use=${options.phase.profile}`,
-      ...(bolt ? ["-Clink-arg=-Wl,--emit-relocs"] : [])
+      ...(bolt ? ["-Clink-arg=-Wl,--emit-relocs"] : []),
+      ...(options.target === "darwin-arm64"
+        ? [
+          "-Clink-arg=-Wl,-delay_framework,CoreFoundation",
+          "-Clink-arg=-Wl,-delay_framework,CoreServices"
+        ]
+        : [])
     ])
     if (macOS) environment.CFLAGS = "-fno-profile-use"
   }
@@ -537,10 +545,12 @@ export const tsrsReleaseWorkflowSnippets = [
   "run: cargo build --release --locked -p tsrs_cli -p tsrs_testrunner -p tsrs_fourslash_server --bins --features \"$TSRS_CARGO_FEATURES\" --target ${{ matrix.target }}",
   "run: .github/scripts/pgo-train.sh \"$RUNNER_TEMP/pgo/target/${{ matrix.target }}/release\" \"$RUNNER_TEMP/pgo/raw\" \"$RUNNER_TEMP/pgo/bench\"",
   "\"$profdata\" merge -o \"$RUNNER_TEMP/pgo/merged.profdata\" \"$RUNNER_TEMP\"/pgo/raw/*.profraw",
-  "RUSTFLAGS: -Cprofile-use=${{ steps.profile.outputs.path }}${{ runner.os == 'Linux' && ' -Clink-arg=-Wl,--emit-relocs' || '' }}",
+  "-Cprofile-use=${{ steps.profile.outputs.path }}",
+  "${{ runner.os == 'Linux' && '-Clink-arg=-Wl,--emit-relocs' || '' }}",
+  "${{ matrix.target == 'aarch64-apple-darwin' && '-Clink-arg=-Wl,-delay_framework,CoreFoundation -Clink-arg=-Wl,-delay_framework,CoreServices' || '' }}",
   "CFLAGS: ${{ runner.os == 'macOS' && '-fno-profile-use' || '' }}",
   "targets=(-p tsrs_cli)",
-  "[ \"$RUNNER_OS\" = Linux ] && targets+=(-p tsrs_testrunner -p tsrs_fourslash_server --bins)",
+  "[ \"${{ endsWith(matrix.target, '-linux-gnu') }}\" = true ] && targets+=(-p tsrs_testrunner -p tsrs_fourslash_server --bins)",
   "cargo build --release --locked \"${targets[@]}\" --features \"$TSRS_CARGO_FEATURES\" --target ${{ matrix.target }}",
   "llvm=$(rustc -vV | sed -n 's/^LLVM version: //p')",
   "curl -fsSL \"https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/$name.tar.zst\" |",
@@ -558,8 +568,8 @@ export const tsrsReleaseWorkflowSnippets = [
   "cargo build --release --locked -p tsrs_cli --features tsrs_cli/noembed --target ${{ matrix.target }}"
 ] as const
 
-// The `{ target: ..., os: ... }` rows of the `build`, `build-windows` and `build-musl` matrices (commented-out rows
-// are not built).
+// The `{ target: ..., os: ... }` rows of the `build` and `build-windows` matrices (commented-out rows are not
+// built); the `build-reference` rows repeat two `build` ones.
 export const parseTsrsReleaseTargets = (workflow: string) => {
   const targets = new Map<string, string>()
   for (const match of workflow.matchAll(/^\s*- \{ target: ([\w-]+), os: ([\w.-]+)/gm)) {

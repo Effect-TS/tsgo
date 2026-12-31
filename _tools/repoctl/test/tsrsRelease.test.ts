@@ -71,6 +71,16 @@ test("gives both cargo builds tsrs's RUSTFLAGS, strip setting and CFLAGS per tar
     tsrsCargoEnvironment({ target: "darwin-x64", optimization: "pgo", phase: { kind: "use", profile: "/p.profdata" } }),
     { CARGO_PROFILE_RELEASE_STRIP: "symbols", CARGO_ENCODED_RUSTFLAGS: "-Cprofile-use=/p.profdata", CFLAGS: "-fno-profile-use" }
   )
+  // Apple silicon only: the frameworks --watch uses are loaded at their first call.
+  assert.deepEqual(
+    tsrsCargoEnvironment({ target: "darwin-arm64", optimization: "pgo", phase: { kind: "use", profile: "/p.profdata" } }),
+    {
+      CARGO_PROFILE_RELEASE_STRIP: "symbols",
+      CARGO_ENCODED_RUSTFLAGS: "-Cprofile-use=/p.profdata\x1f-Clink-arg=-Wl,-delay_framework,CoreFoundation" +
+        "\x1f-Clink-arg=-Wl,-delay_framework,CoreServices",
+      CFLAGS: "-fno-profile-use"
+    }
+  )
   // No C compiler and no CFLAGS on Windows (MSVC) or Linux (gcc): the runner's default compiler, as tsrs's jobs.
   assert.deepEqual(
     tsrsCargoEnvironment({ target: "win32-x64", optimization: "pgo", phase: { kind: "use", profile: "C:\\p.profdata" } }),
@@ -177,12 +187,6 @@ const workflow = (rows: ReadonlyArray<string>, windowsRunner = "windows-latest")
     "        include:",
     `          - { target: x86_64-pc-windows-msvc, os: ${windowsRunner} }`,
     "          - { target: aarch64-pc-windows-msvc, os: windows-11-arm }",
-    "",
-    "  build-musl:",
-    "    strategy:",
-    "      matrix:",
-    "        include:",
-    "          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }",
     ""
   ].join("\n")
 
@@ -190,7 +194,8 @@ const upstreamRows = [
   "{ target: aarch64-apple-darwin, os: macos-latest, experimental: false, run: true }",
   "{ target: x86_64-apple-darwin, os: macos-26-intel, experimental: false, run: true }",
   "{ target: x86_64-unknown-linux-gnu, os: ubuntu-22.04, experimental: false, run: true }",
-  "{ target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm, experimental: false, run: true }"
+  "{ target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm, experimental: false, run: true }",
+  "{ target: x86_64-unknown-linux-musl, os: ubuntu-22.04, experimental: false, run: true }"
 ]
 
 test("matches tsrs's release targets, runners and build settings", () => {
@@ -199,9 +204,9 @@ test("matches tsrs's release targets, runners and build settings", () => {
     ["x86_64-apple-darwin", "macos-26-intel"],
     ["x86_64-unknown-linux-gnu", "ubuntu-22.04"],
     ["aarch64-unknown-linux-gnu", "ubuntu-22.04-arm"],
+    ["x86_64-unknown-linux-musl", "ubuntu-22.04"],
     ["x86_64-pc-windows-msvc", "windows-latest"],
-    ["aarch64-pc-windows-msvc", "windows-11-arm"],
-    ["x86_64-unknown-linux-musl", "ubuntu-latest"]
+    ["aarch64-pc-windows-msvc", "windows-11-arm"]
   ])
   assert.deepEqual(tsrsReleaseParityProblems(workflow(upstreamRows)), [])
   assert.equal(Object.keys(tsrsBuildTargets).length, 6)

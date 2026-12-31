@@ -6,7 +6,7 @@ its library as a module, whose `main` becomes public (`tsrs_cli::main`), so that
 crates and then calls it. The feature is off for the `tsrs` binary target, which is unchanged (main.rs and its global
 allocator are linked once).
 diff --git a/crates/tsrs_cli/Cargo.toml b/crates/tsrs_cli/Cargo.toml
-index 22c4e32f..a49ec36e 100644
+index e1ac3639..5afc1668 100644
 --- a/crates/tsrs_cli/Cargo.toml
 +++ b/crates/tsrs_cli/Cargo.toml
 @@ -42,6 +42,9 @@ noembed = ["tsrs_vfs/noembed"]
@@ -20,11 +20,11 @@ index 22c4e32f..a49ec36e 100644
  [lib]
  test = false
 diff --git a/crates/tsrs_cli/src/lib.rs b/crates/tsrs_cli/src/lib.rs
-index bc4ca651..35f1c360 100644
+index 201725fb..7af3b2a1 100644
 --- a/crates/tsrs_cli/src/lib.rs
 +++ b/crates/tsrs_cli/src/lib.rs
-@@ -5,3 +5,13 @@ pub mod api;
- pub mod lsp;
+@@ -6,3 +6,13 @@ pub mod lsp;
+ pub mod memmove;
  mod platform;
  pub mod signals;
 +
@@ -38,10 +38,10 @@ index bc4ca651..35f1c360 100644
 +#[cfg(feature = "effect-main")]
 +pub use effect_main::main;
 diff --git a/crates/tsrs_cli/src/main.rs b/crates/tsrs_cli/src/main.rs
-index 8f9dac4b..6b02b792 100644
+index 751b66d0..ad07eb9e 100644
 --- a/crates/tsrs_cli/src/main.rs
 +++ b/crates/tsrs_cli/src/main.rs
-@@ -72,7 +72,8 @@ fn mimalloc_collect(force: bool) {
+@@ -90,7 +90,8 @@ fn mimalloc_collect(force: bool) {
      let _ = force;
  }
  

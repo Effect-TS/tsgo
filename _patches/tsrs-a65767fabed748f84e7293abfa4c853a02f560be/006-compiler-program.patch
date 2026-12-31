@@ -1,0 +1,32 @@
+Port of _patches/typescript/006-compiler-program.patch: `get_diagnostics_with_preceding_directives` never
+suppresses Effect diagnostics (codes 377000..378000) with @ts-expect-error / @ts-ignore; Effect has its own
+directive system (@effect-diagnostics). The directive is still marked used, as in Go.
+tsrs-only: `ts_ignore_hides` (tsrs's shared-results predicate for "a @ts-ignore hides this report") answers false
+for the same codes, so it agrees with the filter above.
+
+diff --git a/crates/tsrs_compiler/src/program.rs b/crates/tsrs_compiler/src/program.rs
+index 14757352..b413d1db 100644
+--- a/crates/tsrs_compiler/src/program.rs
++++ b/crates/tsrs_compiler/src/program.rs
+@@ -3163,6 +3163,10 @@ impl Program {
+         if directives.is_empty() || ast::is_plain_js_file(Some(file), self.options().check_js) {
+             return false;
+         }
++        // EFFECT: Effect diagnostics (377xxx range) are never suppressed (get_diagnostics_with_preceding_directives).
++        if diagnostic.code() >= 377000 && diagnostic.code() < 378000 {
++            return false;
++        }
+         let Some(pos) = diagnostic.pos() else {
+             return false;
+         };
+@@ -3231,7 +3235,9 @@ impl Program {
+                     directive.kind = CommentDirectiveKind::Ignore;
+                 })
+             });
+-            if used.is_none() {
++            // EFFECT: Never suppress Effect diagnostics (377xxx range) with @ts-expect-error/@ts-ignore.
++            // Effect has its own directive system (@effect-diagnostics) for suppression.
++            if used.is_none() || (diagnostic.code() >= 377000 && diagnostic.code() < 378000) {
+                 filtered.push(diagnostic);
+             }
+         }
