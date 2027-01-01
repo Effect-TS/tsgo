@@ -14,7 +14,7 @@
       "latest": "7.1.2000"
     },
     "tsrs": {
-      "latest": "7.1.1"
+      "latest": "7.1.2"
     }
   },
   "components": {
@@ -74,8 +74,8 @@
           "gitHead": "75280642094620aaa7fa01077be1f456d0178655"
         }
       },
-      "7.1.1": {
-        "gitHead": "119cea5ca1c4861d788f1d87d23a76ce9d3470b4",
+      "7.1.2": {
+        "gitHead": "415d8f793bf4a392cdc6dfee60f6e7f10f174159",
         "typescript": {
           "version": "7.1.2",
           "gitHead": "715a8bf8d11b6ffac48be74167ea8caefa09e7a7"
