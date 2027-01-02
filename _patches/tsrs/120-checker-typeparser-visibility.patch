@@ -19,10 +19,10 @@ Go shim reaches these unexported checker methods through extra-shim.json linknam
   TypeParser.ExecutionFlow.
 
 diff --git a/crates/tsrs_checker/src/checker.rs b/crates/tsrs_checker/src/checker.rs
-index 005b7295..85faaa53 100644
+index 9f9c8647..55d456cf 100644
 --- a/crates/tsrs_checker/src/checker.rs
 +++ b/crates/tsrs_checker/src/checker.rs
-@@ -2973,7 +2973,7 @@ impl Checker {
+@@ -3172,7 +3172,7 @@ impl Checker {
          t
      }
  
@@ -32,10 +32,10 @@ index 005b7295..85faaa53 100644
              return t;
          }
 diff --git a/crates/tsrs_checker/src/checker_01.rs b/crates/tsrs_checker/src/checker_01.rs
-index 3eddf362..71e31eef 100644
+index 7986e0c2..f615168d 100644
 --- a/crates/tsrs_checker/src/checker_01.rs
 +++ b/crates/tsrs_checker/src/checker_01.rs
-@@ -1530,7 +1530,7 @@ impl Checker {
+@@ -1541,7 +1541,7 @@ impl Checker {
      }
  
      // checker.go:1963
@@ -45,10 +45,10 @@ index 3eddf362..71e31eef 100644
          declaration: P<Node>,
          usage: P<Node>,
 diff --git a/crates/tsrs_checker/src/checker_04.rs b/crates/tsrs_checker/src/checker_04.rs
-index 105193c7..550beba0 100644
+index ae97f121..84bee390 100644
 --- a/crates/tsrs_checker/src/checker_04.rs
 +++ b/crates/tsrs_checker/src/checker_04.rs
-@@ -103,7 +103,7 @@ impl IterationTypesResolver {
+@@ -101,7 +101,7 @@ impl IterationTypesResolver {
  
  impl Checker {
      // checker.go:6562
@@ -57,7 +57,7 @@ index 105193c7..550beba0 100644
          match t {
              Some(t) => {
                  t.object_flags().intersects(ObjectFlags::Reference) && t.target() == Some(target)
-@@ -1990,7 +1990,7 @@ impl Checker {
+@@ -2001,7 +2001,7 @@ impl Checker {
      }
  
      // checker.go:7685
@@ -67,10 +67,10 @@ index 105193c7..550beba0 100644
      }
  
 diff --git a/crates/tsrs_checker/src/checker_05.rs b/crates/tsrs_checker/src/checker_05.rs
-index 26b5d0e1..3abe6050 100644
+index ea2cbc40..ee0088e5 100644
 --- a/crates/tsrs_checker/src/checker_05.rs
 +++ b/crates/tsrs_checker/src/checker_05.rs
-@@ -1334,7 +1334,7 @@ impl Checker {
+@@ -1329,7 +1329,7 @@ impl Checker {
  
      // Returns the `this` argument node in calls like `x.f(...)` and `x[f](...)`. `nil` otherwise.
      // checker.go:9537
@@ -79,7 +79,7 @@ index 26b5d0e1..3abe6050 100644
          if is_binary_expression(node) {
              return Some(node.as_binary_expression().right());
          }
-@@ -1356,7 +1356,7 @@ impl Checker {
+@@ -1351,7 +1351,7 @@ impl Checker {
      }
  
      // checker.go:9559
@@ -89,10 +89,10 @@ index 26b5d0e1..3abe6050 100644
              return self.void_type;
          };
 diff --git a/crates/tsrs_checker/src/checker_10.rs b/crates/tsrs_checker/src/checker_10.rs
-index 8fdb606b..e71ebf43 100644
+index a100433e..c1177fda 100644
 --- a/crates/tsrs_checker/src/checker_10.rs
 +++ b/crates/tsrs_checker/src/checker_10.rs
-@@ -120,7 +120,7 @@ impl Checker {
+@@ -118,7 +118,7 @@ impl Checker {
      }
  
      // checker.go:19659
@@ -101,7 +101,7 @@ index 8fdb606b..e71ebf43 100644
          &mut self,
          sig: P<Signature>,
          type_arguments: &[P<Type>],
-@@ -163,7 +163,7 @@ impl Checker {
+@@ -161,7 +161,7 @@ impl Checker {
      // If type has a single call signature and no other members, return that signature. Otherwise, return nil.
      // checker.go:19682
      #[cfg_attr(feature = "site-counts", track_caller)]
@@ -110,7 +110,7 @@ index 8fdb606b..e71ebf43 100644
          self.get_single_signature(t, SignatureKind::Call, false /*allowMembers*/)
      }
  
-@@ -213,7 +213,7 @@ impl Checker {
+@@ -207,7 +207,7 @@ impl Checker {
      }
  
      // checker.go:19709
@@ -120,23 +120,23 @@ index 8fdb606b..e71ebf43 100644
          // using the constructor keyword, and the other is declaring a bare construct signature in an
          // object type literal or interface (using the new keyword). Each way of declaring a constructor
 diff --git a/crates/tsrs_checker/src/checker_11.rs b/crates/tsrs_checker/src/checker_11.rs
-index a338f4c7..6e5b5f35 100644
+index 3410d437..0601d1ce 100644
 --- a/crates/tsrs_checker/src/checker_11.rs
 +++ b/crates/tsrs_checker/src/checker_11.rs
-@@ -1253,7 +1253,7 @@ impl Checker {
-     }
+@@ -1440,7 +1440,7 @@ impl Checker {
  
      // checker.go:22496
+     #[inline]
 -    pub(crate) fn instantiate_type(&mut self, t: P<Type>, m: Option<P<TypeMapper>>) -> P<Type> {
 +    pub fn instantiate_type(&mut self, t: P<Type>, m: Option<P<TypeMapper>>) -> P<Type> {
-         self.instantiate_type_with_alias(t, m, None /*alias*/)
-     }
- 
+         match m {
+             Some(m) => self.instantiate_type_by(t, m),
+             None => t,
 diff --git a/crates/tsrs_checker/src/checker_12.rs b/crates/tsrs_checker/src/checker_12.rs
-index 3db6018a..c43209a5 100644
+index f2636962..a700c0b9 100644
 --- a/crates/tsrs_checker/src/checker_12.rs
 +++ b/crates/tsrs_checker/src/checker_12.rs
-@@ -826,7 +826,7 @@ impl Checker {
+@@ -848,7 +848,7 @@ impl Checker {
      }
  
      // checker.go:24494
@@ -146,10 +146,10 @@ index 3db6018a..c43209a5 100644
          expr: P<Node>,
          location: Option<P<Node>>,
 diff --git a/crates/tsrs_checker/src/checker_15.rs b/crates/tsrs_checker/src/checker_15.rs
-index 2d416bf2..febb34ec 100644
+index 92ddc725..56e685ba 100644
 --- a/crates/tsrs_checker/src/checker_15.rs
 +++ b/crates/tsrs_checker/src/checker_15.rs
-@@ -49,7 +49,7 @@ impl Checker {
+@@ -48,7 +48,7 @@ impl Checker {
  
      // Returns the effective arguments for an expression that works like a function invocation.
      // checker.go:30531
@@ -158,7 +158,7 @@ index 2d416bf2..febb34ec 100644
          if ast::is_jsx_opening_fragment(node) {
              // This attributes Type does not include a children property yet, the same way a fragment created with <React.Fragment> does not at this stage
              let t = self.empty_fresh_jsx_object_type;
-@@ -710,7 +710,7 @@ impl Checker {
+@@ -709,7 +709,7 @@ impl Checker {
  
      // Creates a synthetic `FunctionType`
      // checker.go:30993
@@ -167,7 +167,7 @@ index 2d416bf2..febb34ec 100644
          &mut self,
          type_parameters: &[P<Type>],
          this_parameter: Option<P<Symbol>>,
-@@ -736,7 +736,7 @@ impl Checker {
+@@ -735,7 +735,7 @@ impl Checker {
  
      // Creates a synthetic `Signature` corresponding to a call signature.
      // checker.go:31008
@@ -176,7 +176,7 @@ index 2d416bf2..febb34ec 100644
          &mut self,
          type_parameters: &[P<Type>],
          this_parameter: Option<P<Symbol>>,
-@@ -1405,7 +1405,7 @@ impl Checker {
+@@ -1433,7 +1433,7 @@ impl Checker {
      }
  
      // checker.go:31365
@@ -185,7 +185,7 @@ index 2d416bf2..febb34ec 100644
          &mut self,
          node: P<Node>,
          t: Option<P<Type>>,
-@@ -1415,7 +1415,7 @@ impl Checker {
+@@ -1443,7 +1443,7 @@ impl Checker {
      }
  
      // checker.go:31369
@@ -195,10 +195,10 @@ index 2d416bf2..febb34ec 100644
      }
  
 diff --git a/crates/tsrs_checker/src/inference.rs b/crates/tsrs_checker/src/inference.rs
-index 8d6778fd..c53cfbb2 100644
+index edb1e60e..f39c0a73 100644
 --- a/crates/tsrs_checker/src/inference.rs
 +++ b/crates/tsrs_checker/src/inference.rs
-@@ -47,7 +47,7 @@ impl Checker {
+@@ -51,7 +51,7 @@ impl Checker {
      }
  
      // inference.go:53
@@ -207,7 +207,7 @@ index 8d6778fd..c53cfbb2 100644
          &mut self,
          inferences: &[P<InferenceInfo>],
          original_source: P<Type>,
-@@ -2094,7 +2094,7 @@ impl Checker {
+@@ -2195,7 +2195,7 @@ impl Checker {
      }
  
      // inference.go:1251
@@ -216,7 +216,7 @@ index 8d6778fd..c53cfbb2 100644
          type_parameters: &[P<Type>],
          signature: Option<P<Signature>>,
          flags: InferenceFlags,
-@@ -2409,7 +2409,7 @@ impl Checker {
+@@ -2510,7 +2510,7 @@ impl Checker {
  
      // inference.go:1414
      // n and the result are Option (Go returns nil for a nil context; callers pass nil-able contexts).
@@ -226,20 +226,20 @@ index 8d6778fd..c53cfbb2 100644
          n.mapper()
      }
 diff --git a/crates/tsrs_checker/src/lib.rs b/crates/tsrs_checker/src/lib.rs
-index 0620c59f..07179b4f 100644
+index 4fac9a92..3164a2b7 100644
 --- a/crates/tsrs_checker/src/lib.rs
 +++ b/crates/tsrs_checker/src/lib.rs
-@@ -200,3 +200,5 @@ pub use utilities::{
+@@ -205,3 +205,5 @@ pub use utilities::{
      is_external_module_symbol, is_in_type_query, is_known_symbol, is_type_any, skip_alias,
      value_to_string,
  };
 +// effect-tsgo: Go exports ForEachYieldExpression (typeparser.ExecutionFlow calls it).
 +pub use utilities::for_each_yield_expression;
 diff --git a/crates/tsrs_checker/src/mapper.rs b/crates/tsrs_checker/src/mapper.rs
-index fa3b0aa7..499e3985 100644
+index 66e1055e..1e676643 100644
 --- a/crates/tsrs_checker/src/mapper.rs
 +++ b/crates/tsrs_checker/src/mapper.rs
-@@ -544,7 +544,7 @@ pub(crate) fn new_inference_type_mapper(n: P<InferenceContext>, fixing: bool) ->
+@@ -651,7 +651,7 @@ pub(crate) fn new_inference_type_mapper(n: P<InferenceContext>, fixing: bool) ->
  }
  
  #[cfg_attr(feature = "site-counts", track_caller)]
@@ -249,10 +249,10 @@ index fa3b0aa7..499e3985 100644
      targets: &'static [P<Type>],
  ) -> P<TypeMapper> {
 diff --git a/crates/tsrs_checker/src/relater_1.rs b/crates/tsrs_checker/src/relater_1.rs
-index 4ad888c1..1e4d3e03 100644
+index 4da1c869..b3e7ce11 100644
 --- a/crates/tsrs_checker/src/relater_1.rs
 +++ b/crates/tsrs_checker/src/relater_1.rs
-@@ -3725,7 +3725,7 @@ impl Checker {
+@@ -3905,7 +3905,7 @@ impl Checker {
      }
  
      // relater.go:1947
@@ -262,10 +262,10 @@ index 4ad888c1..1e4d3e03 100644
          signature: P<Signature>,
      ) -> Option<P<Type>> {
 diff --git a/crates/tsrs_checker/src/utilities.rs b/crates/tsrs_checker/src/utilities.rs
-index ca4d4446..ff4057fd 100644
+index 26131cea..4c4ce39b 100644
 --- a/crates/tsrs_checker/src/utilities.rs
 +++ b/crates/tsrs_checker/src/utilities.rs
-@@ -1515,7 +1515,7 @@ pub(crate) fn is_this_initialized_declaration(node: Option<P<Node>>) -> bool {
+@@ -1556,7 +1556,7 @@ pub(crate) fn is_this_initialized_declaration(node: Option<P<Node>>) -> bool {
  
  impl Checker {
      // utilities.go:1083
@@ -274,7 +274,7 @@ index ca4d4446..ff4057fd 100644
          symbol.flags().intersects(SymbolFlags::Variable)
              && self.get_declaration_node_flags_from_symbol(symbol).intersects(NodeFlags::Constant)
      }
-@@ -1765,10 +1765,7 @@ pub(crate) fn get_super_container(node: P<Node>, stop_on_functions: bool) -> Opt
+@@ -1806,10 +1806,7 @@ pub(crate) fn get_super_container(node: P<Node>, stop_on_functions: bool) -> Opt
  }
  
  // utilities.go:1264

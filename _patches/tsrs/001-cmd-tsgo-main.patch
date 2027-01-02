@@ -6,7 +6,7 @@ its library as a module, whose `main` becomes public (`tsrs_cli::main`), so that
 crates and then calls it. The feature is off for the `tsrs` binary target, which is unchanged (main.rs and its global
 allocator are linked once).
 diff --git a/crates/tsrs_cli/Cargo.toml b/crates/tsrs_cli/Cargo.toml
-index e1ac3639..5afc1668 100644
+index b1337ad5..da93169d 100644
 --- a/crates/tsrs_cli/Cargo.toml
 +++ b/crates/tsrs_cli/Cargo.toml
 @@ -42,6 +42,9 @@ noembed = ["tsrs_vfs/noembed"]
@@ -38,16 +38,16 @@ index 201725fb..7af3b2a1 100644
 +#[cfg(feature = "effect-main")]
 +pub use effect_main::main;
 diff --git a/crates/tsrs_cli/src/main.rs b/crates/tsrs_cli/src/main.rs
-index 751b66d0..ad07eb9e 100644
+index 44df65d0..be25cc98 100644
 --- a/crates/tsrs_cli/src/main.rs
 +++ b/crates/tsrs_cli/src/main.rs
-@@ -90,7 +90,8 @@ fn mimalloc_collect(force: bool) {
+@@ -75,7 +75,8 @@ fn mimalloc_collect(force: bool) {
      let _ = force;
  }
  
 -fn main() -> std::process::ExitCode {
 +// effect-tsgo: public, so that lib.rs can expose it to crates/ets_tsrs (feature `effect-main`).
 +pub fn main() -> std::process::ExitCode {
-     #[cfg(all(target_os = "linux", not(any(feature = "system-alloc", miri))))]
-     tsrs_core::allocator::init_mimalloc();
      // `std::env::args()` panics on an argument that isn't UTF-8. tsgo keeps the bytes and its diagnostics format them
+     // with `strings.ToValidUTF8`, so converting the same way up front prints the same text.
+     let args: Vec<String> = std::env::args_os()

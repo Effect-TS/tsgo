@@ -6,6 +6,6 @@ Every change to `_patches/tsrs/` is made here too; `repoctl check` fails when a 
 here, and when no `components.tsrs` entry of `_packages/tsgo/upstream.json` has this gitHead (delete the folder
 with that tsrs).
 
-The patches are the ones `_patches/tsrs/` held before the bump to tsrs 7.1.1. Four differ from the canonical files, in
-context only: `001-cmd-tsgo-main.patch`, `002-checker-checker.patch`, `131-checker-rules-batch1-visibility.patch` and
-`160-bolt-extra-workload.patch`.
+The patches are the ones `_patches/tsrs/` held before the bump to tsrs 7.1.1. Where they differ from the canonical files
+it is in context only, except `150-tsrs-visibility.patch`: it makes `SplitIdStore::try_get` public for
+`value_symbol_links`, a `SymbolArenaLinkStore` here (7.1.2 made it a `ValueLinkStore`, whose `try_get` is public).

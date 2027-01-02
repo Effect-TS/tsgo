@@ -16,7 +16,7 @@ Rust-only: tsrs's check_source_file_piece (a heavy declaration file split over s
 errors a piece reports in that piece's checker.
 
 diff --git a/crates/tsrs_checker/src/checker.rs b/crates/tsrs_checker/src/checker.rs
-index 278a0b57..805373cd 100644
+index 4eb90a71..09ee8ae8 100644
 --- a/crates/tsrs_checker/src/checker.rs
 +++ b/crates/tsrs_checker/src/checker.rs
 @@ -9,6 +9,38 @@ use crate::direct_bitflags as bitflags;
@@ -59,7 +59,7 @@ index 278a0b57..805373cd 100644
  
  bitflags! {
 diff --git a/crates/tsrs_checker/src/checker_02.rs b/crates/tsrs_checker/src/checker_02.rs
-index 3f473e93..88d1e94b 100644
+index 30e264e0..74914cfd 100644
 --- a/crates/tsrs_checker/src/checker_02.rs
 +++ b/crates/tsrs_checker/src/checker_02.rs
 @@ -6,6 +6,34 @@ use tsrs_core::*;
@@ -126,7 +126,7 @@ index 3f473e93..88d1e94b 100644
              self.was_canceled = true;
          }
 diff --git a/crates/tsrs_checker/src/program.rs b/crates/tsrs_checker/src/program.rs
-index 5fbd7270..770f56c6 100644
+index 17cca7bd..cd61a1c3 100644
 --- a/crates/tsrs_checker/src/program.rs
 +++ b/crates/tsrs_checker/src/program.rs
 @@ -7,7 +7,9 @@ pub use tsrs_tsoptions::{ParsedCommandLine, SourceOutputAndProjectReference};
@@ -138,9 +138,9 @@ index 5fbd7270..770f56c6 100644
 +// after-check callback's program is the compiler's `*compiler.Program`).
 +pub trait Program: Send + Sync + std::any::Any {
      fn options(&self) -> P<CompilerOptions>;
-     fn source_files(&self) -> &'static [P<SourceFile>];
-     fn bind_source_files(&self);
-@@ -35,6 +37,8 @@ pub trait Program: Send + Sync {
+     /// Whether callers may ask this program's checkers for suggestion diagnostics.
+     fn wants_suggestions(&self) -> bool {
+@@ -39,6 +41,8 @@ pub trait Program: Send + Sync {
      fn get_import_helpers_import_specifier(&self, path: &Path) -> Option<P<Node>>;
      fn source_file_may_be_emitted(&self, source_file: P<SourceFile>, force_dts_emit: bool) -> bool;
      fn is_source_file_default_library(&self, path: &Path) -> bool;
@@ -150,10 +150,10 @@ index 5fbd7270..770f56c6 100644
          &self,
          path: &Path,
 diff --git a/crates/tsrs_compiler/src/checker_program.rs b/crates/tsrs_compiler/src/checker_program.rs
-index d8299d03..06bec10a 100644
+index 457c32e2..71e0f945 100644
 --- a/crates/tsrs_compiler/src/checker_program.rs
 +++ b/crates/tsrs_compiler/src/checker_program.rs
-@@ -92,6 +92,11 @@ impl tsrs_checker::Program for Program {
+@@ -96,6 +96,11 @@ impl tsrs_checker::Program for Program {
          Program::is_source_file_default_library(self, path)
      }
  
