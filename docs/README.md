@@ -1,6 +1,6 @@
 # Oxlint Setup
 
-Be sure to have installed both Oxlint and the Effect TypeScript-Go integration. The following commands will install the latest versions of both:
+Be sure to have installed both Oxlint and the Effect TypeScript-Go integration. The following commands will install the latest versions of both, along with `oxlint-tsgolint` for the patched Oxlint setup below:
 
 ```sh
 pnpm add --save-dev @effect/tsgo oxlint oxlint-tsgolint
@@ -93,6 +93,41 @@ Use the same integration flags when restoring binaries:
 pnpm exec effect-tsgo unpatch --oxlint
 pnpm exec effect-tsgo unpatch --no-typescript --oxlint
 ```
+
+`effect-tsgo patch --oxlint` is needed when Oxlint is launched directly, such as `pnpm exec oxlint .` above or an editor extension that starts `node_modules/.bin/oxlint`. Without the patch, Oxlint fails with `Unknown plugin: 'effecttsgo'` when the configuration enables the `effecttsgo` plugin, and direct Oxlint launches need `oxlint-tsgolint` installed for type-aware rules. The patch also applies the `effecttsgo` plugin and rule name types to `oxlint.config.ts`.
+
+## Running without patching (`--tsrs-lint`)
+
+To run the same Effect rules without patching `node_modules` and without installing `oxlint-tsgolint`, launch Oxlint through `effect-tsgo --tsrs-lint oxlint`:
+
+```sh
+pnpm exec effect-tsgo --tsrs-lint oxlint --type-aware .
+```
+
+This runs the installed Oxlint CLI with the Effect-patched binding and uses tsrs (`tsrs --lint`) as the type-aware linter instead of `oxlint-tsgolint`. The installed `oxlint` version must still match the version supported by the installed `@effect/tsgo` release, and the config type augmentation for `oxlint.config.ts` is still applied only by `effect-tsgo patch --oxlint`.
+
+### Oxc VS Code extension
+
+The Oxc VS Code extension launches the configured Oxlint binary directly and `oxc.path.oxlint` accepts a binary path, not a command with arguments. To use `--tsrs-lint` with the extension, create a small executable launcher that forwards the extension's arguments to `effect-tsgo --tsrs-lint oxlint`, and point `oxc.path.oxlint` at it.
+
+For example, create `oxlint-tsrs.sh` in your project root:
+
+```sh
+#!/bin/sh
+exec "$(dirname "$0")/node_modules/.bin/effect-tsgo" --tsrs-lint oxlint "$@"
+```
+
+Make it executable (`chmod +x oxlint-tsrs.sh`), then set its path in your VS Code settings:
+
+```json
+{
+  "oxc.path.oxlint": "/absolute/path/to/your/project/oxlint-tsrs.sh"
+}
+```
+
+On Windows, use a `.cmd` launcher with the same forwarding, calling `node_modules\.bin\effect-tsgo.cmd` with `%*`.
+
+With this launcher, the extension needs neither `effect-tsgo patch --oxlint` nor `oxlint-tsgolint`. If `oxc.path.oxlint` is left unset, the extension launches the project's stock `node_modules/.bin/oxlint` directly, so use the patched setup above and keep `oxlint-tsgolint` installed.
 
 ## Known limitations
 
