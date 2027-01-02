@@ -1,5 +1,11 @@
 # @effect/tsgo
 
+## 0.81.3
+
+### Patch Changes
+
+- a789382: Update tsrs to [`tsrs@latest`](https://www.npmjs.com/package/tsrs/v/7.1.2) `7.1.2`, which ports TypeScript `7.1.2`.
+
 ## 0.81.2
 
 ### Patch Changes
