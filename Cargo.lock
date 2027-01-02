@@ -229,6 +229,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "cty"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35"
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -862,7 +868,7 @@ dependencies = [
  "icu_normalizer_data",
  "icu_properties",
  "icu_provider",
- "smallvec",
+ "smallvec 1.16.3",
  "zerovec",
 ]
 
@@ -944,6 +950,7 @@ checksum = "df1d5dba57e4c76026b5cb8aab885aeaf4f703986c62bb5db6c2c025944e5ed1"
 dependencies = [
  "cc",
  "cmake",
+ "cty",
  "libc",
 ]
 
@@ -1058,7 +1065,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall",
- "smallvec",
+ "smallvec 1.16.3",
  "windows-link",
 ]
 
@@ -1275,6 +1282,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
 
 [[package]]
+name = "smallvec"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "67e30a71d94fb456138fe66a47afec4a944113e0ae911e6f58237c089ed39915"
+
+[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1331,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_api"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_api_codec",
@@ -1356,7 +1369,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_api_codec"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_ast",
@@ -1366,7 +1379,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_api_transport"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "base64",
  "rustc-hash",
@@ -1379,7 +1392,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_ast"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "memchr",
@@ -1391,7 +1404,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_astnav"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "tsrs_ast",
  "tsrs_core",
@@ -1400,7 +1413,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_binder"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "rustc-hash",
@@ -1412,13 +1425,13 @@ dependencies = [
 
 [[package]]
 name = "tsrs_checker"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "hashbrown",
  "rustc-hash",
  "smallbitvec",
- "smallvec",
+ "smallvec 2.0.0",
  "tsrs_ast",
  "tsrs_astnav",
  "tsrs_binder",
@@ -1436,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_cli"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "libc",
  "mimalloc-safe",
@@ -1455,7 +1468,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_compiler"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rayon",
  "rustc-hash",
@@ -1481,7 +1494,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_contentmapper"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_ast",
@@ -1508,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_core"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "dragonbox_ecma",
  "ets_etscore",
@@ -1527,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_declarations"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_ast",
@@ -1543,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_diagnostics"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "serde_json",
@@ -1551,7 +1564,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_execute"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "ets_etscore",
  "libc",
@@ -1582,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_fswatch"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "libc",
  "rustc-hash",
@@ -1594,7 +1607,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_incremental"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "ets_etscore",
@@ -1615,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_ipc"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_core",
@@ -1623,7 +1636,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_lint"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "mimalloc-safe",
  "rayon",
@@ -1650,7 +1663,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_ls"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "indexmap",
@@ -1679,7 +1692,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_lsp"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_api",
@@ -1699,7 +1712,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_lsproto"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_core",
@@ -1708,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_module"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "hashbrown",
@@ -1721,7 +1734,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_modulespecifiers"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "regex",
  "rustc-hash",
@@ -1733,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_parser"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "rustc-hash",
@@ -1745,7 +1758,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_printer"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "rustc-hash",
@@ -1757,7 +1770,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_project"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_ast",
@@ -1779,7 +1792,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_projectutil"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_core",
@@ -1787,7 +1800,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_pseudochecker"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "tsrs_ast",
  "tsrs_core",
@@ -1795,7 +1808,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_scanner"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "memchr",
@@ -1807,7 +1820,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_sourcemap"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "rustc-hash",
  "tsrs_ast",
@@ -1817,7 +1830,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_spanmap"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "tsrs_core",
@@ -1852,7 +1865,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_transformers"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "rustc-hash",
@@ -1867,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_tsoptions"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "ets_etscore",
  "rustc-hash",
@@ -1883,7 +1896,7 @@ dependencies = [
 
 [[package]]
 name = "tsrs_vfs"
-version = "7.1.1"
+version = "7.1.2"
 dependencies = [
  "bitflags",
  "rayon",
